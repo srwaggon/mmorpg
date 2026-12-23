@@ -1,7 +1,8 @@
 package com.github.srwaggon.mmorpg.world;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
-import com.github.srwaggon.mmorpg.simulation.Movable;
+import com.github.srwaggon.mmorpg.simulation.Sized;
+import com.github.srwaggon.mmorpg.simulation.Positioned;
 
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -27,30 +28,30 @@ public class MapTransitionSystem {
         transitionBody(gameState, actor);
       }
     }
-    for (Movable projectile : gameState.projectiles()) {
+    for (Sized projectile : gameState.projectiles()) {
       transitionBody(gameState, projectile);
     }
   }
 
-  private void transitionBody(GameState gameState, Movable movable) {
-    gameState.getMap(movable.mapId()).ifPresent(currentMap ->
-        detectExitDirection(movable, currentMap).ifPresent(exitDirection ->
-            resolveDestination(gameState, movable, currentMap, exitDirection).ifPresent(destinationMap ->
-                transferBody(movable, currentMap, destinationMap, exitDirection))));
+  private void transitionBody(GameState gameState, Sized sized) {
+    gameState.getMap(sized.mapId()).ifPresent(currentMap ->
+        detectExitDirection(sized, currentMap).ifPresent(exitDirection ->
+            resolveDestination(gameState, sized, currentMap, exitDirection).ifPresent(destinationMap ->
+                transferBody(sized, currentMap, destinationMap, exitDirection))));
 
   }
 
-  private Optional<CardinalDirection> detectExitDirection(Movable movable, TileMap map) {
-    if (movable.centerX() < 0f) {
+  private Optional<CardinalDirection> detectExitDirection(Sized sized, TileMap map) {
+    if (sized.centerX() < 0f) {
       return Optional.of(CardinalDirection.LEFT);
     }
-    if (movable.centerX() > map.widthPixels()) {
+    if (sized.centerX() > map.widthPixels()) {
       return Optional.of(CardinalDirection.RIGHT);
     }
-    if (movable.centerY() < 0f) {
+    if (sized.centerY() < 0f) {
       return Optional.of(CardinalDirection.UP);
     }
-    if (movable.centerY() > map.heightPixels()) {
+    if (sized.centerY() > map.heightPixels()) {
       return Optional.of(CardinalDirection.DOWN);
     }
     return Optional.empty();
@@ -58,7 +59,7 @@ public class MapTransitionSystem {
 
   private Optional<TileMap> resolveDestination(
       GameState gameState,
-      Movable movable,
+      Positioned positioned,
       TileMap currentMap,
       CardinalDirection exitDirection
   ) {
@@ -68,14 +69,14 @@ public class MapTransitionSystem {
     if (existingNeighbor.isPresent()) {
       return existingNeighbor;
     }
-    if (movable.canGenerateMaps()) {
+    if (positioned.canGenerateMaps()) {
       return Optional.of(mapGenerator.generateMap(gameState, currentMap, exitDirection));
     }
     return Optional.empty();
   }
 
   private void transferBody(
-      Movable movable,
+      Sized sized,
       TileMap originMap,
       TileMap destinationMap,
       CardinalDirection exitDirection
@@ -84,16 +85,16 @@ public class MapTransitionSystem {
     float newY;
 
     if (exitDirection.isHorizontal()) {
-      newX = resolveHorizontalEntryX(destinationMap, exitDirection, movable.width());
-      newY = scaleCoordinate(movable.centerY(), originMap.heightPixels(), destinationMap.heightPixels(), movable.height());
+      newX = resolveHorizontalEntryX(destinationMap, exitDirection, sized.width());
+      newY = scaleCoordinate(sized.centerY(), originMap.heightPixels(), destinationMap.heightPixels(), sized.height());
     } else {
-      newX = scaleCoordinate(movable.centerX(), originMap.widthPixels(), destinationMap.widthPixels(), movable.width());
-      newY = resolveVerticalEntryY(destinationMap, exitDirection, movable.height());
+      newX = scaleCoordinate(sized.centerX(), originMap.widthPixels(), destinationMap.widthPixels(), sized.width());
+      newY = resolveVerticalEntryY(destinationMap, exitDirection, sized.height());
     }
 
-    movable.moveTo(destinationMap.id, newX, newY);
+    sized.moveTo(destinationMap.id, newX, newY);
 
-    if (movable instanceof Actor actor) {
+    if (sized instanceof Actor actor) {
       onPlayerMapChanged.accept(actor.id, destinationMap);
     }
   }

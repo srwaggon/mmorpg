@@ -2,13 +2,13 @@ package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.actor.controller.ActorController;
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
-import com.github.srwaggon.mmorpg.simulation.Movable;
+import com.github.srwaggon.mmorpg.simulation.Sized;
 import com.github.srwaggon.mmorpg.simulation.MovementStyle;
 import com.github.srwaggon.mmorpg.utilities.Distance;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
 
-public class Actor implements Movable {
+public class Actor implements Sized {
 
   public static final float DEFAULT_MELEE_RANGE = 40f;
   private static final float DEFAULT_SIZE = 24f;

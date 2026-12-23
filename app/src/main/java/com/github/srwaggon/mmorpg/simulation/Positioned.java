@@ -1,6 +1,13 @@
 package com.github.srwaggon.mmorpg.simulation;
 
-public interface Movable extends Collidable {
+public interface Positioned {
+
+  String mapId();
+
+  float x();
+
+  float y();
+
   void moveTo(String mapId, float x, float y);
 
   default boolean canGenerateMaps() {
