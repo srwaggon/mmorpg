@@ -18,6 +18,7 @@ public class TileMap {
   private Tile[][] tiles;
   private WorldCoordinate worldCoordinate;
   private final Map<CardinalDirection, String> neighbors = new EnumMap<>(CardinalDirection.class);
+  private long lastPlayerActivityMs = System.currentTimeMillis();
 
   public TileMap(String id, Tile[][] tiles) {
     this.id = id;
@@ -132,4 +133,11 @@ public class TileMap {
     this.worldCoordinate = worldCoordinate;
   }
 
+  public long getLastPlayerActivityMs() {
+    return lastPlayerActivityMs;
+  }
+
+  public void markPlayerActivity(long nowMs) {
+    this.lastPlayerActivityMs = nowMs;
+  }
 }

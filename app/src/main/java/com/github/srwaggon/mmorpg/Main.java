@@ -28,6 +28,7 @@ import com.github.srwaggon.mmorpg.world.MapEditorService;
 import com.github.srwaggon.mmorpg.world.MapGenerator;
 import com.github.srwaggon.mmorpg.world.MapLoader;
 import com.github.srwaggon.mmorpg.world.MapTransitionSystem;
+import com.github.srwaggon.mmorpg.world.MapUnloader;
 import com.github.srwaggon.mmorpg.world.TilePalette;
 import com.github.srwaggon.mmorpg.world.TileTemplate;
 import com.github.srwaggon.mmorpg.world.WorldAtlas;
@@ -88,13 +89,16 @@ public class Main {
 
 
     ChatService chatService = new ChatService(chatChannelRepository.findAll());
-    PlayerSessionManager playerSessionManager = new PlayerSessionManager(gameState, playerService, meleeResolver, mapEditorService, chatService);
+    PlayerSessionManager playerSessionManager = new PlayerSessionManager(gameState, playerService, meleeResolver, mapEditorService, chatService, clock);
     GameWebSocketHandler gameWebSocketHandler = new GameWebSocketHandler(gameState, playerSessionManager, packetCodec);
 
     var actorFactory = new ActorFactory(meleeResolver, targetingPolicy);
 
     MapLoader mapLoader = new MapLoader(actorTemplateRepository, mapRepository, tilePalette, actorFactory, worldAtlas);
     gameState.setMapFaultHandler(mapId -> mapLoader.loadMap(gameState, mapId));
+
+    MapUnloader mapUnloader = new MapUnloader(60_000L);
+    PeriodicTask pruneIdleMapsTask = new PeriodicTask(10_000L, clock.millis(), () -> mapUnloader.unloadIdleMaps(gameState, clock.millis()));
 
     MapTransitionSystem mapTransitionSystem = new MapTransitionSystem(mapGenerator, gameWebSocketHandler::sendMapData);
 
@@ -109,10 +113,11 @@ public class Main {
         mapTransitionSystem,
         gameWebSocketHandler,
         gameWebSocketHandler::sendMapData,
-        autoSaveTask,
         clock,
         config.tickRateMs()
-    );
+    )
+        .withPeriodicTask(autoSaveTask)
+        .withPeriodicTask(pruneIdleMapsTask);
 
     startWebServer(config, gameWebSocketHandler);
 
@@ -129,7 +134,7 @@ public class Main {
       } catch (Throwable throwable) {
         throwable.printStackTrace();
       }
-      }, 0, tickRateMs, TimeUnit.MILLISECONDS);
+    }, 0, tickRateMs, TimeUnit.MILLISECONDS);
   }
 
   private static void startWebServer(Config config, GameWebSocketHandler gameWebSocketHandler) {

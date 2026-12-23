@@ -47,7 +47,7 @@ public class MapLoader {
     return tileMap;
   }
 
-    private void reconcileAtlasNeighbors(TileMap tileMap) {
+  private void reconcileAtlasNeighbors(TileMap tileMap) {
     tileMap.getWorldCoordinate().ifPresent(coordinate -> {
       for (CardinalDirection direction : CardinalDirection.values()) {
         if (tileMap.neighbor(direction).isEmpty()) {
@@ -66,16 +66,6 @@ public class MapLoader {
       }
       gameState.addActor(actorFactory.createFromTemplate(actorTemplate.get(), actorSpawn, mapData.getId()));
     }
-  }
-
-  public void unloadMap(GameState gameState, String mapId) {
-    gameState.actorsOnMap(mapId).forEach(actor -> gameState.removeActor(actor.getId()));
-
-    gameState.removeMap(mapId);
-
-    gameState.projectiles().stream()
-        .filter(projectile -> projectile.isOnMap(mapId))
-        .forEach(projectile -> gameState.removeProjectile(projectile.id));
   }
 
 }

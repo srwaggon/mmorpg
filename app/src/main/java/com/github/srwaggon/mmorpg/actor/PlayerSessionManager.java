@@ -8,6 +8,7 @@ import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.MapEditorService;
 import com.github.srwaggon.mmorpg.world.TileMap;
 
+import java.time.Clock;
 import java.util.Optional;
 
 public class PlayerSessionManager {
@@ -22,19 +23,22 @@ public class PlayerSessionManager {
   private final MeleeResolver meleeResolver;
   private final MapEditorService mapEditorService;
   private final ChatService chatService;
+  private final Clock clock;
 
   public PlayerSessionManager(
       GameState gameState,
       PlayerService playerService,
       MeleeResolver meleeResolver,
       MapEditorService mapEditorService,
-      ChatService chatService
+      ChatService chatService,
+      Clock clock
   ) {
     this.gameState = gameState;
     this.playerService = playerService;
     this.meleeResolver = meleeResolver;
     this.mapEditorService = mapEditorService;
     this.chatService = chatService;
+    this.clock = clock;
   }
 
   public JoinResult join(String rawName) {
@@ -57,6 +61,7 @@ public class PlayerSessionManager {
           return gameState.getOrLoadMap(player.mapId).orElseThrow();
         });
 
+    targetMap.markPlayerActivity(clock.millis());
     gameState.addActor(player);
     chatService.broadcastSystem(gameState, cleanName + " entered the world.");
     return new JoinResult.Success(player, targetMap);

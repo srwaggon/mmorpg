@@ -10,6 +10,7 @@ import com.github.srwaggon.mmorpg.world.TileMap;
 import org.jspecify.annotations.NonNull;
 
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,9 +30,9 @@ public class GameLoop {
   private final MapTransitionSystem mapTransitionSystem;
   private final Broadcaster broadcaster;
   private final BiConsumer<String, TileMap> onPlayerMapChanged;
-  private final PeriodicTask autoSaveTask;
   private final Clock clock;
   private final float dtSeconds;
+  private final List<PeriodicTask> periodicTasks = new ArrayList<>();
 
   public GameLoop(
       GameState gameState,
@@ -40,7 +41,6 @@ public class GameLoop {
       MapTransitionSystem mapTransitionSystem,
       Broadcaster broadcaster,
       BiConsumer<String, TileMap> onPlayerMapChanged,
-      PeriodicTask autoSaveTask,
       Clock clock,
       float tickRateMs
   ) {
@@ -50,7 +50,6 @@ public class GameLoop {
     this.mapTransitionSystem = mapTransitionSystem;
     this.broadcaster = broadcaster;
     this.onPlayerMapChanged = onPlayerMapChanged;
-    this.autoSaveTask = autoSaveTask;
     this.clock = clock;
     this.dtSeconds = tickRateMs / 1000f;
   }
@@ -71,7 +70,16 @@ public class GameLoop {
     broadcaster.broadcastByMap(buildSnapshotByMap());
     broadcaster.deliverChat(gameState.drainChatEvents());
 
-    autoSaveTask.update(nowMs);
+    periodicTasks.forEach(periodicTask -> periodicTask.update(nowMs));
+  }
+
+  public void addPeriodTask(PeriodicTask periodicTask) {
+    periodicTasks.add(periodicTask);
+  }
+
+  public GameLoop withPeriodicTask(PeriodicTask periodicTask) {
+    addPeriodTask(periodicTask);
+    return this;
   }
 
   private Map<String, WorldStatePacket> buildSnapshotByMap() {
