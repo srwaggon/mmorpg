@@ -1,0 +1,462 @@
+package com.github.srwaggon.mmorpg.actor;
+
+import com.github.srwaggon.mmorpg.actor.controller.ActorController;
+import com.github.srwaggon.mmorpg.faction.FactionMembership;
+import com.github.srwaggon.mmorpg.simulation.Movable;
+import com.github.srwaggon.mmorpg.simulation.MovementStyle;
+import com.github.srwaggon.mmorpg.utilities.Distance;
+import com.github.srwaggon.mmorpg.world.CardinalDirection;
+import com.github.srwaggon.mmorpg.world.GameState;
+
+public class Actor implements Movable {
+
+  public static final float DEFAULT_MELEE_RANGE = 40f;
+  private static final float DEFAULT_SIZE = 24f;
+
+  public String id;
+  public String name;
+  public FactionMembership factions = FactionMembership.empty();
+  public ActorController controller;
+
+  public float x;
+  public float y;
+  public String mapId;
+  public float velocityX;
+  public float velocityY;
+  public CardinalDirection facing = CardinalDirection.DOWN;
+
+  public float width = DEFAULT_SIZE;
+  public float height = DEFAULT_SIZE;
+
+  public String spriteId;
+  public float renderWidth = DEFAULT_SIZE;
+  public float renderHeight = DEFAULT_SIZE;
+  public SpriteAnchor spriteAnchor = SpriteAnchor.BOTTOM_CENTER;
+  public String color;
+
+  public String spawnMapId;
+  public float spawnX;
+  public float spawnY;
+  public long respawnDelayMs = 5000L;
+  public long respawnAtMs;
+
+  public int hitPoints;
+  public int hitPointsMaximum;
+
+  public float attackCooldownMs = 1000;
+  public int attackDamageMelee = 10;
+  public float attackRangeMelee = DEFAULT_MELEE_RANGE;
+  public long lastAttackTimeMs;
+
+  public String targetActorId;
+
+  public Actor() {}
+
+  Actor unstuck() {
+    return respawn();
+  }
+
+  public boolean isPlayerActor() {
+    return factions.contains("player");
+  }
+
+  public boolean updateController(GameState gameState, long nowMs) {
+    if (!isAlive()) {
+      if (isReadyToRespawn(nowMs)) {
+        String previousMapId = this.mapId;
+        respawn();
+        return !previousMapId.equals(this.mapId);
+      }
+    }
+    controller.update(gameState, this, nowMs);
+    return false;
+  }
+
+  public boolean onSameMapAs(Actor candidate) {
+    return candidate.mapId.equals(mapId);
+  }
+
+  public float distance(Actor actor) {
+    return Distance.between(
+        centerX(),
+        centerY(),
+        actor.centerX(),
+        actor.centerY());
+  }
+
+  @Override
+  public String mapId() {
+    return mapId;
+  }
+
+  @Override
+  public float x() {
+    return x;
+  }
+
+  @Override
+  public float y() {
+    return y;
+  }
+
+  @Override
+  public float width() {
+    return width;
+  }
+
+  @Override
+  public float height() {
+    return height;
+  }
+
+  public float centerX() {
+    return x + (width / 2f);
+  }
+
+  public float centerY() {
+    return y + (height / 2f);
+  }
+
+  public boolean isAlive() {
+    return hitPoints > 0;
+  }
+
+  public boolean isReadyToRespawn(long nowMs) {
+    return !isAlive() && nowMs >= respawnAtMs;
+  }
+
+  public void defeat(long respawnTimeMs) {
+    this.hitPoints = 0;
+    this.velocityX = 0;
+    this.velocityY = 0;
+    this.respawnAtMs = respawnTimeMs + respawnDelayMs;
+    clearTarget();
+  }
+
+  public Actor respawn() {
+    respawnAt(spawnX, spawnY);
+    return this;
+  }
+
+  public void respawnAt(float spawnX, float spawnY) {
+    this.mapId = spawnMapId;
+    this.x = spawnX;
+    this.y = spawnY;
+    this.velocityX = 0;
+    this.velocityY = 0;
+    this.facing = CardinalDirection.DOWN;
+    this.hitPoints = this.hitPointsMaximum;
+    this.respawnAtMs = 0L;
+    clearTarget();
+  }
+
+  public void clearTarget() {
+    this.targetActorId = null;
+  }
+
+  public Actor withId(String id) {
+    this.id = id;
+    return this;
+  }
+
+  public Actor withName(String name) {
+    this.name = name;
+    return this;
+  }
+
+  public Actor withSpriteId(String spriteId) {
+    this.spriteId = spriteId;
+    return this;
+  }
+
+  public Actor withColor(String color) {
+    this.color = color;
+    return this;
+  }
+
+  public Actor withFactions(FactionMembership factions) {
+    this.factions = factions;
+    return this;
+  }
+
+  public Actor withController(ActorController controller) {
+    this.controller = controller;
+    return this;
+  }
+
+  public Actor withRespawnDelayMs(long respawnDelayMs) {
+    this.respawnDelayMs = respawnDelayMs;
+    return this;
+  }
+
+  public Actor withSpawnX(float spawnX) {
+    this.spawnX = spawnX;
+    return this;
+  }
+
+  public Actor withSpawnY(float spawnY) {
+    this.spawnY = spawnY;
+    return this;
+  }
+
+  public Actor withSpawnMapId(String spawnMapId) {
+    this.spawnMapId = spawnMapId;
+    return this;
+  }
+
+  public Actor withRespawnAtMs(long respawnAtMs) {
+    this.respawnAtMs = respawnAtMs;
+    return this;
+  }
+
+  public Actor withX(float x) {
+    this.x = x;
+    return this;
+  }
+
+  public Actor withY(float y) {
+    this.y = y;
+    return this;
+  }
+
+  public Actor withMapId(String mapId) {
+    this.mapId = mapId;
+    return this;
+  }
+
+  public Actor withVelocityX(float velocityX) {
+    this.velocityX = velocityX;
+    return this;
+  }
+
+  public Actor withVelocityY(float velocityY) {
+    this.velocityY = velocityY;
+    return this;
+  }
+
+  public Actor withFacing(CardinalDirection facing) {
+    this.facing = facing;
+    return this;
+  }
+
+  public Actor withHitPoints(int hitPoints) {
+    this.hitPoints = hitPoints;
+    return this;
+  }
+
+  public Actor withHitPointsMaximum(int hitPointsMaximum) {
+    this.hitPointsMaximum = hitPointsMaximum;
+    return this;
+  }
+
+  public Actor withLastAttackTimeMs(long lastAttackTimeMs) {
+    this.lastAttackTimeMs = lastAttackTimeMs;
+    return this;
+  }
+
+  public Actor withWidth(float width) {
+    this.width = width;
+    return this;
+  }
+
+  public Actor withHeight(float height) {
+    this.height = height;
+    return this;
+  }
+
+  public String getSpriteId() {
+    return spriteId;
+  }
+
+  public float getRenderWidth() {
+    return renderWidth;
+  }
+
+  public Actor withRenderWidth(float renderWidth) {
+    this.renderWidth = renderWidth;
+    return this;
+  }
+
+  public float getRenderHeight() {
+    return renderHeight;
+  }
+
+  public Actor withRenderHeight(float renderHeight) {
+    this.renderHeight = renderHeight;
+    return this;
+  }
+
+  public SpriteAnchor getSpriteAnchor() {
+    return spriteAnchor;
+  }
+
+  public void setSpriteAnchor(SpriteAnchor anchor) {
+    this.spriteAnchor = anchor;
+  }
+
+  public Actor withSpriteAnchor(SpriteAnchor spriteAnchor) {
+    this.spriteAnchor = spriteAnchor;
+    return this;
+  }
+
+  public String getTargetActorId() {
+    return targetActorId;
+  }
+
+  public void setTargetActorId(String targetActorId) {
+    this.targetActorId = targetActorId;
+  }
+
+  public Actor withTargetActorId(String targetActorId) {
+    this.targetActorId = targetActorId;
+    return this;
+  }
+
+  @Override
+  public void moveTo(String mapId, float x, float y) {
+    this.mapId = mapId;
+    this.x = x;
+    this.y = y;
+  }
+
+  @Override
+  public boolean canGenerateMaps() {
+    return true;
+  }
+
+  public String getId() {
+    return id;
+  }
+
+  public String getName() {
+    return name;
+  }
+
+  public FactionMembership getFactions() {
+    return factions;
+  }
+
+  public ActorController getController() {
+    return controller;
+  }
+
+  public float getSpawnX() {
+    return spawnX;
+  }
+
+  public float getSpawnY() {
+    return spawnY;
+  }
+
+  public String getSpawnMapId() {
+    return spawnMapId;
+  }
+
+  public long getRespawnDelayMs() {
+    return respawnDelayMs;
+  }
+
+  public long getRespawnAtMs() {
+    return respawnAtMs;
+  }
+
+  public float getX() {
+    return x;
+  }
+
+  public float getY() {
+    return y;
+  }
+
+  public String getMapId() {
+    return mapId;
+  }
+
+  public float getVelocityX() {
+    return velocityX;
+  }
+
+  public float getVelocityY() {
+    return velocityY;
+  }
+
+  public CardinalDirection getFacing() {
+    return facing;
+  }
+
+  public float getWidth() {
+    return width;
+  }
+
+  public float getHeight() {
+    return height;
+  }
+
+  public String getColor() {
+    return color;
+  }
+
+  public int getHitPoints() {
+    return hitPoints;
+  }
+
+  public int getHitPointsMaximum() {
+    return hitPointsMaximum;
+  }
+
+  public float getAttackRangeMelee() {
+    return attackRangeMelee;
+  }
+
+  public int getAttackDamageMelee() {
+    return attackDamageMelee;
+  }
+
+  public float getAttackCooldownMs() {
+    return attackCooldownMs;
+  }
+
+  public Actor withAttackCooldownMs(float attackCooldownMs) {
+    this.attackCooldownMs = attackCooldownMs;
+    return this;
+  }
+
+  public long getLastAttackTimeMs() {
+    return lastAttackTimeMs;
+  }
+
+  public Actor withAttackRangeMelee(float attackRangeMelee) {
+    this.attackRangeMelee = attackRangeMelee;
+    return this;
+  }
+
+  public Actor withAttackDamageMelee(int attackDamageMelee) {
+    this.attackDamageMelee = attackDamageMelee;
+    return this;
+  }
+
+  public static final float DEFAULT_MOVE_SPEED = 140f;
+
+  public float moveSpeed = DEFAULT_MOVE_SPEED;
+  public float getMoveSpeed() {
+    return moveSpeed;
+  }
+
+  public Actor withMoveSpeed(float moveSpeed) {
+    this.moveSpeed = moveSpeed;
+    return this;
+  }
+
+  public MovementStyle movementStyle = MovementStyle.WalkingMovement.INSTANCE;
+
+  public MovementStyle getMovementStyle() {
+    return movementStyle;
+  }
+
+  public Actor withMovementStyle(MovementStyle movementStyle) {
+    this.movementStyle = movementStyle != null ? movementStyle : MovementStyle.WalkingMovement.INSTANCE;
+    return this;
+  }
+
+
+}

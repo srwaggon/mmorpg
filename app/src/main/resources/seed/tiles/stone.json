@@ -1,0 +1,6 @@
+{
+  "id": "stone",
+  "symbol": "#",
+  "type": "WALL",
+  "spriteId": "stone"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "YELL",
+  "commandPrefix": "/y ",
+  "colorHex": "#f87171",
+  "scope": "NEIGHBORING_MAPS",
+  "rangePixels": 0,
+  "showSpeechBubble": true
+}

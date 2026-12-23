@@ -1,0 +1,8 @@
+{
+  "id": "WHISPER",
+  "commandPrefix": "/w ",
+  "colorHex": "#c084fc",
+  "scope": "PROXIMITY",
+  "rangePixels": 160,
+  "showSpeechBubble": true
+}

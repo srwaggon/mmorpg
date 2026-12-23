@@ -1,0 +1,8 @@
+{
+  "id": "SYSTEM",
+  "commandPrefix": "",
+  "colorHex": "#facc15",
+  "scope": "GLOBAL",
+  "rangePixels": 0,
+  "showSpeechBubble": false
+}

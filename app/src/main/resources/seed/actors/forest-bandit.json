@@ -1,0 +1,17 @@
+{
+  "id": "forest-bandit",
+  "name": "Forest Bandit",
+  "width": 24.0,
+  "height": 24.0,
+  "color": "#a855f7",
+  "spriteId": "girl",
+  "renderWidth": 32.0,
+  "renderHeight": 32.0,
+  "spriteAnchor": "BOTTOM_CENTER",
+  "factions": ["monster", "bandit"],
+  "hitPointsMaximum": 90,
+  "respawnDelayMs": 5000,
+  "attackDamageMelee": 10,
+"attackRangeMelee": 40.0,
+  "attackCooldownMs": 1000
+}

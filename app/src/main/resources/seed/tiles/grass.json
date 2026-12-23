@@ -1,0 +1,6 @@
+{
+  "id": "grass",
+  "symbol": ".",
+  "type": "FLOOR",
+  "spriteId": "grass"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "slime",
+  "name": "Slime",
+  "width": 24.0,
+  "height": 24.0,
+  "color": "#ef4444",
+  "spriteId": "slime_blue",
+  "renderWidth": 32.0,
+  "renderHeight": 32.0,
+  "spriteAnchor": "BOTTOM_CENTER",
+  "factions": ["monster"],
+  "hitPointsMaximum": 60,
+  "respawnDelayMs": 5000,
+  "attackDamageMelee": 10,
+  "attackRangeMelee": 40.0,
+  "attackCooldownMs": 1000,
+  "moveSpeed": 100,
+  "movementStyle": "WALKING"
+}

@@ -1,0 +1,7 @@
+.git
+.gradle
+.idea
+**/build/
+
+# Ignore persistence cruft (Json Repository)
+data/

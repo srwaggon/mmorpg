@@ -1,0 +1,17 @@
+{
+  "id": "girl",
+  "name": "Girl",
+  "width": 32.0,
+  "height": 32.0,
+  "color": "#ef4444",
+  "spriteId": "girl",
+  "renderWidth": 32.0,
+  "renderHeight": 32.0,
+  "spriteAnchor": "BOTTOM_CENTER",
+  "factions": ["monster", "bandit"],
+  "hitPointsMaximum": 60,
+  "respawnDelayMs": 5000,
+  "attackDamageMelee": 10,
+"attackRangeMelee": 40.0,
+  "attackCooldownMs": 1000
+}

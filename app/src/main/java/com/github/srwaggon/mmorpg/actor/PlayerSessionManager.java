@@ -1,0 +1,81 @@
+package com.github.srwaggon.mmorpg.actor;
+
+import com.github.srwaggon.mmorpg.actor.controller.SocketInputController;
+import com.github.srwaggon.mmorpg.combat.MeleeResolver;
+import com.github.srwaggon.mmorpg.net.Packet;
+import com.github.srwaggon.mmorpg.social.ChatService;
+import com.github.srwaggon.mmorpg.world.GameState;
+import com.github.srwaggon.mmorpg.world.MapEditorService;
+import com.github.srwaggon.mmorpg.world.TileMap;
+
+import java.util.Optional;
+
+public class PlayerSessionManager {
+  public sealed interface JoinResult {
+    record Success(Actor player, TileMap initialMap) implements JoinResult {}
+
+    record Failure(String reason) implements JoinResult {}
+  }
+
+  private final GameState gameState;
+  private final PlayerService playerService;
+  private final MeleeResolver meleeResolver;
+  private final MapEditorService mapEditorService;
+  private final ChatService chatService;
+
+  public PlayerSessionManager(
+      GameState gameState,
+      PlayerService playerService,
+      MeleeResolver meleeResolver,
+      MapEditorService mapEditorService,
+      ChatService chatService
+  ) {
+    this.gameState = gameState;
+    this.playerService = playerService;
+    this.meleeResolver = meleeResolver;
+    this.mapEditorService = mapEditorService;
+    this.chatService = chatService;
+  }
+
+  public JoinResult join(String rawName) {
+    String cleanName = rawName == null ? "" : rawName.trim();
+    if (!cleanName.matches("[a-zA-Z0-9]{2,16}")) {
+      return new JoinResult.Failure("Name must be 2-16 letters and numbers.");
+    }
+
+    String playerId = cleanName.toLowerCase();
+    if (gameState.findActor(playerId).isPresent()) {
+      return new JoinResult.Failure("That character is already online.");
+    }
+
+    var controller = new SocketInputController(meleeResolver, mapEditorService, chatService);
+    Actor player = playerService.loadOrCreatePlayer(gameState, playerId, cleanName, controller);
+
+    TileMap targetMap = gameState.getMap(player.mapId)
+        .orElseGet(() -> {
+          player.respawn();
+          return gameState.getMap(player.mapId).orElseThrow();
+        });
+
+    gameState.addActor(player);
+    chatService.broadcastSystem(gameState, cleanName + " entered the world.");
+    return new JoinResult.Success(player, targetMap);
+  }
+
+  public void enqueueInput(String playerId, Packet packet) {
+    gameState.findActor(playerId).ifPresent(actor -> {
+      if (actor.controller instanceof SocketInputController socketController) {
+        socketController.enqueue(packet);
+      }
+    });
+  }
+
+  public void disconnect(String playerId) {
+    Optional<Actor> actorOptional = gameState.findActor(playerId);
+    actorOptional.ifPresent(actor -> {
+      playerService.saveActor(actor);
+      gameState.removeActor(playerId);
+      chatService.broadcastSystem(gameState, actor.name + " left the world.");
+    });
+  }
+}

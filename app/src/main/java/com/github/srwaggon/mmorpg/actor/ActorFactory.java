@@ -1,0 +1,71 @@
+package com.github.srwaggon.mmorpg.actor;
+
+import com.github.srwaggon.mmorpg.actor.controller.ActorAiController;
+import com.github.srwaggon.mmorpg.combat.MeleeResolver;
+import com.github.srwaggon.mmorpg.combat.TargetingPolicy;
+import com.github.srwaggon.mmorpg.world.TileMap;
+
+public class ActorFactory {
+
+  private final MeleeResolver meleeResolver;
+  private final TargetingPolicy targetingPolicy;
+
+  public ActorFactory(
+      MeleeResolver meleeResolver,
+      TargetingPolicy targetingPolicy
+  ) {
+    this.meleeResolver = meleeResolver;
+    this.targetingPolicy = targetingPolicy;
+  }
+
+  public Actor createFromTemplate(ActorTemplate template, ActorSpawn actorSpawn, String mapId) {
+    float spawnPixelX = actorSpawn.tileX() * TileMap.TILE_SIZE + (TileMap.TILE_SIZE - template.getWidth()) / 2f;
+    float spawnPixelY = actorSpawn.tileY() * TileMap.TILE_SIZE + (TileMap.TILE_SIZE - template.getHeight()) / 2f;
+
+    var aiController = new ActorAiController(
+        meleeResolver,
+        targetingPolicy
+    );
+
+    return new Actor()
+        .withId(actorSpawn.spawnId())
+        .withName(template.getName())
+        .withFactions(template.getFactions())
+        .withController(aiController)
+
+        .withHeight(template.getHeight())
+        .withWidth(template.getWidth())
+        .withRenderHeight(getEffectiveRenderHeight(template))
+        .withRenderWidth(getEffectiveRenderWidth(template))
+        .withSpriteId(template.getSpriteId())
+        .withSpriteAnchor(template.getSpriteAnchor())
+        .withColor(template.getColor())
+
+        .withSpawnMapId(mapId)
+        .withSpawnX(spawnPixelX)
+        .withSpawnY(spawnPixelY)
+        .withRespawnDelayMs(template.getRespawnDelayMs())
+
+        .withHitPointsMaximum(template.getHitPointsMaximum())
+
+        .withAttackCooldownMs(template.getAttackCooldownMs())
+        .withAttackDamageMelee(template.getAttackDamageMelee())
+        .withAttackRangeMelee(template.getAttackRangeMelee())
+
+        .withMoveSpeed(template.getMoveSpeed() > 0f ? template.getMoveSpeed() : Actor.DEFAULT_MOVE_SPEED)
+        .withMovementStyle(template.getMovementStyle())
+        ;
+  }
+
+  private static float getEffectiveRenderWidth(ActorTemplate template) {
+    return template.getRenderWidth() > 0f
+        ? template.getRenderWidth()
+        : template.getWidth();
+  }
+
+  private static float getEffectiveRenderHeight(ActorTemplate template) {
+    return template.getRenderHeight() > 0f
+        ? template.getRenderHeight()
+        : template.getHeight();
+  }
+}

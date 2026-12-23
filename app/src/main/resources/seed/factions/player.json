@@ -1,0 +1,5 @@
+{
+  "id": "player",
+  "displayName": "Adventurers",
+  "hostileFactionIds": ["monster", "bandit"]
+}

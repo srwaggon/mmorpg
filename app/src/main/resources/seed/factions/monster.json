@@ -1,0 +1,5 @@
+{
+  "id": "monster",
+  "displayName": "Wild Monsters",
+  "hostileFactionIds": ["player", "villager", "bandit"]
+}

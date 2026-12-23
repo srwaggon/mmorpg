@@ -1,0 +1,8 @@
+{
+  "id": "SAY",
+  "commandPrefix": "",
+  "colorHex": "#f8fafc",
+  "scope": "MAP",
+  "rangePixels": 0,
+  "showSpeechBubble": true
+}
