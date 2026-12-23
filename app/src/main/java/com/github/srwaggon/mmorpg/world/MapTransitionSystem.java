@@ -65,12 +65,17 @@ public class MapTransitionSystem {
       TileMap currentMap,
       CardinalDirection exitDirection
   ) {
-    Optional<TileMap> existingNeighbor = currentMap.neighbor(exitDirection)
-        .flatMap(gameState::getMap);
+    Optional<String> neighborId = currentMap.neighbor(exitDirection);
+    Optional<TileMap> existingNeighbor = neighborId.flatMap(gameState::getMap);
 
     if (existingNeighbor.isPresent()) {
       return existingNeighbor;
     }
+
+    if (neighborId.isPresent()) {
+      return gameState.getOrLoadMap(neighborId.get());
+    }
+
     if (movable.canGenerateMaps()) {
       return Optional.of(mapGenerator.generateMap(gameState, currentMap, exitDirection));
     }

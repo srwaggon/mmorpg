@@ -13,30 +13,89 @@ public class MapGenerator {
 
   private final Repository<MapData, String> mapRepository;
   private final TilePalette tilePalette;
+  private final WorldAtlas worldAtlas;
 
-  public MapGenerator(Repository<MapData, String> mapRepository, TilePalette tilePalette) {
+  public MapGenerator(
+      Repository<MapData, String> mapRepository,
+      TilePalette tilePalette,
+      WorldAtlas worldAtlas
+  ) {
     this.mapRepository = mapRepository;
     this.tilePalette = tilePalette;
+    this.worldAtlas = worldAtlas;
   }
 
   public TileMap generateMap(GameState gameState, TileMap originMap, CardinalDirection exitDirection) {
     Optional<WorldCoordinate> targetCoordinate = originMap.getWorldCoordinate().map(originCoord -> originCoord.step(exitDirection));
 
     if (targetCoordinate.isPresent()) {
-      Optional<TileMap> existingMap = gameState.findMapAt(targetCoordinate.get());
-      if (existingMap.isPresent()) {
-        linkBidirectionally(originMap, existingMap.get(), exitDirection);
-        return existingMap.get();
+      Optional<TileMap> existingOrLoaded = resolveExistingAt(gameState, targetCoordinate.get());
+      if (existingOrLoaded.isPresent()) {
+        linkBidirectionally(originMap, existingOrLoaded.get(), exitDirection);
+        return existingOrLoaded.get();
       }
     }
 
-    String generatedMapId = Identities.newUnique("map-", "");
-    Tile[][] blankGrid = createBlankMap(originMap.getWidthTiles(), originMap.getHeightTiles());
-    TileMap generatedMap = new TileMap(generatedMapId, blankGrid);
-    targetCoordinate.ifPresent(generatedMap::setWorldCoordinate);
-    gameState.addMap(generatedMap);
+    TileMap generatedMap = createAndPersistAt(
+        gameState,
+        targetCoordinate.orElse(null),
+        originMap.getWidthTiles(),
+        originMap.getHeightTiles()
+    );
     linkBidirectionally(originMap, generatedMap, exitDirection);
     return generatedMap;
+  }
+
+  public TileMap getOrGenerateAt(GameState gameState, WorldCoordinate targetCoordinate) {
+    return resolveExistingAt(gameState, targetCoordinate)
+        .orElseGet(() -> createAndPersistAt(
+            gameState,
+            targetCoordinate,
+            STANDARD_WIDTH_TILES,
+            STANDARD_HEIGHT_TILES
+        ));
+  }
+
+  private Optional<TileMap> resolveExistingAt(GameState gameState, WorldCoordinate coordinate) {
+    return gameState.findMapAt(coordinate)
+        .or(() -> worldAtlas.findMapIdAt(coordinate).flatMap(gameState::getOrLoadMap));
+  }
+
+  private TileMap createAndPersistAt(
+      GameState gameState,
+      WorldCoordinate targetCoordinate,
+      int widthTiles,
+      int heightTiles
+  ) {
+    String generatedMapId = Identities.newUnique("map-", "");
+    Tile[][] blankGrid = createBlankMap(widthTiles, heightTiles);
+    TileMap generatedMap = new TileMap(generatedMapId, blankGrid);
+
+    if (targetCoordinate != null) {
+      generatedMap.setWorldCoordinate(targetCoordinate);
+      worldAtlas.register(generatedMap);
+      stitchAdjacentAtlasNeighbors(gameState, generatedMap, targetCoordinate);
+    }
+
+    gameState.addMap(generatedMap);
+    persistMap(generatedMap);
+    return generatedMap;
+  }
+
+  private void stitchAdjacentAtlasNeighbors(
+      GameState gameState,
+      TileMap generatedMap,
+      WorldCoordinate coordinate
+  ) {
+    for (CardinalDirection direction : CardinalDirection.values()) {
+      worldAtlas.findMapIdAt(coordinate.step(direction)).ifPresent(neighborId -> {
+        generatedMap.connectNeighbor(direction, neighborId);
+        gameState.getMap(neighborId).ifPresent(activeNeighbor -> {
+          activeNeighbor.connectNeighbor(direction.opposite(), generatedMap.id);
+          persistMap(activeNeighbor);
+        });
+      });
+    }
   }
 
   private void linkBidirectionally(TileMap originMap, TileMap destinationMap, CardinalDirection exitDirection) {

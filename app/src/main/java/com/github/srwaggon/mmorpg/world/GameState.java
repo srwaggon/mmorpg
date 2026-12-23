@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 import static com.github.srwaggon.mmorpg.net.Packet.GameEvent;
 
@@ -23,8 +24,18 @@ public class GameState {
   private final Map<String, Projectile> projectiles = new ConcurrentHashMap<>();
   private final List<GameEvent> pendingEvents = new ArrayList<>();
   private final List<ChatDeliveredEvent> pendingChatEvents = new ArrayList<>();
+  private Function<String, Optional<TileMap>> mapFaultHandler;
 
   public GameState() {
+    this(id -> Optional.empty());
+  }
+
+  public GameState(Function<String, Optional<TileMap>> mapFaultHandler) {
+    this.mapFaultHandler = mapFaultHandler != null ? mapFaultHandler : id -> Optional.empty();
+  }
+
+  public void setMapFaultHandler(Function<String, Optional<TileMap>> mapFaultHandler) {
+    this.mapFaultHandler = mapFaultHandler != null ? mapFaultHandler : id -> Optional.empty();
   }
 
   public void addMap(TileMap map) {
@@ -34,6 +45,17 @@ public class GameState {
 
   public Optional<TileMap> getMap(String id) {
     return Optional.ofNullable(maps.get(id));
+  }
+
+  public Optional<TileMap> getOrLoadMap(String id) {
+    if (id == null) {
+      return Optional.empty();
+    }
+    Optional<TileMap> activeMap = getMap(id);
+    if (activeMap.isPresent()) {
+      return activeMap;
+    }
+    return mapFaultHandler.apply(id);
   }
 
   public Optional<TileMap> findMapAt(WorldCoordinate coordinate) {

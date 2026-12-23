@@ -3,7 +3,6 @@ package com.github.srwaggon.mmorpg;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.github.srwaggon.mmorpg.actor.ActorFactory;
-import com.github.srwaggon.mmorpg.actor.ActorSpawn;
 import com.github.srwaggon.mmorpg.actor.ActorTemplate;
 import com.github.srwaggon.mmorpg.actor.PlayerProfile;
 import com.github.srwaggon.mmorpg.actor.PlayerService;
@@ -27,18 +26,17 @@ import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.MapData;
 import com.github.srwaggon.mmorpg.world.MapEditorService;
 import com.github.srwaggon.mmorpg.world.MapGenerator;
+import com.github.srwaggon.mmorpg.world.MapLoader;
 import com.github.srwaggon.mmorpg.world.MapTransitionSystem;
 import com.github.srwaggon.mmorpg.world.TilePalette;
 import com.github.srwaggon.mmorpg.world.TileTemplate;
+import com.github.srwaggon.mmorpg.world.WorldAtlas;
 
 import java.nio.file.Path;
 import java.time.Clock;
-import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import io.javalin.Javalin;
 import io.javalin.http.staticfiles.Location;
@@ -74,6 +72,9 @@ public class Main {
     Repository<MapData, String> mapRepository = new JsonRepository<>(objectMapper, dataDirectory, MapData.class);
     seedLoader.seedIfEmpty(mapRepository, MapData.class, "/seed/maps");
 
+    WorldAtlas worldAtlas = new WorldAtlas();
+    worldAtlas.indexAll(mapRepository);
+
     Repository<TileTemplate, String> tileTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, TileTemplate.class);
     seedLoader.seedIfEmpty(tileTemplateRepository, TileTemplate.class, "/seed/tiles");
     TilePalette tilePalette = new TilePalette(tileTemplateRepository.findAll());
@@ -83,20 +84,23 @@ public class Main {
     ProjectileSystem projectileSystem = new ProjectileSystem(targetingPolicy);
 
     MapEditorService mapEditorService = new MapEditorService(mapRepository, tilePalette);
-    MapGenerator mapGenerator = new MapGenerator(mapRepository, tilePalette);
+    MapGenerator mapGenerator = new MapGenerator(mapRepository, tilePalette, worldAtlas);
 
 
     ChatService chatService = new ChatService(chatChannelRepository.findAll());
     PlayerSessionManager playerSessionManager = new PlayerSessionManager(gameState, playerService, meleeResolver, mapEditorService, chatService);
     GameWebSocketHandler gameWebSocketHandler = new GameWebSocketHandler(gameState, playerSessionManager, packetCodec);
-    MapTransitionSystem mapTransitionSystem = new MapTransitionSystem(mapGenerator, gameWebSocketHandler::sendMapData);
 
     var actorFactory = new ActorFactory(meleeResolver, targetingPolicy);
 
-    addActorsToGameState(actorTemplateRepository, mapRepository, gameState, tilePalette, actorFactory);
+    MapLoader mapLoader = new MapLoader(actorTemplateRepository, mapRepository, tilePalette, actorFactory, worldAtlas);
+    gameState.setMapFaultHandler(mapId -> mapLoader.loadMap(gameState, mapId));
+
+    MapTransitionSystem mapTransitionSystem = new MapTransitionSystem(mapGenerator, gameWebSocketHandler::sendMapData);
 
     Runnable saveAllActorsRunnable = () -> playerService.saveAll(gameState);
     PeriodicTask autoSaveTask = new PeriodicTask(30_000L, clock.millis(), saveAllActorsRunnable);
+
 
     GameLoop gameLoop = new GameLoop(
         gameState,
@@ -115,21 +119,6 @@ public class Main {
     startScheduler(gameLoop, config.tickRateMs());
 
     Runtime.getRuntime().addShutdownHook(new Thread(saveAllActorsRunnable));
-  }
-
-  private static void addActorsToGameState(Repository<ActorTemplate, String> actorTemplateRepository, Repository<MapData, String> mapRepository, GameState gameState, TilePalette tilePalette, ActorFactory actorFactory) {
-    Map<String, ActorTemplate> actorTemplatesById = actorTemplateRepository.findAll().stream().collect(Collectors.toMap(ActorTemplate::getId, Function.identity()));
-    for (MapData mapData : mapRepository.findAll()) {
-      gameState.addMap(mapData.toTileMap(tilePalette));
-
-      for (ActorSpawn actorSpawn : mapData.getSpawns()) {
-        ActorTemplate actorTemplate = actorTemplatesById.get(actorSpawn.templateId());
-        if (actorTemplate == null) {
-          throw new IllegalStateException("Unknown actor template '" + actorSpawn.templateId() + "' in map " + mapData.getId());
-        }
-        gameState.addActor(actorFactory.createFromTemplate(actorTemplate, actorSpawn, mapData.getId()));
-      }
-    }
   }
 
   private static void startScheduler(GameLoop gameLoop, int tickRateMs) {

@@ -51,10 +51,10 @@ public class PlayerSessionManager {
     var controller = new SocketInputController(meleeResolver, mapEditorService, chatService);
     Actor player = playerService.loadOrCreatePlayer(gameState, playerId, cleanName, controller);
 
-    TileMap targetMap = gameState.getMap(player.mapId)
+    TileMap targetMap = gameState.getOrLoadMap(player.mapId)
         .orElseGet(() -> {
           player.respawn();
-          return gameState.getMap(player.mapId).orElseThrow();
+          return gameState.getOrLoadMap(player.mapId).orElseThrow();
         });
 
     gameState.addActor(player);

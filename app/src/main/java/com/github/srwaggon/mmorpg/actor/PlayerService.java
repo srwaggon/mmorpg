@@ -108,7 +108,7 @@ public class PlayerService {
   }
 
   private static @NonNull Boolean isStuck(GameState gameState, Actor actor) {
-    return gameState.getMap(actor.getMapId())
+    return gameState.getOrLoadMap(actor.getMapId())
         .map(map -> Collision.isBlockedAt(gameState, map, actor))
         .orElse(true);
   }
