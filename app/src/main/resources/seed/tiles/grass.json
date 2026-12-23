@@ -1,7 +1,6 @@
 {
   "id": "grass",
   "symbol": ".",
-  "type": "FLOOR",
   "spriteId": "grass",
   "walkable": true,
   "flyable": true

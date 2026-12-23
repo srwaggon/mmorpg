@@ -86,7 +86,7 @@ public class MapData implements Identifiable<String> {
     for (int row = 0; row < heightTiles; row++) {
       String line = rows.get(row);
       for (int column = 0; column < widthTiles; column++) {
-        char symbol = (column < line.length()) ? line.charAt(column) : Tile.stone().toSymbol();
+        char symbol = (column < line.length()) ? line.charAt(column) : ' ';
         grid[row][column] = tilePalette.resolveSymbol(symbol, palette);
       }
     }

@@ -6,28 +6,9 @@ public class TileTemplate implements Identifiable<String> {
 
   private String id;
   private char symbol;
-  private TileType type;
   private String spriteId;
   private boolean isWalkable;
   private boolean isFlyable;
-
-  public TileTemplate() {}
-
-  public TileTemplate(
-      String id,
-      char symbol,
-      TileType type,
-      String spriteId,
-      boolean isWalkable,
-      boolean isFlyable
-  ) {
-    this.id = id;
-    this.symbol = symbol;
-    this.type = type;
-    this.spriteId = spriteId;
-    this.isWalkable = isWalkable;
-    this.isFlyable = isFlyable;
-  }
 
   @Override
   public String getId() {
@@ -50,15 +31,6 @@ public class TileTemplate implements Identifiable<String> {
 
   public TileTemplate withSymbol(char symbol) {
     this.symbol = symbol;
-    return this;
-  }
-
-  public TileType getType() {
-    return type;
-  }
-
-  public TileTemplate withType(TileType type) {
-    this.type = type;
     return this;
   }
 
@@ -88,6 +60,6 @@ public class TileTemplate implements Identifiable<String> {
   }
 
   public Tile toTile() {
-    return new Tile(type, spriteId, null, isWalkable, isFlyable);
+    return new Tile(spriteId, null, isWalkable, isFlyable);
   }
 }

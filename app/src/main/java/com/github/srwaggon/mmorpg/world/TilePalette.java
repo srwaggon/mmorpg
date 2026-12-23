@@ -43,7 +43,7 @@ public class TilePalette {
       return globalTile;
     }
 
-    return Tile.ofSymbol(symbol);
+    return Tile.DEFAULT_TILE;
   }
 
   public EncodedGrid encodeGrid(Tile[][] tiles) {

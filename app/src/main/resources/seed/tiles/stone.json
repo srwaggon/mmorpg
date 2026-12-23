@@ -1,7 +1,6 @@
 {
   "id": "stone",
   "symbol": "#",
-  "type": "WALL",
   "spriteId": "stone",
   "walkable": false,
   "flyable": false

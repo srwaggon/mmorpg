@@ -1,7 +1,6 @@
 {
   "id": "dirt",
   "symbol": " ",
-  "type": "FLOOR",
   "spriteId": "dirt",
   "walkable": true,
   "flyable": true

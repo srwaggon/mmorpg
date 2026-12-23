@@ -50,7 +50,7 @@ public class MapGenerator {
     Tile[][] grid = new Tile[height][width];
     for (int row = 0; row < height; row++) {
       for (int column = 0; column < width; column++) {
-        grid[row][column] = Tile.grass();
+        grid[row][column] = Tile.DEFAULT_TILE;
       }
     }
     return grid;
@@ -64,7 +64,6 @@ public class MapGenerator {
     definition.setTileSize(TileMap.TILE_SIZE);
     tileMap.getWorldCoordinate().ifPresent(definition::setWorldCoordinate);
     definition.setNeighbors(new EnumMap<>(tileMap.neighbors()));
-    definition.setRows(tileMap.toAsciiRows());
 
     TilePalette.EncodedGrid encoded = tilePalette.encodeGrid(tileMap.tiles());
     definition.setRows(encoded.rows());

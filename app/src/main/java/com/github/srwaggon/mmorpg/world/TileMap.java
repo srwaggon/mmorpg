@@ -2,10 +2,8 @@ package com.github.srwaggon.mmorpg.world;
 
 import org.jspecify.annotations.NonNull;
 
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -115,27 +113,15 @@ public class TileMap {
 
     for (int row = 0; row < newHeightTiles; row++) {
       for (int column = 0; column < newWidthTiles; column++) {
-        resizedGrid[row][column] = (row < this.heightTiles && column < this.widthTiles)
+        resizedGrid[row][column] = row < this.heightTiles && column < this.widthTiles
             ? tiles[row][column]
-            : Tile.grass();
+            : Tile.DEFAULT_TILE;
       }
     }
 
     this.tiles = resizedGrid;
     this.widthTiles = newWidthTiles;
     this.heightTiles = newHeightTiles;
-  }
-
-  public List<String> toAsciiRows() {
-    List<String> asciiRows = new ArrayList<>(heightTiles);
-    for (int row = 0; row < heightTiles; row++) {
-      StringBuilder line = new StringBuilder(widthTiles);
-      for (int column = 0; column < widthTiles; column++) {
-        line.append(tiles[row][column].toSymbol());
-      }
-      asciiRows.add(line.toString());
-    }
-    return asciiRows;
   }
 
   public Optional<WorldCoordinate> getWorldCoordinate() {
