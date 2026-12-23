@@ -44,6 +44,13 @@ public class GameState {
     return maps.keySet();
   }
 
+  public void removeMap(String mapId) {
+    Optional.ofNullable(maps.get(mapId)).ifPresent(map -> {
+      maps.remove(mapId);
+      map.getWorldCoordinate().ifPresent(mapsByCoordinate::remove);
+    });
+  }
+
   public Collection<Actor> actors() {
     return actors.values();
   }
@@ -53,7 +60,7 @@ public class GameState {
   }
 
   public Collection<Actor> actorsOnMap(String mapId) {
-    return actors.values().stream().filter(actor -> actor.mapId.equals(mapId)).toList();
+    return actors.values().stream().filter(actor -> actor.isOnMap(mapId)).toList();
   }
 
   public void removeActor(String actorId) {

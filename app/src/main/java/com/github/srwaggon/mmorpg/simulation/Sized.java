@@ -1,5 +1,7 @@
 package com.github.srwaggon.mmorpg.simulation;
 
+import com.github.srwaggon.mmorpg.utilities.Distance;
+
 import java.util.Objects;
 
 public interface Sized extends Positioned {
@@ -24,6 +26,14 @@ public interface Sized extends Positioned {
         && this.x() + this.width() > other.x()
         && this.y() < other.y() + other.height()
         && this.y() + this.height() > other.y();
+  }
+
+  default float distance(Sized sized) {
+    return Distance.between(
+        centerX(),
+        centerY(),
+        sized.centerX(),
+        sized.centerY());
   }
 
 }

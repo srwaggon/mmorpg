@@ -2,14 +2,14 @@ package com.github.srwaggon.mmorpg.simulation;
 
 import java.util.Objects;
 
-public final class SimpleSized implements Sized {
+public final class SimpleSizedMovable implements SizedMovable {
   private String mapId;
   private float x;
   private float y;
   private float width;
   private float height;
 
-  public SimpleSized(
+  public SimpleSizedMovable(
       String mapId,
       float x,
       float y,
@@ -23,8 +23,8 @@ public final class SimpleSized implements Sized {
     this.height = height;
   }
 
-  public static com.github.srwaggon.mmorpg.simulation.SimpleSized from(Sized sized) {
-    return new com.github.srwaggon.mmorpg.simulation.SimpleSized(
+  public static SimpleSizedMovable from(Sized sized) {
+    return new SimpleSizedMovable(
         sized.mapId(),
         sized.x(),
         sized.y(),
@@ -63,7 +63,7 @@ public final class SimpleSized implements Sized {
     if (obj == null || obj.getClass() != this.getClass()) {
       return false;
     }
-    var that = (com.github.srwaggon.mmorpg.simulation.SimpleSized) obj;
+    var that = (SimpleSizedMovable) obj;
     return Objects.equals(this.mapId, that.mapId) &&
         Float.floatToIntBits(this.x) == Float.floatToIntBits(that.x) &&
         Float.floatToIntBits(this.y) == Float.floatToIntBits(that.y) &&

@@ -22,13 +22,13 @@ public final class Collision {
 
   private Collision() {}
 
-  public static void move(GameState gameState, Sized sized, TileMap tileMap, float deltaX, float deltaY) {
-    moveWithShoveDepth(gameState, sized, tileMap, deltaX, deltaY, 0);
+  public static void move(GameState gameState, SizedMovable sizedMovable, TileMap tileMap, float deltaX, float deltaY) {
+    moveWithShoveDepth(gameState, sizedMovable, tileMap, deltaX, deltaY, 0);
   }
 
   private static void moveWithShoveDepth(
       GameState gameState,
-      Sized sized,
+      SizedMovable sizedMovable,
       TileMap tileMap,
       float deltaX,
       float deltaY,
@@ -44,8 +44,8 @@ public final class Collision {
     float stepY = deltaY / stepCount;
 
     for (int step = 0; step < stepCount; step++) {
-      boolean movedX = stepAxisX(gameState, sized, tileMap, stepX, shoveDepth);
-      boolean movedY = stepAxisY(gameState, sized, tileMap, stepY, shoveDepth);
+      boolean movedX = stepAxisX(gameState, sizedMovable, tileMap, stepX, shoveDepth);
+      boolean movedY = stepAxisY(gameState, sizedMovable, tileMap, stepY, shoveDepth);
       if (!movedX && !movedY) {
         break;
       }
@@ -54,7 +54,7 @@ public final class Collision {
 
   private static boolean stepAxisX(
       GameState gameState,
-      Sized sized,
+      SizedMovable sizedMovable,
       TileMap tileMap,
       float stepX,
       int shoveDepth
@@ -63,44 +63,44 @@ public final class Collision {
       return false;
     }
 
-    float startX = sized.x();
+    float startX = sizedMovable.x();
     float targetX = startX + stepX;
 
-    Set<TileCoordinate> initialSolidTiles = findTileCoordsWithin(tileMap, sized, Tile::isUnwalkable);
-    Set<Actor> initiallyOverlappingActors = findOverlappingActorSet(gameState, sized, sized);
+    Set<TileCoordinate> initialSolidTiles = findTileCoordsWithin(tileMap, sizedMovable, Tile::isUnwalkable);
+    Set<Actor> initiallyOverlappingActors = findOverlappingActorSet(gameState, sizedMovable, sizedMovable);
 
     // 1. Clamp to nearest newly entered unwalkable tile edge (pixel-snug)
-    targetX = clampHorizontalAgainstNewWalls(sized, tileMap, initialSolidTiles, startX, targetX);
+    targetX = clampHorizontalAgainstNewWalls(sizedMovable, tileMap, initialSolidTiles, startX, targetX);
 
     // 2. Check if a newly contacted actor blocks or gets shoved along X
     Optional<Actor> struckActor = findFirstNewActorOnX(
-        gameState, sized, initiallyOverlappingActors, targetX
+        gameState, sizedMovable, initiallyOverlappingActors, targetX
     );
 
     if (struckActor.isPresent()) {
       Actor other = struckActor.get();
       float snappedX = (stepX > 0f)
-          ? other.x() - sized.width()
+          ? other.x() - sizedMovable.width()
           : other.x() + other.width();
 
       // Ensure snapping doesn't push into a new wall
-      snappedX = clampHorizontalAgainstNewWalls(sized, tileMap, initialSolidTiles, startX, snappedX);
-      sized.moveTo(tileMap.id, snappedX, sized.y());
+      snappedX = clampHorizontalAgainstNewWalls(sizedMovable, tileMap, initialSolidTiles, startX, snappedX);
+      sizedMovable.moveTo(tileMap.id, snappedX, sizedMovable.y());
 
       if (shoveDepth < MAX_SHOVE_DEPTH) {
         float shoveDeltaX = (targetX - snappedX) * SHOVE_RATIO;
         moveWithShoveDepth(gameState, other, tileMap, shoveDeltaX, 0f, shoveDepth + 1);
       }
-      return sized.x() != startX;
+      return sizedMovable.x() != startX;
     }
 
-    sized.moveTo(tileMap.id, targetX, sized.y());
-    return sized.x() != startX;
+    sizedMovable.moveTo(tileMap.id, targetX, sizedMovable.y());
+    return sizedMovable.x() != startX;
   }
 
   private static boolean stepAxisY(
       GameState gameState,
-      Sized sized,
+      SizedMovable sizedMovable,
       TileMap tileMap,
       float stepY,
       int shoveDepth
@@ -109,38 +109,38 @@ public final class Collision {
       return false;
     }
 
-    float startY = sized.y();
+    float startY = sizedMovable.y();
     float targetY = startY + stepY;
 
-    Set<TileCoordinate> initialSolidTiles = findTileCoordsWithin(tileMap, sized, Tile::isUnwalkable);
-    Set<Actor> initiallyOverlappingActors = findOverlappingActorSet(gameState, sized, sized);
+    Set<TileCoordinate> initialSolidTiles = findTileCoordsWithin(tileMap, sizedMovable, Tile::isUnwalkable);
+    Set<Actor> initiallyOverlappingActors = findOverlappingActorSet(gameState, sizedMovable, sizedMovable);
 
     // 1. Clamp to nearest newly entered unwalkable tile edge (pixel-snug)
-    targetY = clampVerticalAgainstNewWalls(sized, tileMap, initialSolidTiles, startY, targetY);
+    targetY = clampVerticalAgainstNewWalls(sizedMovable, tileMap, initialSolidTiles, startY, targetY);
 
     // 2. Check if a newly contacted actor blocks or gets shoved along Y
     Optional<Actor> struckActor = findFirstNewActorOnY(
-        gameState, sized, initiallyOverlappingActors, targetY
+        gameState, sizedMovable, initiallyOverlappingActors, targetY
     );
 
     if (struckActor.isPresent()) {
       Actor other = struckActor.get();
       float snappedY = (stepY > 0f)
-          ? other.y() - sized.height()
+          ? other.y() - sizedMovable.height()
           : other.y() + other.height();
 
-      snappedY = clampVerticalAgainstNewWalls(sized, tileMap, initialSolidTiles, startY, snappedY);
-      sized.moveTo(tileMap.id, sized.x(), snappedY);
+      snappedY = clampVerticalAgainstNewWalls(sizedMovable, tileMap, initialSolidTiles, startY, snappedY);
+      sizedMovable.moveTo(tileMap.id, sizedMovable.x(), snappedY);
 
       if (shoveDepth < MAX_SHOVE_DEPTH) {
         float shoveDeltaY = (targetY - snappedY) * SHOVE_RATIO;
         moveWithShoveDepth(gameState, other, tileMap, 0f, shoveDeltaY, shoveDepth + 1);
       }
-      return sized.y() != startY;
+      return sizedMovable.y() != startY;
     }
 
-    sized.moveTo(tileMap.id, sized.x(), targetY);
-    return sized.y() != startY;
+    sizedMovable.moveTo(tileMap.id, sizedMovable.x(), targetY);
+    return sizedMovable.y() != startY;
   }
 
   private static float clampHorizontalAgainstNewWalls(
@@ -150,7 +150,7 @@ public final class Collision {
       float startX,
       float candidateX
   ) {
-    Sized probe = new SimpleSized(
+    Sized probe = new SimpleSizedMovable(
         sized.mapId(), candidateX, sized.y(), sized.width(), sized.height()
     );
     Set<TileCoordinate> candidateTiles = findTileCoordsWithin(tileMap, probe, Tile::isUnwalkable);
@@ -179,7 +179,7 @@ public final class Collision {
       float startY,
       float candidateY
   ) {
-    Sized probe = new SimpleSized(
+    Sized probe = new SimpleSizedMovable(
         sized.mapId(), sized.x(), candidateY, sized.width(), sized.height()
     );
     Set<TileCoordinate> candidateTiles = findTileCoordsWithin(tileMap, probe, Tile::isUnwalkable);
@@ -207,7 +207,7 @@ public final class Collision {
       Set<Actor> ignoredOverlappingActors,
       float candidateX
   ) {
-    Sized probe = new SimpleSized(
+    Sized probe = new SimpleSizedMovable(
         sized.mapId(), candidateX, sized.y(), sized.width(), sized.height()
     );
     boolean movingRight = candidateX > sized.x();
@@ -228,7 +228,7 @@ public final class Collision {
       Set<Actor> ignoredOverlappingActors,
       float candidateY
   ) {
-    Sized probe = new SimpleSized(
+    Sized probe = new SimpleSizedMovable(
         sized.mapId(), sized.x(), candidateY, sized.width(), sized.height()
     );
     boolean movingDown = candidateY > sized.y();

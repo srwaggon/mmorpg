@@ -1,10 +1,10 @@
 package com.github.srwaggon.mmorpg.combat;
 
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
-import com.github.srwaggon.mmorpg.simulation.Sized;
+import com.github.srwaggon.mmorpg.simulation.SizedMovable;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 
-public class Projectile implements Sized {
+public class Projectile implements SizedMovable {
   public final String id;
   public final String ownerId;
   public final FactionMembership ownerFactions;

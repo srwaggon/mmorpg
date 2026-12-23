@@ -1,8 +1,10 @@
 package com.github.srwaggon.mmorpg.world;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
+import com.github.srwaggon.mmorpg.combat.Projectile;
+import com.github.srwaggon.mmorpg.simulation.Movable;
 import com.github.srwaggon.mmorpg.simulation.Sized;
-import com.github.srwaggon.mmorpg.simulation.Positioned;
+import com.github.srwaggon.mmorpg.simulation.SizedMovable;
 
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -25,19 +27,19 @@ public class MapTransitionSystem {
   public void processTransition(GameState gameState) {
     for (Actor actor : gameState.actors()) {
       if (actor.isAlive()) {
-        transitionBody(gameState, actor);
+        transition(gameState, actor);
       }
     }
-    for (Sized projectile : gameState.projectiles()) {
-      transitionBody(gameState, projectile);
+    for (Projectile projectile : gameState.projectiles()) {
+      transition(gameState, projectile);
     }
   }
 
-  private void transitionBody(GameState gameState, Sized sized) {
+  private void transition(GameState gameState, SizedMovable sized) {
     gameState.getMap(sized.mapId()).ifPresent(currentMap ->
         detectExitDirection(sized, currentMap).ifPresent(exitDirection ->
             resolveDestination(gameState, sized, currentMap, exitDirection).ifPresent(destinationMap ->
-                transferBody(sized, currentMap, destinationMap, exitDirection))));
+                transfer(sized, currentMap, destinationMap, exitDirection))));
 
   }
 
@@ -59,7 +61,7 @@ public class MapTransitionSystem {
 
   private Optional<TileMap> resolveDestination(
       GameState gameState,
-      Positioned positioned,
+      Movable movable,
       TileMap currentMap,
       CardinalDirection exitDirection
   ) {
@@ -69,14 +71,14 @@ public class MapTransitionSystem {
     if (existingNeighbor.isPresent()) {
       return existingNeighbor;
     }
-    if (positioned.canGenerateMaps()) {
+    if (movable.canGenerateMaps()) {
       return Optional.of(mapGenerator.generateMap(gameState, currentMap, exitDirection));
     }
     return Optional.empty();
   }
 
-  private void transferBody(
-      Sized sized,
+  private void transfer(
+      SizedMovable sizedMovable,
       TileMap originMap,
       TileMap destinationMap,
       CardinalDirection exitDirection
@@ -85,16 +87,16 @@ public class MapTransitionSystem {
     float newY;
 
     if (exitDirection.isHorizontal()) {
-      newX = resolveHorizontalEntryX(destinationMap, exitDirection, sized.width());
-      newY = scaleCoordinate(sized.centerY(), originMap.heightPixels(), destinationMap.heightPixels(), sized.height());
+      newX = resolveHorizontalEntryX(destinationMap, exitDirection, sizedMovable.width());
+      newY = scaleCoordinate(sizedMovable.centerY(), originMap.heightPixels(), destinationMap.heightPixels(), sizedMovable.height());
     } else {
-      newX = scaleCoordinate(sized.centerX(), originMap.widthPixels(), destinationMap.widthPixels(), sized.width());
-      newY = resolveVerticalEntryY(destinationMap, exitDirection, sized.height());
+      newX = scaleCoordinate(sizedMovable.centerX(), originMap.widthPixels(), destinationMap.widthPixels(), sizedMovable.width());
+      newY = resolveVerticalEntryY(destinationMap, exitDirection, sizedMovable.height());
     }
 
-    sized.moveTo(destinationMap.id, newX, newY);
+    sizedMovable.moveTo(destinationMap.id, newX, newY);
 
-    if (sized instanceof Actor actor) {
+    if (sizedMovable instanceof Actor actor) {
       onPlayerMapChanged.accept(actor.id, destinationMap);
     }
   }

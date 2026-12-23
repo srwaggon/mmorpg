@@ -2,13 +2,12 @@ package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.actor.controller.ActorController;
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
-import com.github.srwaggon.mmorpg.simulation.Sized;
 import com.github.srwaggon.mmorpg.simulation.MovementStyle;
-import com.github.srwaggon.mmorpg.utilities.Distance;
+import com.github.srwaggon.mmorpg.simulation.SizedMovable;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
 
-public class Actor implements Sized {
+public class Actor implements SizedMovable {
 
   public static final float DEFAULT_MELEE_RANGE = 40f;
   private static final float DEFAULT_SIZE = 24f;
@@ -70,18 +69,6 @@ public class Actor implements Sized {
     }
     controller.update(gameState, this, nowMs);
     return false;
-  }
-
-  public boolean onSameMapAs(Actor candidate) {
-    return candidate.mapId.equals(mapId);
-  }
-
-  public float distance(Actor actor) {
-    return Distance.between(
-        centerX(),
-        centerY(),
-        actor.centerX(),
-        actor.centerY());
   }
 
   @Override
@@ -438,6 +425,7 @@ public class Actor implements Sized {
   public static final float DEFAULT_MOVE_SPEED = 140f;
 
   public float moveSpeed = DEFAULT_MOVE_SPEED;
+
   public float getMoveSpeed() {
     return moveSpeed;
   }

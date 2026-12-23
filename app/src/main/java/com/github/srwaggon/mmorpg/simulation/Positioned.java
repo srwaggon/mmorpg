@@ -8,9 +8,11 @@ public interface Positioned {
 
   float y();
 
-  void moveTo(String mapId, float x, float y);
+  default boolean isOnMap(String mapId) {
+    return mapId().equals(mapId);
+  }
 
-  default boolean canGenerateMaps() {
-    return false;
+  default boolean onSameMapAs(Positioned candidate) {
+    return isOnMap(candidate.mapId());
   }
 }
