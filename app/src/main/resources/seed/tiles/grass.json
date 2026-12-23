@@ -2,5 +2,7 @@
   "id": "grass",
   "symbol": ".",
   "type": "FLOOR",
-  "spriteId": "grass"
+  "spriteId": "grass",
+  "walkable": true,
+  "flyable": true
 }

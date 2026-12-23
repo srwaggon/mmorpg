@@ -2,5 +2,7 @@
   "id": "stone",
   "symbol": "#",
   "type": "WALL",
-  "spriteId": "stone"
+  "spriteId": "stone",
+  "walkable": false,
+  "flyable": false
 }

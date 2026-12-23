@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 
 public class TileMap {
   public static final int TILE_SIZE = 32;
@@ -45,7 +46,7 @@ public class TileMap {
     Set<Tile> tiles = new HashSet<>();
     for (int tileY = minTileY; tileY <= maxTileY; tileY++) {
       for (int tileX = minTileX; tileX <= maxTileX; tileX++) {
-        if (withinBounds(tileX, tileY) && isSolidAtTile(tileX, tileY)) {
+        if (withinBounds(tileX, tileY)) {
           tiles.add(tileAt(tileX, tileY));
         }
       }
@@ -90,7 +91,11 @@ public class TileMap {
   }
 
   public boolean isSolidAtTile(int tileX, int tileY) {
-    return withinBounds(tileX, tileY) && tiles[tileY][tileX].isSolid();
+    return withinBounds(tileX, tileY) && !tiles[tileY][tileX].isWalkable();
+  }
+
+  public boolean hasProperty(int tileX, int tileY, Predicate<Tile> property) {
+    return withinBounds(tileX, tileY) && property.test(tileAt(tileX, tileY));
   }
 
   public boolean outOfBounds(int tileX, int tileY) {
@@ -140,4 +145,5 @@ public class TileMap {
   public void setWorldCoordinate(WorldCoordinate worldCoordinate) {
     this.worldCoordinate = worldCoordinate;
   }
+
 }

@@ -8,14 +8,25 @@ public class TileTemplate implements Identifiable<String> {
   private char symbol;
   private TileType type;
   private String spriteId;
+  private boolean isWalkable;
+  private boolean isFlyable;
 
   public TileTemplate() {}
 
-  public TileTemplate(String id, char symbol, TileType type, String spriteId) {
+  public TileTemplate(
+      String id,
+      char symbol,
+      TileType type,
+      String spriteId,
+      boolean isWalkable,
+      boolean isFlyable
+  ) {
     this.id = id;
     this.symbol = symbol;
     this.type = type;
     this.spriteId = spriteId;
+    this.isWalkable = isWalkable;
+    this.isFlyable = isFlyable;
   }
 
   @Override
@@ -60,7 +71,23 @@ public class TileTemplate implements Identifiable<String> {
     return this;
   }
 
+  public boolean isWalkable() {
+    return isWalkable;
+  }
+
+  public void setWalkable(boolean walkable) {
+    this.isWalkable = walkable;
+  }
+
+  public boolean isFlyable() {
+    return isFlyable;
+  }
+
+  public void setFlyable(boolean flyable) {
+    this.isFlyable = flyable;
+  }
+
   public Tile toTile() {
-    return new Tile(type, spriteId, null);
+    return new Tile(type, spriteId, null, isWalkable, isFlyable);
   }
 }

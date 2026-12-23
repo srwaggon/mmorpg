@@ -2,12 +2,14 @@ package com.github.srwaggon.mmorpg.simulation;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.world.GameState;
+import com.github.srwaggon.mmorpg.world.Tile;
 import com.github.srwaggon.mmorpg.world.TileMap;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 public final class Collision {
@@ -64,10 +66,10 @@ public final class Collision {
     float startX = movable.x();
     float targetX = startX + stepX;
 
-    Set<TileCoordinate> initialSolidTiles = findOverlappingSolidTileCoordinates(tileMap, movable);
+    Set<TileCoordinate> initialSolidTiles = findTileCoordsWithin(tileMap, movable, Tile::isUnwalkable);
     Set<Actor> initiallyOverlappingActors = findOverlappingActorSet(gameState, movable, movable);
 
-    // 1. Clamp to nearest newly entered solid tile edge (pixel-snug)
+    // 1. Clamp to nearest newly entered unwalkable tile edge (pixel-snug)
     targetX = clampHorizontalAgainstNewWalls(movable, tileMap, initialSolidTiles, startX, targetX);
 
     // 2. Check if a newly contacted actor blocks or gets shoved along X
@@ -110,10 +112,10 @@ public final class Collision {
     float startY = movable.y();
     float targetY = startY + stepY;
 
-    Set<TileCoordinate> initialSolidTiles = findOverlappingSolidTileCoordinates(tileMap, movable);
+    Set<TileCoordinate> initialSolidTiles = findTileCoordsWithin(tileMap, movable, Tile::isUnwalkable);
     Set<Actor> initiallyOverlappingActors = findOverlappingActorSet(gameState, movable, movable);
 
-    // 1. Clamp to nearest newly entered solid tile edge (pixel-snug)
+    // 1. Clamp to nearest newly entered unwalkable tile edge (pixel-snug)
     targetY = clampVerticalAgainstNewWalls(movable, tileMap, initialSolidTiles, startY, targetY);
 
     // 2. Check if a newly contacted actor blocks or gets shoved along Y
@@ -139,7 +141,7 @@ public final class Collision {
 
     movable.moveTo(tileMap.id, movable.x(), targetY);
     return movable.y() != startY;
-    }
+  }
 
   private static float clampHorizontalAgainstNewWalls(
       Movable movable,
@@ -151,7 +153,7 @@ public final class Collision {
     Collidable probe = new Collidable.SimpleCollidable(
         movable.mapId(), candidateX, movable.y(), movable.width(), movable.height()
     );
-    Set<TileCoordinate> candidateTiles = findOverlappingSolidTileCoordinates(tileMap, probe);
+    Set<TileCoordinate> candidateTiles = findTileCoordsWithin(tileMap, probe, Tile::isUnwalkable);
 
     float clampedX = candidateX;
     for (TileCoordinate tile : candidateTiles) {
@@ -180,7 +182,7 @@ public final class Collision {
     Collidable probe = new Collidable.SimpleCollidable(
         movable.mapId(), movable.x(), candidateY, movable.width(), movable.height()
     );
-    Set<TileCoordinate> candidateTiles = findOverlappingSolidTileCoordinates(tileMap, probe);
+    Set<TileCoordinate> candidateTiles = findTileCoordsWithin(tileMap, probe, Tile::isUnwalkable);
 
     float clampedY = candidateY;
     for (TileCoordinate tile : candidateTiles) {
@@ -248,7 +250,7 @@ public final class Collision {
     boolean outOfBounds = isOutOfBounds(tileMap, body);
 
     return outOfBounds
-        || collidesWithSolidTile(tileMap, body)
+        || collidesWithTile(tileMap, body, Tile::isUnwalkable)
         || !findOverlappingActorSet(gameState, body, body).isEmpty();
   }
 
@@ -259,8 +261,8 @@ public final class Collision {
         || body.y() + body.height() > tileMap.heightPixels();
   }
 
-  public static boolean collidesWithSolidTile(TileMap tileMap, Collidable collidable) {
-    return !findOverlappingSolidTileCoordinates(tileMap, collidable).isEmpty();
+  public static boolean collidesWithTile(TileMap tileMap, Collidable collidable, Predicate<Tile> predicate) {
+    return !findTileCoordsWithin(tileMap, collidable, predicate).isEmpty();
   }
 
   public static List<Actor> findOverlappingActors(GameState gameState, Collidable probe) {
@@ -279,23 +281,15 @@ public final class Collision {
         .collect(Collectors.toSet());
   }
 
-  private static Set<TileCoordinate> findOverlappingSolidTileCoordinates(TileMap tileMap, Collidable collidable) {
-    return findOverlappingSolidTileCoordinates(
-        tileMap,
-        collidable.x(),
-        collidable.y(),
-        collidable.width(),
-        collidable.height()
-    );
+  private static Set<TileCoordinate> findTileCoordsWithin(TileMap tileMap, Collidable collidable, Predicate<Tile> predicate) {
+    float x = collidable.x();
+    float y = collidable.y();
+    float width = collidable.width();
+    float height = collidable.height();
+    return findTileCoordsWithin(tileMap, x, y, width, height, predicate);
   }
 
-  private static Set<TileCoordinate> findOverlappingSolidTileCoordinates(
-      TileMap tileMap,
-      float x,
-      float y,
-      float width,
-      float height
-  ) {
+  private static Set<TileCoordinate> findTileCoordsWithin(TileMap tileMap, float x, float y, float width, float height, Predicate<Tile> predicate) {
     float right = x + width - 0.01f;
     float bottom = y + height - 0.01f;
 
@@ -304,14 +298,14 @@ public final class Collision {
     int minTileY = (int) Math.floor(y / TileMap.TILE_SIZE);
     int maxTileY = (int) Math.floor(bottom / TileMap.TILE_SIZE);
 
-    Set<TileCoordinate> solidCoordinates = new HashSet<>();
+    Set<TileCoordinate> matchingTileCoordinates = new HashSet<>();
     for (int tileY = minTileY; tileY <= maxTileY; tileY++) {
       for (int tileX = minTileX; tileX <= maxTileX; tileX++) {
-        if (tileMap.isSolidAtTile(tileX, tileY)) {
-          solidCoordinates.add(new TileCoordinate(tileX, tileY));
+        if (tileMap.hasProperty(tileX, tileY, predicate)) {
+          matchingTileCoordinates.add(new TileCoordinate(tileX, tileY));
         }
       }
     }
-    return solidCoordinates;
+    return matchingTileCoordinates;
   }
 }

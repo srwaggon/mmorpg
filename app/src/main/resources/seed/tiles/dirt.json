@@ -2,5 +2,7 @@
   "id": "dirt",
   "symbol": " ",
   "type": "FLOOR",
-  "spriteId": "dirt"
+  "spriteId": "dirt",
+  "walkable": true,
+  "flyable": true
 }

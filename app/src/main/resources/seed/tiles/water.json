@@ -2,5 +2,7 @@
   "id": "water",
   "symbol": "~",
   "type": "WALL",
-  "spriteId": "water"
+  "spriteId": "water",
+  "walkable": false,
+  "flyable": true
 }
