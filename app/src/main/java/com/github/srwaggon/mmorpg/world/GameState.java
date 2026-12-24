@@ -2,6 +2,7 @@ package com.github.srwaggon.mmorpg.world;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.combat.Projectile;
+import com.github.srwaggon.mmorpg.net.Packet;
 import com.github.srwaggon.mmorpg.social.ChatDeliveredEvent;
 
 import org.jspecify.annotations.NonNull;
@@ -13,6 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static com.github.srwaggon.mmorpg.net.Packet.GameEvent;
 
@@ -24,6 +26,7 @@ public class GameState {
   private final Map<String, Projectile> projectiles = new ConcurrentHashMap<>();
   private final List<GameEvent> pendingEvents = new ArrayList<>();
   private final List<ChatDeliveredEvent> pendingChatEvents = new ArrayList<>();
+  private final List<PlayerMapChangedEvent> pendingPlayerMapChangedEvents = new ArrayList<>();
   private Function<String, Optional<TileMap>> mapFaultHandler;
 
   public GameState() {
@@ -129,5 +132,37 @@ public class GameState {
     List<ChatDeliveredEvent> chatDeliveredEvents = List.copyOf(pendingChatEvents);
     pendingChatEvents.clear();
     return chatDeliveredEvents;
+  }
+
+  public void emitMapChange(PlayerMapChangedEvent playerMapChangedEvent) {
+    pendingPlayerMapChangedEvents.add(playerMapChangedEvent);
+  }
+
+  public List<PlayerMapChangedEvent> drainPlayerMapChangedEvents() {
+    List<PlayerMapChangedEvent> playerMapChangedEvents = List.copyOf(pendingPlayerMapChangedEvents);
+    pendingPlayerMapChangedEvents.clear();
+    return playerMapChangedEvents;
+  }
+
+  @NonNull
+  public Map<String, List<Packet.ActorStatePacket>> actorsByMap() {
+    return actors().stream()
+        .filter(Actor::isAlive)
+        .collect(Collectors.groupingBy(
+            actor -> actor.mapId,
+            Collectors.mapping(Packet.ActorStatePacket::from, Collectors.toList())));
+  }
+
+  public Map<String, List<Packet.ProjectileStatePacket>> projectilesByMap() {
+    return projectiles().stream()
+        .collect(Collectors.groupingBy(
+            projectile -> projectile.mapId,
+            Collectors.mapping(Packet.ProjectileStatePacket::from, Collectors.toList())));
+  }
+
+  @NonNull
+  public Map<String, List<GameEvent>> eventsByMap() {
+    return drainEvents().stream()
+        .collect(Collectors.groupingBy(GameEvent::mapId, Collectors.toList()));
   }
 }

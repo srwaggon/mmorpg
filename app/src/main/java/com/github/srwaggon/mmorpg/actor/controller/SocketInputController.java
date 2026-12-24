@@ -3,6 +3,7 @@ package com.github.srwaggon.mmorpg.actor.controller;
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.combat.MeleeResolver;
 import com.github.srwaggon.mmorpg.combat.Projectile;
+import com.github.srwaggon.mmorpg.commands.CommandChain;
 import com.github.srwaggon.mmorpg.net.Packet;
 import com.github.srwaggon.mmorpg.social.ChatService;
 import com.github.srwaggon.mmorpg.utilities.Identities;
@@ -13,12 +14,12 @@ import com.github.srwaggon.mmorpg.world.MapEditorService;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-import static com.github.srwaggon.mmorpg.net.Packet.*;
 import static com.github.srwaggon.mmorpg.net.Packet.AttackInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.ChatInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.MoveInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.PaintTileInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.RangedAttackInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.SelectTargetInputPacket;
 
 public class SocketInputController implements ActorController {
 
@@ -28,16 +29,19 @@ public class SocketInputController implements ActorController {
   private final Queue<Packet> incomingPackets = new ConcurrentLinkedQueue<>();
   private final MeleeResolver meleeResolver;
   private final MapEditorService mapEditorService;
+  private final CommandChain commandChain;
   private final ChatService chatService;
 
 
   public SocketInputController(
       MeleeResolver meleeResolver,
       MapEditorService mapEditorService,
+      CommandChain commandChain,
       ChatService chatService
   ) {
     this.meleeResolver = meleeResolver;
     this.mapEditorService = mapEditorService;
+    this.commandChain = commandChain;
     this.chatService = chatService;
   }
 
@@ -93,6 +97,9 @@ public class SocketInputController implements ActorController {
   }
 
   private void handleChatInput(GameState gameState, Actor actor, String rawText) {
+    if (commandChain.tryDispatch(gameState, actor, rawText)) {
+      return;
+    }
     chatService.speak(gameState, actor, rawText);
   }
 

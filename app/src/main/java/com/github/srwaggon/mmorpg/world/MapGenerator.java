@@ -56,7 +56,7 @@ public class MapGenerator {
         ));
   }
 
-  private Optional<TileMap> resolveExistingAt(GameState gameState, WorldCoordinate coordinate) {
+  public Optional<TileMap> resolveExistingAt(GameState gameState, WorldCoordinate coordinate) {
     return gameState.findMapAt(coordinate)
         .or(() -> worldAtlas.findMapIdAt(coordinate).flatMap(gameState::getOrLoadMap));
   }

@@ -1,20 +1,22 @@
 package com.github.srwaggon.mmorpg.simulation;
 
-public class PeriodicTask {
+import com.github.srwaggon.mmorpg.world.GameState;
+
+public class PeriodicTask implements TickTask {
   private final long intervalMs;
-  private final Runnable action;
+  private final TickTask delegate;
   private long lastExecutionMs;
 
-  public PeriodicTask(long intervalMs, long initialTimestampMs, Runnable action) {
+  public PeriodicTask(long intervalMs, long initialTimestampMs, TickTask delegate) {
     this.intervalMs = intervalMs;
     this.lastExecutionMs = initialTimestampMs;
-    this.action = action;
+    this.delegate = delegate;
   }
 
-  public void update(long nowMs) {
+  public void run(GameState gameState, float deltaSeconds, long nowMs) {
     if (nowMs - lastExecutionMs > intervalMs) {
       lastExecutionMs = nowMs;
-      action.run();
+      delegate.run(gameState, deltaSeconds, nowMs);
     }
   }
 }

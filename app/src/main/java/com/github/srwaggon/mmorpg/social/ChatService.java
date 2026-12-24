@@ -65,6 +65,23 @@ public class ChatService {
     gameState.emitChat(new ChatDeliveredEvent(recipientIds, packet));
   }
 
+  public void sendSystemToActor(GameState gameState, Actor recipient, String text) {
+    if (recipient == null || text == null || text.isBlank()) {
+      return;
+    }
+    String colorHex = systemChannel != null ? systemChannel.getColorHex() : "#fbbf24";
+    ChatMessagePacket packet = new ChatMessagePacket(
+        "SYSTEM",
+        "system",
+        "System",
+        colorHex,
+        text,
+        false
+    );
+    gameState.emitChat(new ChatDeliveredEvent(Set.of(recipient.id), packet));
+  }
+
+
   public void broadcastSystem(GameState gameState, String message) {
     var packet = new ChatMessagePacket(
         systemChannel.getId(),

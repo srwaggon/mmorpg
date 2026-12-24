@@ -2,6 +2,7 @@ package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.actor.controller.SocketInputController;
 import com.github.srwaggon.mmorpg.combat.MeleeResolver;
+import com.github.srwaggon.mmorpg.commands.CommandChain;
 import com.github.srwaggon.mmorpg.net.Packet;
 import com.github.srwaggon.mmorpg.social.ChatService;
 import com.github.srwaggon.mmorpg.world.GameState;
@@ -22,6 +23,7 @@ public class PlayerSessionManager {
   private final PlayerService playerService;
   private final MeleeResolver meleeResolver;
   private final MapEditorService mapEditorService;
+  private final CommandChain commandChain;
   private final ChatService chatService;
   private final Clock clock;
 
@@ -30,6 +32,7 @@ public class PlayerSessionManager {
       PlayerService playerService,
       MeleeResolver meleeResolver,
       MapEditorService mapEditorService,
+      CommandChain commandChain,
       ChatService chatService,
       Clock clock
   ) {
@@ -37,6 +40,7 @@ public class PlayerSessionManager {
     this.playerService = playerService;
     this.meleeResolver = meleeResolver;
     this.mapEditorService = mapEditorService;
+    this.commandChain = commandChain;
     this.chatService = chatService;
     this.clock = clock;
   }
@@ -52,7 +56,7 @@ public class PlayerSessionManager {
       return new JoinResult.Failure("That character is already online.");
     }
 
-    var controller = new SocketInputController(meleeResolver, mapEditorService, chatService);
+    var controller = new SocketInputController(meleeResolver, mapEditorService, commandChain, chatService);
     Actor player = playerService.loadOrCreatePlayer(gameState, playerId, cleanName, controller);
 
     TileMap targetMap = gameState.getOrLoadMap(player.mapId)

@@ -99,6 +99,7 @@ public class GameWebSocketHandler implements Broadcaster {
     System.err.println("WebSocket error [" + context.sessionId() + "]: " + context.error());
   }
 
+  @Override
   public void sendMapData(String actorId, TileMap tileMap) {
     WsContext session = sessionsByPlayerId.get(actorId);
     if (session != null && tileMap != null) {

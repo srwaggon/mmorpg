@@ -7,21 +7,17 @@ import com.github.srwaggon.mmorpg.simulation.Sized;
 import com.github.srwaggon.mmorpg.simulation.SizedMovable;
 
 import java.util.Optional;
-import java.util.function.BiConsumer;
 
 public class MapTransitionSystem {
 
   private static final float EDGE_PADDING_PIXELS = 4f;
 
   private final MapGenerator mapGenerator;
-  private final BiConsumer<String, TileMap> onPlayerMapChanged;
 
   public MapTransitionSystem(
-      MapGenerator mapGenerator,
-      BiConsumer<String, TileMap> onPlayerMapChanged
+      MapGenerator mapGenerator
   ) {
     this.mapGenerator = mapGenerator;
-    this.onPlayerMapChanged = onPlayerMapChanged;
   }
 
   public void processTransition(GameState gameState) {
@@ -39,8 +35,7 @@ public class MapTransitionSystem {
     gameState.getMap(sized.mapId()).ifPresent(currentMap ->
         detectExitDirection(sized, currentMap).ifPresent(exitDirection ->
             resolveDestination(gameState, sized, currentMap, exitDirection).ifPresent(destinationMap ->
-                transfer(sized, currentMap, destinationMap, exitDirection))));
-
+                transfer(gameState, sized, currentMap, destinationMap, exitDirection))));
   }
 
   private Optional<CardinalDirection> detectExitDirection(Sized sized, TileMap map) {
@@ -83,6 +78,7 @@ public class MapTransitionSystem {
   }
 
   private void transfer(
+      GameState gameState,
       SizedMovable sizedMovable,
       TileMap originMap,
       TileMap destinationMap,
@@ -102,7 +98,7 @@ public class MapTransitionSystem {
     sizedMovable.moveTo(destinationMap.id, newX, newY);
 
     if (sizedMovable instanceof Actor actor) {
-      onPlayerMapChanged.accept(actor.id, destinationMap);
+      gameState.emitMapChange(new PlayerMapChangedEvent(actor.id, destinationMap));
     }
   }
 

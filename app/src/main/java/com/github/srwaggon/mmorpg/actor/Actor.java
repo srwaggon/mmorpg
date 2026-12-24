@@ -48,6 +48,7 @@ public class Actor implements SizedMovable {
   public long lastAttackTimeMs;
 
   public String targetActorId;
+  private String lastWarpTileKey;
 
   public Actor() {}
 
@@ -447,4 +448,15 @@ public class Actor implements SizedMovable {
   }
 
 
+  public void setLastWarpTileKey(String lastWarpTileKey) {
+    this.lastWarpTileKey = lastWarpTileKey;
+  }
+
+  public String getLastWarpTileKey() {
+    return lastWarpTileKey;
+  }
+
+  public void clearWarpCooldownTile() {
+    setLastWarpTileKey(null);
+  }
 }

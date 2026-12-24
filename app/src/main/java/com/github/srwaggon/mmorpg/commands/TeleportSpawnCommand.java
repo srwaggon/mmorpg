@@ -1,0 +1,30 @@
+package com.github.srwaggon.mmorpg.commands;
+
+import com.github.srwaggon.mmorpg.actor.Actor;
+import com.github.srwaggon.mmorpg.simulation.TeleportDestination;
+import com.github.srwaggon.mmorpg.simulation.TeleportService;
+import com.github.srwaggon.mmorpg.social.ChatService;
+
+public class TeleportSpawnCommand implements ChatCommand {
+  private final TeleportService teleportService;
+  private final ChatService chatService;
+
+  public TeleportSpawnCommand(TeleportService teleportService, ChatService chatService) {
+    this.teleportService = teleportService;
+    this.chatService = chatService;
+  }
+
+  @Override
+  public boolean tryExecute(CommandInvocation invocation) {
+    if (!invocation.commandName().equals("spawn")) {
+      return false;
+    }
+    Actor sender = invocation.sender();
+    TeleportDestination destination = new TeleportDestination.ByMapId(
+        sender.spawnMapId, sender.spawnX, sender.spawnY
+    );
+    teleportService.teleport(invocation.gameState(), sender, destination);
+    chatService.sendSystemToActor(invocation.gameState(), sender, "Teleported to bind/spawn point.");
+    return true;
+  }
+}

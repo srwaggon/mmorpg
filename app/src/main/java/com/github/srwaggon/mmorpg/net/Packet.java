@@ -2,7 +2,9 @@ package com.github.srwaggon.mmorpg.net;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.actor.SpriteAnchor;
+import com.github.srwaggon.mmorpg.combat.Projectile;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.Tile;
 
@@ -54,7 +56,29 @@ public sealed interface Packet {
       int hitPointsMaximum,
       boolean isAlive,
       String targetActorId
-  ) implements Packet {}
+  ) implements Packet {
+    public static ActorStatePacket from(Actor actor) {
+      return new ActorStatePacket(
+          actor.id,
+          actor.name,
+          actor.color,
+          actor.factions.factionIds(),
+          Math.round(actor.x),
+          Math.round(actor.y),
+          Math.round(actor.width),
+          Math.round(actor.height),
+          actor.spriteId,
+          Math.round(actor.renderWidth),
+          Math.round(actor.renderHeight),
+          actor.spriteAnchor,
+          actor.facing,
+          actor.hitPoints,
+          actor.hitPointsMaximum,
+          actor.isAlive(),
+          actor.targetActorId
+      );
+    }
+  }
 
   record ProjectileStatePacket(
       String id,
@@ -66,7 +90,21 @@ public sealed interface Packet {
       int y,
       int width,
       int height
-  ) {}
+  ) {
+    public static ProjectileStatePacket from(Projectile projectile) {
+      return new ProjectileStatePacket(
+          projectile.id,
+          projectile.spriteId,
+          Math.round(projectile.renderWidth),
+          Math.round(projectile.renderHeight),
+          projectile.facing,
+          Math.round(projectile.x),
+          Math.round(projectile.y),
+          Math.round(projectile.width),
+          Math.round(projectile.height)
+      );
+    }
+  }
 
   record WorldStatePacket(
       String mapId,
@@ -122,10 +160,10 @@ public sealed interface Packet {
   ) implements GameEvent {}
 
   record TileUpdatedEvent(
-    String mapId,
-    int tileX,
-    int tileY,
-    Tile tile
+      String mapId,
+      int tileX,
+      int tileY,
+      Tile tile
   ) implements GameEvent {}
 
   // Client --> Server
