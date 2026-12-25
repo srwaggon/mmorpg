@@ -116,6 +116,75 @@ export class TileMapRenderer {
         }
       }
     }
+
+    if (showEditorOverlays) {
+      this.#renderAllSameMapWarpLinks(map);
+    }
+  }
+
+  #renderAllSameMapWarpLinks(map) {
+    const {tiles, tileSize} = map;
+    for (let row = 0; row < tiles.length; row++) {
+      for (let column = 0; column < tiles[row].length; column++) {
+        const warpTarget = tiles[row][column]?.warpTarget;
+        if (warpTarget && this.#targetsCurrentMap(warpTarget, map)) {
+          this.#drawSameMapWarpLink(column, row, warpTarget, tileSize);
+        }
+      }
+    }
+  }
+
+  #targetsCurrentMap(warpTarget, map) {
+    const {worldCoordinate, targetMapId} = warpTarget;
+    if (worldCoordinate?.worldId && map.worldCoordinate) {
+      return (
+          worldCoordinate.worldId === map.worldCoordinate.worldId &&
+          worldCoordinate.x === map.worldCoordinate.x &&
+          worldCoordinate.y === map.worldCoordinate.y
+      );
+    }
+    return Boolean(targetMapId) && targetMapId === map.mapId;
+  }
+
+  #drawSameMapWarpLink(sourceColumn, sourceRow, warpTarget, tileSize) {
+    const {context} = this;
+    const {targetTileX, targetTileY} = warpTarget;
+    const sourceCenterX = (sourceColumn + 0.5) * tileSize;
+    const sourceCenterY = (sourceRow + 0.5) * tileSize;
+    const targetCenterX = (targetTileX + 0.5) * tileSize;
+    const targetCenterY = (targetTileY + 0.5) * tileSize;
+    const destPixelX = targetTileX * tileSize;
+    const destPixelY = targetTileY * tileSize;
+
+    context.save();
+
+    // Dashed connector line from entrance to destination
+    context.setLineDash([5, 4]);
+    context.strokeStyle = "rgba(216, 180, 254, 0.85)";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(sourceCenterX, sourceCenterY);
+    context.lineTo(targetCenterX, targetCenterY);
+    context.stroke();
+    context.setLineDash([]);
+
+    // Destination tile highlight + landing ring + "D" badge
+    context.fillStyle = "rgba(192, 132, 252, 0.18)";
+    context.fillRect(destPixelX, destPixelY, tileSize, tileSize);
+
+    context.beginPath();
+    context.arc(targetCenterX, targetCenterY, tileSize * 0.28, 0, Math.PI * 2);
+    context.strokeStyle = "rgba(243, 232, 255, 0.9)";
+    context.lineWidth = 1.5;
+    context.stroke();
+
+    context.font = "bold 10px monospace";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillStyle = "#f3e8ff";
+    context.fillText("D", targetCenterX, targetCenterY);
+
+    context.restore();
   }
 
   #visibleTileBounds(map, camera, canvasWidth, canvasHeight) {
@@ -199,10 +268,18 @@ export class TileMapRenderer {
     const height = tiles.length;
     const width = tiles[0].length;
     let mask = 0;
-    if (row === 0 || selectSpriteId(tiles[row - 1][column]) === spriteId) mask |= 1;
-    if (column === width - 1 || selectSpriteId(tiles[row][column + 1]) === spriteId) mask |= 2;
-    if (row === height - 1 || selectSpriteId(tiles[row + 1][column]) === spriteId) mask |= 4;
-    if (column === 0 || selectSpriteId(tiles[row][column - 1]) === spriteId) mask |= 8;
+    if (row === 0 || selectSpriteId(tiles[row - 1][column]) === spriteId) {
+      mask |= 1;
+    }
+    if (column === width - 1 || selectSpriteId(tiles[row][column + 1]) === spriteId) {
+      mask |= 2;
+    }
+    if (row === height - 1 || selectSpriteId(tiles[row + 1][column]) === spriteId) {
+      mask |= 4;
+    }
+    if (column === 0 || selectSpriteId(tiles[row][column - 1]) === spriteId) {
+      mask |= 8;
+    }
     return mask;
   }
 }
