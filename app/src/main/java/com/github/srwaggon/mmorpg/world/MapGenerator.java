@@ -67,9 +67,9 @@ public class MapGenerator {
       int widthTiles,
       int heightTiles
   ) {
-    String generatedMapId = Identities.newUnique("map-", "");
+    String mapId = newMapId(targetCoordinate);
     Tile[][] blankGrid = createBlankMap(widthTiles, heightTiles);
-    TileMap generatedMap = new TileMap(generatedMapId, blankGrid);
+    TileMap generatedMap = new TileMap(mapId, blankGrid);
 
     if (targetCoordinate != null) {
       generatedMap.setWorldCoordinate(targetCoordinate);
@@ -130,6 +130,17 @@ public class MapGenerator {
     mapData.setWarps(WarpData.extractWarps(tileMap.tiles()));
 
     mapRepository.save(mapData);
+  }
+
+  private String newMapId(WorldCoordinate targetCoordinate) {
+    if (targetCoordinate == null) {
+      return Identities.newUnique("map-", "");
+    }
+    String baseId = targetCoordinate.stringId();
+    if (mapRepository.findById(baseId).isEmpty()) {
+      return baseId;
+    }
+    return Identities.newUnique(baseId + "-", "");
   }
 
 }
