@@ -15,7 +15,7 @@ public record Tile(
   public static final Tile DEFAULT_TILE = new Tile(null, null, false, false, null);
 
   public Tile withSpriteId(String spriteId) {
-    return new Tile(spriteId, null, blocksWalking, blocksFlying, warpTarget);
+    return new Tile(spriteId, foregroundSpriteId, blocksWalking, blocksFlying, warpTarget);
   }
 
   public Tile withForegroundSpriteId(String foregroundSpriteId) {
