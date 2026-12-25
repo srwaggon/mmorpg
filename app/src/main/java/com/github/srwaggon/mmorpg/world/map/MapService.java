@@ -5,6 +5,7 @@ import com.github.srwaggon.mmorpg.world.WarpData;
 import com.github.srwaggon.mmorpg.world.map.tile.TileGridCodec;
 import com.github.srwaggon.mmorpg.world.map.tile.TileGridCodec.EncodedTileGrid;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 
 public class MapService {
@@ -31,6 +32,7 @@ public class MapService {
     mapData.setRows(null);
     mapData.setPalette(null);
     mapData.setWarps(WarpData.extractWarps(tileMap.tiles()));
+    mapData.setSpawns(new ArrayList<>(tileMap.spawns()));
 
     mapRepository.save(mapData);
   }

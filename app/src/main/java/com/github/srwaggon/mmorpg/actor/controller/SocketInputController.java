@@ -5,6 +5,7 @@ import com.github.srwaggon.mmorpg.combat.MeleeResolver;
 import com.github.srwaggon.mmorpg.combat.Projectile;
 import com.github.srwaggon.mmorpg.commands.CommandChain;
 import com.github.srwaggon.mmorpg.net.Packet;
+import com.github.srwaggon.mmorpg.net.Packet.SetTileSpawnInputPacket;
 import com.github.srwaggon.mmorpg.social.ChatService;
 import com.github.srwaggon.mmorpg.utilities.Identities;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
@@ -74,6 +75,8 @@ public class SocketInputController implements ActorController {
           handleSetTileWarp(gameState, actor, warpPacket);
       case SetTilePropertyInputPacket setTilePropertyInputPacket ->
         handlePacketUpdate(gameState, actor, setTilePropertyInputPacket);
+      case SetTileSpawnInputPacket spawnPacket ->
+          handleSetTileSpawn(gameState, actor, spawnPacket);
       default -> {}
     }
   }
@@ -160,4 +163,16 @@ public class SocketInputController implements ActorController {
     );
   }
 
+  private void handleSetTileSpawn(GameState gameState, Actor actor, SetTileSpawnInputPacket spawnPacket) {
+    gameState.getMap(actor.mapId).ifPresent(tileMap ->
+        mapEditorService.setTileSpawn(
+            gameState,
+            tileMap,
+            spawnPacket.tileX(),
+            spawnPacket.tileY(),
+            spawnPacket.templateId(),
+            spawnPacket.nameOverride()
+        )
+    );
+  }
 }

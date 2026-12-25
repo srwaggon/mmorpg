@@ -1,3 +1,6 @@
+const PREVIEW_DIRECTIONS = ["DOWN", "RIGHT", "UP", "LEFT"];
+const DIRECTION_CYCLE_MS = 650;
+
 export class SpriteRegistry {
   constructor() {
     this.imagesBySheet = new Map();
@@ -58,37 +61,67 @@ export class SpriteRegistry {
     }));
   }
 
-  renderThumbnail(targetCanvas, spriteId) {
+  renderThumbnail(targetCanvas, spriteId, {nowMs = 0, fallbackColor = null} = {}) {
     const context = targetCanvas.getContext("2d");
     context.imageSmoothingEnabled = false;
     context.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
 
-    // Draw the base frame (bitmask 0, t = 0) scaled cleanly to the thumbnail canvas
-    return this.draw(context, spriteId, 0, 0, targetCanvas.width, targetCanvas.height, {
-      nowMs: 0,
-      bitmask: 0,
-    });
+    const directionIndex = Math.floor(nowMs / DIRECTION_CYCLE_MS) % PREVIEW_DIRECTIONS.length;
+    const facing = PREVIEW_DIRECTIONS[directionIndex];
+
+    const drewSprite = spriteId
+        ? this.draw(context, spriteId, 0, 0, targetCanvas.width, targetCanvas.height, {
+          nowMs,
+          bitmask: 0,
+          facing,
+          isMoving: true,
+        })
+        : false;
+
+    if (!drewSprite && fallbackColor) {
+      context.fillStyle = fallbackColor;
+      context.fillRect(3, 3, targetCanvas.width - 6, targetCanvas.height - 6);
+    }
+
+    return drewSprite;
   }
 
   draw(context, spriteId, destinationX, destinationY, destinationWidth, destinationHeight,
-       {nowMs = performance.now(), bitmask = 0} = {}) {
+       {nowMs = performance.now(), bitmask = 0, facing = "DOWN", isMoving = false} = {}) {
     const spriteDefinition = this.spritesById.get(spriteId);
     const sheetImage = spriteDefinition ? this.imagesBySheet.get(spriteDefinition.sheet) : null;
     if (!spriteDefinition || !sheetImage) {
       return false;
     }
+
+    if (spriteDefinition.autotile4Bit) {
     const frame = this.#resolveFrameRect(spriteDefinition, nowMs);
-
-    const offsetColumn = spriteDefinition.autotile4Bit ? (bitmask % 4) : 0;
-    const offsetRow = spriteDefinition.autotile4Bit ? Math.floor(bitmask / 4) : 0;
-
-    const sourceX = frame.x + offsetColumn * frame.width;
-    const sourceY = frame.y + offsetRow * frame.height;
-
+      const offsetColumn = bitmask % 4;
+      const offsetRow = Math.floor(bitmask / 4);
     context.drawImage(
       sheetImage,
-      sourceX,
-      sourceY,
+          frame.x + offsetColumn * frame.width,
+          frame.y + offsetRow * frame.height,
+          frame.width,
+          frame.height,
+          Math.round(destinationX),
+          Math.round(destinationY),
+          destinationWidth,
+          destinationHeight
+      );
+      return true;
+    }
+
+    const resolved = this.#resolveSpriteFrame(spriteId, facing, isMoving, nowMs);
+    if (!resolved) {
+      return false;
+    }
+
+    const {frame} = resolved;
+    context.drawImage(
+        resolved.sheetImage,
+        frame.x,
+        frame.y,
       frame.width,
       frame.height,
       Math.round(destinationX),

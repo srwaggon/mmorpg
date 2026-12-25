@@ -5,17 +5,17 @@ import {SpeechBubbleRenderer} from "./speechBubbleRenderer.js";
 import {EditorHudRenderer} from "./editorHudRenderer.js";
 
 export class CanvasRenderer {
-  constructor(canvas, sprites) {
+  constructor(canvas, spriteRegistry) {
     this.canvas = canvas;
     this.context = canvas.getContext("2d");
     this.context.imageSmoothingEnabled = false;
     this.showHitboxes = false;
 
-    this.tileMapRenderer = new TileMapRenderer(this.context, sprites);
-    this.actorRenderer = new ActorRenderer(this.context, sprites);
-    this.effectsRenderer = new EffectsRenderer(this.context, sprites);
+    this.tileMapRenderer = new TileMapRenderer(this.context, spriteRegistry);
+    this.actorRenderer = new ActorRenderer(this.context, spriteRegistry);
+    this.effectsRenderer = new EffectsRenderer(this.context, spriteRegistry);
     this.speechBubbleRenderer = new SpeechBubbleRenderer(this.context);
-    this.editorHudRenderer = new EditorHudRenderer(this.context);
+    this.editorHudRenderer = new EditorHudRenderer(this.context, spriteRegistry);
   }
 
   render({

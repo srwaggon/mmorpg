@@ -56,18 +56,6 @@ export class GameNetwork {
     this.#send({type: "SELECT_TARGET", targetActorId});
   }
 
-  sendSetTileWarp(tileX, tileY, warpTarget = null) {
-    this.#send({
-      type: "SET_TILE_WARP",
-      tileX,
-      tileY,
-      targetMapId: warpTarget?.targetMapId ?? null,
-      worldCoordinate: warpTarget?.worldCoordinate ?? null,
-      targetTileX: warpTarget?.targetTileX ?? 0,
-      targetTileY: warpTarget?.targetTileY ?? 0,
-    });
-  }
-
   sendSetTileProperties(tileX, tileY, tileProperties = {}) {
     const {
       spriteId = null,
@@ -83,6 +71,28 @@ export class GameNetwork {
       foregroundSpriteId,
       blocksWalking,
       blocksFlying
+    });
+  }
+
+  sendSetTileWarp(tileX, tileY, warpTarget = null) {
+    this.#send({
+      type: "SET_TILE_WARP",
+      tileX,
+      tileY,
+      targetMapId: warpTarget?.targetMapId ?? null,
+      worldCoordinate: warpTarget?.worldCoordinate ?? null,
+      targetTileX: warpTarget?.targetTileX ?? 0,
+      targetTileY: warpTarget?.targetTileY ?? 0,
+    });
+  }
+
+  sendSetTileSpawn(tileX, tileY, spawnConfig = null) {
+    this.#send({
+      type: "SET_TILE_SPAWN",
+      tileX,
+      tileY,
+      templateId: spawnConfig?.templateId ?? null,
+      nameOverride: spawnConfig?.nameOverride ?? null,
     });
   }
 

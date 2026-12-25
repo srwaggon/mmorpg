@@ -16,6 +16,7 @@ export class MapEditor {
     screenToWorld,
     getCurrentMap,
     onSetTileWarp,
+    onSetTileSpawn,
     onSetTileProperties,
   }) {
     this.canvas = canvas;
@@ -25,15 +26,15 @@ export class MapEditor {
     this.lastPaintedKey = null;
 
     this.#bindKeyboardShortcuts(isJoined, getCurrentMap);
-    this.#bindCanvasPointerEvents(canvas, isJoined, screenToWorld, getCurrentMap, onSetTileWarp, onSetTileProperties);
-  }
-
-  get enabled() {
-    return this.state.enabled;
-  }
-
-  get hoveredTile() {
-    return this.state.hoveredTile;
+    this.#bindCanvasPointerEvents(
+        canvas,
+        isJoined,
+        screenToWorld,
+        getCurrentMap,
+        onSetTileWarp,
+        onSetTileProperties,
+        onSetTileSpawn
+    );
   }
 
   get enabled() {
@@ -50,6 +51,11 @@ export class MapEditor {
 
   get warpDestination() {
     return this.state.warpDestination;
+  }
+
+  get selectedSpawnTemplate() {
+    const selectedId = this.state.spawnSelection.templateId;
+    return this.state.actorTemplates.find((template) => template.id === selectedId) ?? null;
   }
 
   #bindKeyboardShortcuts(isJoined, getCurrentMap) {
@@ -74,7 +80,8 @@ export class MapEditor {
       screenToWorld,
       getCurrentMap,
       onSetTileWarp,
-      onSetTileProperties
+      onSetTileProperties,
+      onSetTileSpawn
   ) {
     canvas.addEventListener("mousemove", (mouseEvent) => {
       if (!this.state.enabled || !isJoined()) {
@@ -107,6 +114,11 @@ export class MapEditor {
 
       if (this.state.toolMode === TOOL_MODES.WARP) {
         this.#applyWarpClick(mouseEvent, screenToWorld, getCurrentMap, onSetTileWarp);
+        return;
+      }
+
+      if (this.state.toolMode === TOOL_MODES.SPAWN) {
+        this.#applySpawnClick(mouseEvent, screenToWorld, getCurrentMap, onSetTileSpawn);
         return;
       }
 
@@ -178,6 +190,15 @@ export class MapEditor {
       return;
     }
 
+    if (this.state.toolMode === TOOL_MODES.SPAWN) {
+      const existingSpawn = (currentMap.spawns ?? []).find(
+          (spawn) => spawn.tileX === coordinate.tileX && spawn.tileY === coordinate.tileY
+      );
+      this.state.sampleSpawnFromTile(existingSpawn);
+      return;
+    }
+
+
     this.state.sampleTile(sampledTile, !mouseEvent.shiftKey);
   }
 
@@ -241,6 +262,36 @@ export class MapEditor {
       targetTileY: Math.trunc(targetTileY),
     });
   }
+
+  #applySpawnClick(mouseEvent, screenToWorld, getCurrentMap, onSetTileSpawn) {
+    const currentMap = getCurrentMap();
+    if (!currentMap || !onSetTileSpawn) {
+      return;
+    }
+
+    const coordinate = this.#resolveTileCoordinate(mouseEvent, screenToWorld, currentMap);
+    if (!coordinate) {
+      return;
+    }
+
+    if (mouseEvent.button === 2) {
+      onSetTileSpawn(coordinate.tileX, coordinate.tileY, null);
+      return;
+    }
+
+    const {templateId, nameOverride} = this.state.spawnSelection;
+    const trimmedTemplateId = (templateId || "").trim();
+    if (!trimmedTemplateId) {
+      return;
+    }
+
+    const trimmedName = (nameOverride || "").trim();
+    onSetTileSpawn(coordinate.tileX, coordinate.tileY, {
+      templateId: trimmedTemplateId,
+      nameOverride: trimmedName || null,
+    });
+  }
+
 
   #updateHoverAndApply(mouseEvent, screenToWorld, getCurrentMap, onSetTileProperties) {
     const currentMap = getCurrentMap();

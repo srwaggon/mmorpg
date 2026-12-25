@@ -18,6 +18,12 @@ export class EditorState {
     this.selectedSavedBrushId = null;
     this.hoveredTile = null;
     this.listeners = new Set();
+    this.actorTemplates = [];
+    this.spawnSelection = {
+      templateId: "",
+      nameOverride: "",
+    };
+
   }
 
   subscribe(listener) {
@@ -211,4 +217,43 @@ export class EditorState {
   setHoveredTile(hoveredTile) {
     this.hoveredTile = hoveredTile;
   }
+
+  setActorTemplates(templates) {
+    this.actorTemplates = Array.isArray(templates) ? templates : [];
+    if (!this.spawnSelection.templateId && this.actorTemplates.length > 0) {
+      this.spawnSelection = {
+        ...this.spawnSelection,
+        templateId: this.actorTemplates[0].id,
+      };
+    }
+    this.#notify();
+  }
+
+  selectSpawnTemplate(templateId) {
+    this.spawnSelection = {
+      ...this.spawnSelection,
+      templateId,
+    };
+    this.#notify();
+  }
+
+  setSpawnNameOverride(nameOverride) {
+    this.spawnSelection = {
+      ...this.spawnSelection,
+      nameOverride,
+    };
+    this.#notify();
+  }
+
+  sampleSpawnFromTile(existingSpawn) {
+    if (!existingSpawn) {
+      return;
+    }
+    this.spawnSelection = {
+      templateId: existingSpawn.templateId ?? this.spawnSelection.templateId,
+      nameOverride: existingSpawn.nameOverride ?? "",
+    };
+    this.#notify();
+  }
+
 }

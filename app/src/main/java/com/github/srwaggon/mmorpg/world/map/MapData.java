@@ -123,6 +123,7 @@ public class MapData implements Identifiable<String> {
     applyWarps(resolvedTiles);
 
     TileMap tileMap = new TileMap(id, resolvedTiles);
+    tileMap.setSpawns(getSpawns());
     tileMap.setWorldCoordinate(worldCoordinate);
     if (neighbors != null) {
       neighbors.forEach(tileMap::connectNeighbor);

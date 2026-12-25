@@ -198,6 +198,7 @@ export class TileBrushPanel {
 
   #renderSavedList() {
     this.list.innerHTML = "";
+    this.savedThumbEntries = [];
     for (const savedBrush of this.savedBrushes) {
       this.list.appendChild(this.#createSavedBrushRow(savedBrush));
     }
@@ -216,6 +217,7 @@ export class TileBrushPanel {
     thumb.height = 20;
     if (savedBrush.layerTarget !== LAYER_TARGETS.NONE) {
       this.spriteRegistry.renderThumbnail(thumb, savedBrush.spriteId);
+      this.savedThumbEntries.push({thumb, spriteId: savedBrush.spriteId});
     }
 
     const nameSpan = document.createElement("span");
@@ -272,4 +274,17 @@ export class TileBrushPanel {
     badge.textContent = text;
     return badge;
   }
+
+  renderAnimations(nowMs) {
+    if (this.root.hidden) {
+      return;
+    }
+    if (this.state.brush.layerTarget !== LAYER_TARGETS.NONE) {
+      this.spriteRegistry.renderThumbnail(this.activeThumb, this.state.brush.spriteId, {nowMs});
+    }
+    for (const {thumb, spriteId} of this.savedThumbEntries) {
+      this.spriteRegistry.renderThumbnail(thumb, spriteId, {nowMs});
+    }
+  }
+
 }

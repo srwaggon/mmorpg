@@ -1,7 +1,7 @@
 export class EffectsRenderer {
-  constructor(context, sprites) {
+  constructor(context, spriteRegistry) {
     this.context = context;
-    this.sprites = sprites;
+    this.sprites = spriteRegistry;
   }
 
   renderProjectiles(projectiles, nowMs) {

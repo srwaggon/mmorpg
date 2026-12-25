@@ -4,7 +4,7 @@ import {EffectManager} from "./core/effects.js";
 import {InputController} from "./core/input.js";
 import {CanvasRenderer} from "./rendering/canvasRenderer.js";
 import {Camera} from "./core/camera.js";
-import {SpriteRegistry} from "./rendering/sprites.js";
+import {SpriteRegistry} from "./rendering/spriteRegistry.js";
 import {MapEditor} from "./editor/mapEditor.js";
 import {ChatController} from "./chat/chat.js";
 import {SpeechBubbleStore} from "./chat/speechBubbles.js";
@@ -49,8 +49,9 @@ function findActor(actorId, actors) {
 
 const network = new GameNetwork(
     {
-      onWelcome: (message) => {
-        playerActorId = message.id;
+      onWelcome: (welcomeMessage) => {
+        playerActorId = welcomeMessage.id;
+        editorState.setActorTemplates(welcomeMessage.actorTemplates);
         loginError.textContent = "";
         loginOverlay.style.display = "none";
         canvas.focus();
@@ -91,6 +92,11 @@ const network = new GameNetwork(
               === gameEvent.mapId) {
             currentMap.tiles[gameEvent.tileY][gameEvent.tileX] = gameEvent.tile;
           }
+
+          if (gameEvent.kind === "MAP_SPAWNS_UPDATED" && currentMap && gameEvent.mapId === currentMap.mapId) {
+            currentMap.spawns = gameEvent.spawns;
+          }
+
         }
 
         effects.ingest(stateMessage.events || [], now);
@@ -113,11 +119,13 @@ const editor = new MapEditor(canvas, editorState, {
   onSetTileWarp: (tileX, tileY, warpTarget) =>
       network.sendSetTileWarp(tileX, tileY, warpTarget),
   onSetTileProperties: (tileX, tileY, properties) =>
-      network.sendSetTileProperties(tileX, tileY, properties)
+      network.sendSetTileProperties(tileX, tileY, properties),
+  onSetTileSpawn: (tileX, tileY, spawnConfig) =>
+      network.sendSetTileSpawn(tileX, tileY, spawnConfig)
 });
 
 
-new SpritePaletteDrawer(sprites, editorState, presetStorage);
+const paletteDrawer = new SpritePaletteDrawer(sprites, editorState, presetStorage);
 
 
 new InputController(canvas, {
@@ -158,6 +166,8 @@ function renderFrame(nowMs) {
   const playerActor = findActor(playerActorId, actors);
 
   camera.follow(playerActor, currentMap);
+
+  paletteDrawer.renderAnimations(nowMs);
 
   renderer.render(
       {

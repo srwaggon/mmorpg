@@ -1,7 +1,7 @@
 export class TileMapRenderer {
-  constructor(context, sprites) {
+  constructor(context, spriteRegistry) {
     this.context = context;
-    this.sprites = sprites;
+    this.sprites = spriteRegistry;
   }
 
   renderGround(map, camera, canvasWidth, canvasHeight, nowMs) {
@@ -31,7 +31,7 @@ export class TileMapRenderer {
             pixelY,
             tileSize,
             tileSize,
-            {now: nowMs, bitmask}
+            {nowMs, bitmask}
         );
 
         if (!drewSprite) {
@@ -73,7 +73,7 @@ export class TileMapRenderer {
             pixelY,
             tileSize,
             tileSize,
-            {now: nowMs, bitmask}
+            {nowMs, bitmask}
         );
       }
     }
@@ -119,6 +119,7 @@ export class TileMapRenderer {
 
     if (showEditorOverlays) {
       this.#renderAllSameMapWarpLinks(map);
+      this.#renderAllSpawnOverlays(map);
     }
   }
 
@@ -132,6 +133,42 @@ export class TileMapRenderer {
         }
       }
     }
+  }
+
+  #renderAllSpawnOverlays(map) {
+    const {spawns, tileSize} = map;
+    if (!Array.isArray(spawns)) {
+      return;
+    }
+    for (const spawn of spawns) {
+      const pixelX = spawn.tileX * tileSize;
+      const pixelY = spawn.tileY * tileSize;
+      this.#drawSpawnOverlay(pixelX, pixelY, tileSize);
+    }
+  }
+
+  #drawSpawnOverlay(pixelX, pixelY, tileSize) {
+    const {context} = this;
+    const centerX = pixelX + tileSize / 2;
+    const centerY = pixelY + tileSize / 2;
+    const radius = tileSize * 0.34;
+
+    context.save();
+    context.fillStyle = "rgba(16, 185, 129, 0.22)";
+    context.fillRect(pixelX, pixelY, tileSize, tileSize);
+
+    context.beginPath();
+    context.arc(centerX, centerY, radius, 0, Math.PI * 2);
+    context.strokeStyle = "rgba(52, 211, 153, 0.9)";
+    context.lineWidth = 2;
+    context.stroke();
+
+    context.font = "bold 11px monospace";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillStyle = "#ecfdf5";
+    context.fillText("S", centerX, centerY);
+    context.restore();
   }
 
   #targetsCurrentMap(warpTarget, map) {

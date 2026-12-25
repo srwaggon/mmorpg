@@ -3,11 +3,13 @@ package com.github.srwaggon.mmorpg.net;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.github.srwaggon.mmorpg.actor.Actor;
+import com.github.srwaggon.mmorpg.actor.ActorSpawn;
+import com.github.srwaggon.mmorpg.actor.ActorTemplate;
 import com.github.srwaggon.mmorpg.actor.SpriteAnchor;
 import com.github.srwaggon.mmorpg.combat.Projectile;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
-import com.github.srwaggon.mmorpg.world.map.tile.Tile;
 import com.github.srwaggon.mmorpg.world.WorldCoordinate;
+import com.github.srwaggon.mmorpg.world.map.tile.Tile;
 
 import java.util.List;
 import java.util.Set;
@@ -31,20 +33,25 @@ import jakarta.annotation.Nullable;
     @JsonSubTypes.Type(value = Packet.ChatInputPacket.class, name = "CHAT"),
     @JsonSubTypes.Type(value = Packet.SelectTargetInputPacket.class, name = "SELECT_TARGET"),
     @JsonSubTypes.Type(value = Packet.SetTileWarpInputPacket.class, name = "SET_TILE_WARP"),
-    @JsonSubTypes.Type(value = Packet.SetTilePropertyInputPacket.class, name = "SET_TILE_PROPERTIES")
+    @JsonSubTypes.Type(value = Packet.SetTilePropertyInputPacket.class, name = "SET_TILE_PROPERTIES"),
+    @JsonSubTypes.Type(value = Packet.SetTileSpawnInputPacket.class, name = "SET_TILE_SPAWN"),
 })
 public sealed interface Packet {
 
   // Server --> Client
   record JoinInputPacket(String playerName) implements Packet {}
 
-  record WelcomePacket(String id) implements Packet {}
+  record WelcomePacket(
+      String id,
+      List<ActorTemplateSummaryPacket> actorTemplates
+  ) implements Packet {}
 
   record MapDataPacket(
       String mapId,
       int tileSize,
       WorldCoordinate worldCoordinate,
-      Tile[][] tiles
+      Tile[][] tiles,
+      List<ActorSpawn> spawns
   ) implements Packet {}
 
   record ActorStatePacket(
@@ -87,6 +94,35 @@ public sealed interface Packet {
           actor.isAlive(),
           actor.targetActorId,
           actor.isMoving()
+      );
+    }
+  }
+
+  record ActorTemplateSummaryPacket(
+      String id,
+      String name,
+      Set<String> factions,
+      @Nullable String spriteId,
+      @Nullable String color,
+      int renderWidth,
+      int renderHeight,
+      long respawnDelayMs
+  ) {
+    public static ActorTemplateSummaryPacket from(ActorTemplate template) {
+      Set<String> factionIds = template.getFactions() != null
+          ? template.getFactions().factionIds()
+          : Set.of();
+      int width = Math.round(template.getRenderWidth() > 0f ? template.getRenderWidth() : template.getWidth());
+      int height = Math.round(template.getRenderHeight() > 0f ? template.getRenderHeight() : template.getHeight());
+      return new ActorTemplateSummaryPacket(
+          template.getId(),
+          template.getName(),
+          factionIds,
+          template.getSpriteId(),
+          template.getColor(),
+          width,
+          height,
+          template.getRespawnDelayMs()
       );
     }
   }
@@ -137,7 +173,9 @@ public sealed interface Packet {
   @JsonSubTypes({
       @JsonSubTypes.Type(value = SlashEvent.class, name = "SLASH"),
       @JsonSubTypes.Type(value = DamageEvent.class, name = "DAMAGE"),
-      @JsonSubTypes.Type(value = TileUpdatedEvent.class, name = "TILE_UPDATED")
+      @JsonSubTypes.Type(value = TileUpdatedEvent.class, name = "TILE_UPDATED"),
+      @JsonSubTypes.Type(value = MapSpawnsUpdatedEvent.class, name = "MAP_SPAWNS_UPDATED"),
+
   })
   sealed interface GameEvent {
     String mapId();
@@ -177,6 +215,11 @@ public sealed interface Packet {
       Tile tile
   ) implements GameEvent {}
 
+  record MapSpawnsUpdatedEvent(
+      String mapId,
+      List<ActorSpawn> spawns
+  ) implements GameEvent {}
+
   // Client --> Server
   record JoinErrorPacket(String reason) implements Packet {}
 
@@ -206,5 +249,12 @@ public sealed interface Packet {
       @Nullable String foregroundSpriteId,
       @Nullable Boolean blocksWalking,
       @Nullable Boolean blocksFlying
+  ) implements Packet {}
+
+  record SetTileSpawnInputPacket(
+      int tileX,
+      int tileY,
+      @Nullable String templateId,
+      @Nullable String nameOverride
   ) implements Packet {}
 }

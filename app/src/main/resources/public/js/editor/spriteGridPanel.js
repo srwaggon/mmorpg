@@ -79,6 +79,8 @@ export class SpriteGridPanel {
 
   #renderGrid() {
     this.grid.innerHTML = "";
+    this.thumbnailEntries = [];
+
     const visibleSprites = this.selectedSheetIndex === -1
         ? this.sheets.flatMap((sheet) => sheet.sprites)
         : (this.sheets[this.selectedSheetIndex]?.sprites ?? []);
@@ -107,7 +109,19 @@ export class SpriteGridPanel {
         button.blur();
       });
 
+      this.thumbnailEntries.push({thumb, spriteId});
+
       this.grid.appendChild(button);
     }
   }
+
+  renderAnimations(nowMs) {
+    if (this.root.hidden) {
+      return;
+    }
+    for (const {thumb, spriteId} of this.thumbnailEntries) {
+      this.spriteRegistry.renderThumbnail(thumb, spriteId, {nowMs});
+    }
+  }
+
 }

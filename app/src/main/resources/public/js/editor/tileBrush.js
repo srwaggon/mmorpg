@@ -1,6 +1,7 @@
 export const TOOL_MODES = Object.freeze({
   PAINT: "PAINT",
   WARP: "WARP",
+  SPAWN: "SPAWN",
 });
 
 export const WARP_ADDRESS_MODES = Object.freeze({

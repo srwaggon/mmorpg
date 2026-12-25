@@ -1,7 +1,7 @@
 export class ActorRenderer {
-  constructor(context, sprites) {
+  constructor(context, spriteRegistry) {
     this.context = context;
-    this.sprites = sprites;
+    this.sprites = spriteRegistry;
   }
 
   render(actors, playerActorId, targetActorId, showHitboxes, nowMs) {

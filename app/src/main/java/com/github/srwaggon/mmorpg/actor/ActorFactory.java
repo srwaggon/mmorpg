@@ -21,6 +21,7 @@ public class ActorFactory {
   public Actor createFromTemplate(ActorTemplate template, ActorSpawn actorSpawn, String mapId) {
     float spawnPixelX = actorSpawn.tileX() * TileMap.TILE_SIZE + (TileMap.TILE_SIZE - template.getWidth()) / 2f;
     float spawnPixelY = actorSpawn.tileY() * TileMap.TILE_SIZE + (TileMap.TILE_SIZE - template.getHeight()) / 2f;
+    String resolvedName = resolveActorName(template, actorSpawn);
 
     var aiController = new ActorAiController(
         meleeResolver,
@@ -29,7 +30,7 @@ public class ActorFactory {
 
     return new Actor()
         .withId(actorSpawn.spawnId())
-        .withName(template.getName())
+        .withName(resolvedName)
         .withFactions(template.getFactions())
         .withController(aiController)
 
@@ -41,12 +42,16 @@ public class ActorFactory {
         .withSpriteAnchor(template.getSpriteAnchor())
         .withColor(template.getColor())
 
+        .withMapId(mapId)
+        .withX(spawnPixelX)
+        .withY(spawnPixelY)
         .withSpawnMapId(mapId)
         .withSpawnX(spawnPixelX)
         .withSpawnY(spawnPixelY)
         .withRespawnDelayMs(template.getRespawnDelayMs())
 
         .withHitPointsMaximum(template.getHitPointsMaximum())
+        .withHitPoints(template.getHitPointsMaximum())
 
         .withAttackCooldownMs(template.getAttackCooldownMs())
         .withAttackDamageMelee(template.getAttackDamageMelee())
@@ -56,6 +61,12 @@ public class ActorFactory {
         .withMovementStyle(template.getMovementStyle())
         ;
   }
+
+  private static String resolveActorName(ActorTemplate template, ActorSpawn actorSpawn) {
+    String override = actorSpawn.nameOverride();
+    return (override != null && !override.isBlank()) ? override.trim() : template.getName();
+  }
+
 
   private static float getEffectiveRenderWidth(ActorTemplate template) {
     return template.getRenderWidth() > 0f

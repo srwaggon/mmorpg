@@ -2,6 +2,7 @@ import {TOOL_MODES} from "./tileBrush.js";
 import {createSegmentedControl} from "./segmentedControl.js";
 import {TileBrushPanel} from "./tileBrushPanel.js";
 import {WarpConfigPanel} from "./warpConfigPanel.js";
+import {SpawnConfigPanel} from "./spawnConfigPanel.js";
 import {SpriteGridPanel} from "./spriteGridPanel.js";
 
 function ensureStylesheetLoaded() {
@@ -18,12 +19,14 @@ function ensureStylesheetLoaded() {
 const TOOL_MODE_OPTIONS = [
   {value: TOOL_MODES.PAINT, label: "Paint", title: "Paint tile sprites and collision flags"},
   {value: TOOL_MODES.WARP, label: "Warp", title: "Place or clear tile warps"},
+  {value: TOOL_MODES.SPAWN, label: "Spawn", title: "Place or remove NPC/monster spawns"},
 ];
 
 export class SpritePaletteDrawer {
   constructor(spriteRegistry, editorState, presetStorage) {
     ensureStylesheetLoaded();
 
+    this.state = editorState;
     this.container = document.createElement("aside");
     this.container.className = "sprite-palette-drawer";
 
@@ -36,16 +39,18 @@ export class SpritePaletteDrawer {
       onSelect: (toolMode) => editorState.setToolMode(toolMode),
     });
 
-    const warpConfigPanel = new WarpConfigPanel(editorState);
-    const tileBrushPanel = new TileBrushPanel(spriteRegistry, editorState, presetStorage);
-    const spriteGridPanel = new SpriteGridPanel(spriteRegistry, editorState);
+    this.warpConfigPanel = new WarpConfigPanel(editorState);
+    this.spawnConfigPanel = new SpawnConfigPanel(spriteRegistry, editorState);
+    this.tileBrushPanel = new TileBrushPanel(spriteRegistry, editorState, presetStorage);
+    this.spriteGridPanel = new SpriteGridPanel(spriteRegistry, editorState);
 
     this.container.append(
         header,
         toolModeControl.element,
-        warpConfigPanel.element,
-        tileBrushPanel.element,
-        spriteGridPanel.element
+        this.warpConfigPanel.element,
+        this.spawnConfigPanel.element,
+        this.tileBrushPanel.element,
+        this.spriteGridPanel.element
     );
     document.body.appendChild(this.container);
 
@@ -54,4 +59,14 @@ export class SpritePaletteDrawer {
       toolModeControl.setValue(state.toolMode);
     });
   }
+
+  renderAnimations(nowMs) {
+    if (!this.state.enabled) {
+      return;
+    }
+    this.tileBrushPanel.renderAnimations(nowMs);
+    this.spriteGridPanel.renderAnimations(nowMs);
+    this.spawnConfigPanel.renderAnimations(nowMs);
+  }
+
 }

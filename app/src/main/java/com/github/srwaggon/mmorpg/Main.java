@@ -68,6 +68,18 @@ public class Main {
     ObjectMapper objectMapper = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
     ClasspathSeedLoader seedLoader = new ClasspathSeedLoader(objectMapper);
 
+    Repository<ActorTemplate, String> actorTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, ActorTemplate.class);
+    seedLoader.seedIfEmpty(actorTemplateRepository, ActorTemplate.class, "/seed/actors");
+
+    Repository<Faction, String> factionRepository = new JsonRepository<>(objectMapper, dataDirectory, Faction.class);
+    seedLoader.seedIfEmpty(factionRepository, Faction.class, "/seed/factions");
+    FactionRegistry factionRegistry = new FactionRegistry(factionRepository);
+
+    TargetingPolicy targetingPolicy = new TargetingPolicy(factionRegistry);
+    MeleeResolver meleeResolver = new MeleeResolver(targetingPolicy);
+    ProjectileSystem projectileSystem = new ProjectileSystem(targetingPolicy);
+    var actorFactory = new ActorFactory(meleeResolver, targetingPolicy);
+
     Repository<TileTemplate, String> tileTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, TileTemplate.class);
     seedLoader.seedIfEmpty(tileTemplateRepository, TileTemplate.class, "/seed/tiles");
     TilePalette tilePalette = new TilePalette(tileTemplateRepository.findAll());
@@ -79,7 +91,7 @@ public class Main {
     WorldAtlas worldAtlas = new WorldAtlas();
     worldAtlas.indexAll(mapRepository);
 
-    MapEditorService mapEditorService = new MapEditorService(mapService);
+    MapEditorService mapEditorService = new MapEditorService(mapService, actorTemplateRepository, actorFactory);
     MapGenerator mapGenerator = new MapGenerator(mapService, mapRepository, worldAtlas);
     MapTransitionSystem mapTransitionSystem = new MapTransitionSystem(mapGenerator);
     TeleportService teleportService = new TeleportService(mapGenerator, clock);
@@ -96,24 +108,11 @@ public class Main {
         new TeleportSpawnCommand(teleportService, chatService)
     ));
 
-    Repository<ActorTemplate, String> actorTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, ActorTemplate.class);
-    seedLoader.seedIfEmpty(actorTemplateRepository, ActorTemplate.class, "/seed/actors");
-
-    Repository<Faction, String> factionRepository = new JsonRepository<>(objectMapper, dataDirectory, Faction.class);
-    seedLoader.seedIfEmpty(factionRepository, Faction.class, "/seed/factions");
-    FactionRegistry factionRegistry = new FactionRegistry(factionRepository);
-
-    TargetingPolicy targetingPolicy = new TargetingPolicy(factionRegistry);
-    MeleeResolver meleeResolver = new MeleeResolver(targetingPolicy);
-    ProjectileSystem projectileSystem = new ProjectileSystem(targetingPolicy);
-
     Repository<PlayerProfile, String> playerProfileRepository = new JsonRepository<>(objectMapper, dataDirectory, PlayerProfile.class);
     PlayerService playerService = new PlayerService(playerProfileRepository);
     PlayerSessionManager playerSessionManager = new PlayerSessionManager(gameState, playerService, meleeResolver, mapEditorService, commandChain, chatService, clock);
-    GameWebSocketHandler gameWebSocketHandler = new GameWebSocketHandler(gameState, playerSessionManager, packetCodec);
+    GameWebSocketHandler gameWebSocketHandler = new GameWebSocketHandler(gameState, playerSessionManager, packetCodec, actorTemplateRepository);
     Broadcaster broadcaster = gameWebSocketHandler;
-
-    var actorFactory = new ActorFactory(meleeResolver, targetingPolicy);
 
     MapLoader mapLoader = new MapLoader(actorTemplateRepository, mapRepository, tilePalette, actorFactory, worldAtlas);
     gameState.setMapFaultHandler(mapId -> mapLoader.loadMap(gameState, mapId));

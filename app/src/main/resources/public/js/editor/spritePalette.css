@@ -202,6 +202,10 @@
     overflow-y: auto;
 }
 
+.sprite-palette-preset-list--tall {
+    max-height: none;
+}
+
 .sprite-palette-preset-item {
     display: flex;
     align-items: center;

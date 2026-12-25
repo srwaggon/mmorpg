@@ -1,13 +1,16 @@
 package com.github.srwaggon.mmorpg.world.map;
 
+import com.github.srwaggon.mmorpg.actor.ActorSpawn;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.WorldCoordinate;
 import com.github.srwaggon.mmorpg.world.map.tile.Tile;
 
 import org.jspecify.annotations.NonNull;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -23,6 +26,7 @@ public class TileMap {
   private WorldCoordinate worldCoordinate;
   private final Map<CardinalDirection, String> neighbors = new EnumMap<>(CardinalDirection.class);
   private long lastPlayerActivityMs = System.currentTimeMillis();
+  private final List<ActorSpawn> spawns = new ArrayList<>();
 
   public TileMap(String id, Tile[][] tiles) {
     this.id = id;
@@ -143,5 +147,30 @@ public class TileMap {
 
   public void markPlayerActivity(long nowMs) {
     this.lastPlayerActivityMs = nowMs;
+  }
+
+  public List<ActorSpawn> spawns() {
+    return List.copyOf(spawns);
+  }
+
+  public void setSpawns(List<ActorSpawn> initialSpawns) {
+    spawns.clear();
+    if (initialSpawns != null) {
+      spawns.addAll(initialSpawns);
+    }
+  }
+
+  public List<ActorSpawn> removeSpawnsAt(int tileX, int tileY) {
+    List<ActorSpawn> removed = spawns.stream()
+        .filter(spawn -> spawn.isAtTile(tileX, tileY))
+        .toList();
+    spawns.removeIf(spawn -> spawn.isAtTile(tileX, tileY));
+    return removed;
+  }
+
+  public List<ActorSpawn> replaceSpawnAt(ActorSpawn newSpawn) {
+    List<ActorSpawn> replaced = removeSpawnsAt(newSpawn.tileX(), newSpawn.tileY());
+    spawns.add(newSpawn);
+    return replaced;
   }
 }

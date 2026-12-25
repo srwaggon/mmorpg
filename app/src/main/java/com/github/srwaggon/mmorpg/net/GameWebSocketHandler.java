@@ -1,6 +1,8 @@
 package com.github.srwaggon.mmorpg.net;
 
+import com.github.srwaggon.mmorpg.actor.ActorTemplate;
 import com.github.srwaggon.mmorpg.actor.PlayerSessionManager;
+import com.github.srwaggon.mmorpg.persistence.Repository;
 import com.github.srwaggon.mmorpg.simulation.Broadcaster;
 import com.github.srwaggon.mmorpg.social.ChatDeliveredEvent;
 import com.github.srwaggon.mmorpg.world.GameState;
@@ -18,6 +20,7 @@ import io.javalin.websocket.WsContext;
 import io.javalin.websocket.WsErrorContext;
 import io.javalin.websocket.WsMessageContext;
 
+import static com.github.srwaggon.mmorpg.net.Packet.*;
 import static com.github.srwaggon.mmorpg.net.Packet.JoinErrorPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.JoinInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.MapDataPacket;
@@ -32,15 +35,18 @@ public class GameWebSocketHandler implements Broadcaster {
   private final GameState gameState;
   private final PlayerSessionManager sessionManager;
   private final PacketCodec packetCodec;
+  private final Repository<ActorTemplate, String> actorTemplateRepository;
 
   public GameWebSocketHandler(
       GameState gameState,
       PlayerSessionManager sessionManager,
-      PacketCodec packetCodec
+      PacketCodec packetCodec,
+      Repository<ActorTemplate, String> actorTemplateRepository
   ) {
     this.gameState = gameState;
     this.sessionManager = sessionManager;
     this.packetCodec = packetCodec;
+    this.actorTemplateRepository = actorTemplateRepository;
   }
 
   public void configure(WsConfig wsConfig) {
@@ -77,7 +83,10 @@ public class GameWebSocketHandler implements Broadcaster {
       case PlayerSessionManager.JoinResult.Success(var player, var initialMap) -> {
         context.attribute(PLAYER_ID_ATTRIBUTE, player.id);
         sessionsByPlayerId.put(player.id, context);
-        sendPacket(context, new WelcomePacket(player.id));
+        List<ActorTemplateSummaryPacket> templates = actorTemplateRepository.findAll().stream()
+            .map(ActorTemplateSummaryPacket::from)
+            .toList();
+        sendPacket(context, new WelcomePacket(player.id, templates));
         sendMapData(context, initialMap);
       }
       case PlayerSessionManager.JoinResult.Failure(String reason) -> {
@@ -114,7 +123,8 @@ public class GameWebSocketHandler implements Broadcaster {
             tileMap.id,
             TileMap.TILE_SIZE,
             tileMap.getWorldCoordinate().orElse(null),
-            tileMap.tiles()
+            tileMap.tiles(),
+            tileMap.spawns()
         ));
   }
 

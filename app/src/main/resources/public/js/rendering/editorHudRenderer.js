@@ -4,8 +4,11 @@ import {
   formatWarpTargetLabel,
 } from "../editor/tileBrush.js";
 
+const PREVIEW_DIRECTIONS = ["DOWN", "RIGHT", "UP", "LEFT"];
+const DIRECTION_CYCLE_MS = 650;
+
 export class EditorHudRenderer {
-  constructor(context) {
+  constructor(context, spriteRegistry = null) {
     this.context = context;
   }
 
@@ -16,6 +19,9 @@ export class EditorHudRenderer {
 
     if (editor.toolMode === TOOL_MODES.WARP) {
       this.#drawLiveWarpPreview(currentMap, editor.warpDestination, editor.hoveredTile);
+    }
+    if (editor.toolMode === TOOL_MODES.SPAWN && editor.hoveredTile) {
+      this.#drawSpawnGhostPreview(currentMap, editor.hoveredTile, editor.selectedSpawnTemplate);
     }
 
     if (!editor.hoveredTile) {
@@ -118,6 +124,45 @@ export class EditorHudRenderer {
     );
   }
 
+  #drawSpawnGhostPreview(currentMap, hoveredTile, template) {
+    if (!template || !this.spriteRegistry) {
+      return;
+    }
+
+    const {tileSize} = currentMap;
+    const drawWidth = template.renderWidth > 0 ? template.renderWidth : tileSize;
+    const drawHeight = template.renderHeight > 0 ? template.renderHeight : tileSize;
+    const pixelX = hoveredTile.tileX * tileSize + (tileSize - drawWidth) / 2;
+    const pixelY = hoveredTile.tileY * tileSize + (tileSize - drawHeight) / 2;
+
+    const nowMs = performance.now();
+    const directionIndex = Math.floor(nowMs / DIRECTION_CYCLE_MS) % PREVIEW_DIRECTIONS.length;
+    const facing = PREVIEW_DIRECTIONS[directionIndex];
+
+    this.context.save();
+    this.context.globalAlpha = 0.55;
+
+    const drewSprite = template.spriteId
+        ? this.spriteRegistry.draw(
+            this.context,
+            template.spriteId,
+            pixelX,
+            pixelY,
+            drawWidth,
+            drawHeight,
+            {nowMs, facing, isMoving: true}
+        )
+        : false;
+
+    if (!drewSprite) {
+      this.context.fillStyle = template.color || "#64748b";
+      this.context.fillRect(pixelX, pixelY, drawWidth, drawHeight);
+    }
+
+    this.context.restore();
+  }
+
+
   renderScreenOverlay(editor, currentMap, playerActor, canvasWidth, canvasHeight) {
     if (!editor.enabled) {
       const {context} = this;
@@ -185,6 +230,12 @@ export class EditorHudRenderer {
       lines.push(warpLine);
     }
 
+    const spawnLine = this.#formatSpawnLine(currentMap, hoveredTile);
+    if (spawnLine) {
+      lines.push(spawnLine);
+    }
+
+
     return lines;
   }
 
@@ -241,4 +292,19 @@ export class EditorHudRenderer {
     }
     return `Warp:   ${formatWarpTargetLabel(warpTarget)}`;
   }
+
+  #formatSpawnLine(currentMap, hoveredTile) {
+    if (!hoveredTile || !Array.isArray(currentMap?.spawns)) {
+      return null;
+    }
+    const spawn = currentMap.spawns.find(
+        (candidate) => candidate.tileX === hoveredTile.tileX && candidate.tileY === hoveredTile.tileY
+    );
+    if (!spawn) {
+      return null;
+    }
+    const label = spawn.nameOverride ? `${spawn.nameOverride} (${spawn.templateId})` : spawn.templateId;
+    return `Spawn:  ${label}`;
+  }
+
 }
