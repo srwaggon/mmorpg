@@ -149,7 +149,6 @@ function renderFrame(nowMs) {
         camera,
         editor,
         effects,
-        interpolationEnabled: interpolator.enabled,
         projectiles,
         map: currentMap,
         nowMs,

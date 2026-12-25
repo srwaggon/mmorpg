@@ -14,7 +14,6 @@ export class CanvasRenderer {
     camera,
     editor,
     effects,
-    interpolationEnabled,
     map,
     nowMs,
     playerActorId,
@@ -41,7 +40,6 @@ export class CanvasRenderer {
 
     context.restore();
 
-    this.#drawHud(interpolationEnabled);
     this.#drawEditorHud(editor, map, playerActor);
   }
 
@@ -446,17 +444,6 @@ export class CanvasRenderer {
     }
   }
 
-  #drawHud(interpolationEnabled) {
-    const {context} = this;
-    context.fillStyle = "#a3a3a3";
-    context.font = "14px monospace";
-    context.fillText(
-        `Interpolation [I]: ${interpolationEnabled ? "ON" : "OFF"}`,
-        14,
-        24
-    );
-  }
-
   #drawEditorCursor(currentMap, editor) {
     if (!editor.enabled || !editor.hoveredTile || !currentMap) {
       return;
@@ -561,10 +548,10 @@ export class CanvasRenderer {
         (widest, line) => Math.max(widest, context.measureText(line).width),
         0
     );
+    const boxX = 10;
+    const boxY = 10;
     const boxWidth = Math.ceil(maxLineWidth + padding * 2);
     const boxHeight = lines.length * lineHeight + padding * 2 - 4;
-    const boxX = canvas.width - boxWidth - 10;
-    const boxY = 10;
 
     context.fillStyle = "rgba(15, 23, 42, 0.85)";
     context.fillRect(boxX, boxY, boxWidth, boxHeight);
