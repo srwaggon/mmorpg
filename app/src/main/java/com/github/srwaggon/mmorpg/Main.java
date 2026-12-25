@@ -78,7 +78,7 @@ public class Main {
     WorldAtlas worldAtlas = new WorldAtlas();
     worldAtlas.indexAll(mapRepository);
 
-    MapEditorService mapEditorService = new MapEditorService(mapService, tilePalette);
+    MapEditorService mapEditorService = new MapEditorService(mapService);
     MapGenerator mapGenerator = new MapGenerator(mapService, mapRepository, worldAtlas);
     MapTransitionSystem mapTransitionSystem = new MapTransitionSystem(mapGenerator);
     TeleportService teleportService = new TeleportService(mapGenerator, clock);

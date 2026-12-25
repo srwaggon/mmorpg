@@ -3,29 +3,24 @@ export class MapEditor {
     isJoined,
     screenToWorld,
     getCurrentMap,
-    onPaintTile,
     onSetTileWarp,
     onSetTileProperties
   }) {
     this.canvas = canvas;
     this.enabled = false;
     this.brushes = [
-      {id: "dirt", label: "Dirt", mode: "template"},
-      {id: "grass", label: "Grass", mode: "template"},
-      {id: "stone", label: "Stone", mode: "template"},
-      {id: "water", label: "Water", mode: "template"},
-      {id: "warp", label: "Warp", mode: "warp"},
+      {id: "sprite", label: "Sprite", mode: "sprite"},
       {id: "block", label: "Block", mode: "block"},
       {id: "nofly", label: "No-Fly", mode: "nofly"},
-      {id: "sprite", label: "Sprite", mode: "sprite"},
+      {id: "warp", label: "Warp", mode: "warp"},
     ];
-    this.selectedSpriteId = "grass";
-    this.onToggleEnabled = null;
     this.selectedBrushIndex = 0;
+    this.selectedSpriteId = "grass";
     this.hoveredTile = null;
     this.isPainting = false;
-    this.paintBlockingValue = true
+    this.paintBlockingValue = true;
     this.lastPaintedKey = null;
+    this.onToggleEnabled = null;
 
     window.addEventListener("keydown", (keyboardEvent) => {
       if (!isJoined()) {
@@ -57,8 +52,7 @@ export class MapEditor {
         this.hoveredTile = null;
         return;
       }
-      this.#updateHoverAndPaint(mouseEvent, screenToWorld, getCurrentMap, onPaintTile,
-          onSetTileProperties);
+      this.#updateHoverAndPaint(mouseEvent, screenToWorld, getCurrentMap, onSetTileProperties);
     });
 
     canvas.addEventListener("mousedown", (mouseEvent) => {
@@ -79,8 +73,7 @@ export class MapEditor {
         this.isPainting = true;
         this.paintBlockingValue = mouseEvent.button === 0;
         this.lastPaintedKey = null;
-        this.#updateHoverAndPaint(mouseEvent, screenToWorld, getCurrentMap, onPaintTile,
-            onSetTileProperties);
+        this.#updateHoverAndPaint(mouseEvent, screenToWorld, getCurrentMap, onSetTileProperties);
         return;
       }
 
@@ -89,8 +82,7 @@ export class MapEditor {
       }
       this.isPainting = true;
       this.lastPaintedKey = null;
-      this.#updateHoverAndPaint(mouseEvent, screenToWorld, getCurrentMap, onPaintTile,
-          onSetTileProperties);
+      this.#updateHoverAndPaint(mouseEvent, screenToWorld, getCurrentMap, onSetTileProperties);
     });
 
     window.addEventListener("mouseup", () => {
@@ -165,7 +157,7 @@ export class MapEditor {
     onSetTileWarp(tileX, tileY, parts[0], Number(parts[1]), Number(parts[2]));
   }
 
-  #updateHoverAndPaint(mouseEvent, screenToWorld, getCurrentMap, onPaintTile, onSetTileProperties) {
+  #updateHoverAndPaint(mouseEvent, screenToWorld, getCurrentMap, onSetTileProperties) {
     const currentMap = getCurrentMap();
     if (!currentMap) {
       return;
@@ -188,30 +180,12 @@ export class MapEditor {
       worldY: Math.round(worldY),
     };
 
-    if (!this.isPainting) {
+    if (!this.isPainting || !onSetTileProperties) {
       return;
     }
 
     const brush = this.activeBrush;
-    if (brush.mode === "block" && onSetTileProperties) {
-      const key = `${tileX},${tileY}:block:${this.paintBlockingValue}`;
-      if (key !== this.lastPaintedKey) {
-        this.lastPaintedKey = key;
-        onSetTileProperties(tileX, tileY, {blocksWalking: this.paintBlockingValue});
-      }
-      return;
-    }
-
-    if (brush.mode === "nofly" && onSetTileProperties) {
-      const key = `${tileX},${tileY}:nofly:${this.paintBlockingValue}`;
-      if (key !== this.lastPaintedKey) {
-        this.lastPaintedKey = key;
-        onSetTileProperties(tileX, tileY, {blocksFlying: this.paintBlockingValue});
-      }
-      return;
-    }
-
-    if (brush.mode === "sprite" && onSetTileProperties) {
+    if (brush.mode === "sprite") {
       const key = `${tileX},${tileY}:sprite:${this.selectedSpriteId}`;
       if (key !== this.lastPaintedKey) {
         this.lastPaintedKey = key;
@@ -220,11 +194,20 @@ export class MapEditor {
       return;
     }
 
-    if (brush.mode === "template" && onPaintTile) {
-      const key = `${tileX},${tileY}:template:${brush.id}`;
+    if (brush.mode === "block") {
+      const key = `${tileX},${tileY}:block:${this.paintBlockingValue}`;
       if (key !== this.lastPaintedKey) {
         this.lastPaintedKey = key;
-        onPaintTile(tileX, tileY, brush.id);
+        onSetTileProperties(tileX, tileY, {blocksWalking: this.paintBlockingValue});
+      }
+      return;
+    }
+
+    if (brush.mode === "nofly") {
+      const key = `${tileX},${tileY}:nofly:${this.paintBlockingValue}`;
+      if (key !== this.lastPaintedKey) {
+        this.lastPaintedKey = key;
+        onSetTileProperties(tileX, tileY, {blocksFlying: this.paintBlockingValue});
       }
     }
   }

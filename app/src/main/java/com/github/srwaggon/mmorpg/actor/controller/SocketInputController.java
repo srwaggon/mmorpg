@@ -14,13 +14,13 @@ import com.github.srwaggon.mmorpg.world.map.MapEditorService;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-import static com.github.srwaggon.mmorpg.net.Packet.*;
 import static com.github.srwaggon.mmorpg.net.Packet.AttackInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.ChatInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.MoveInputPacket;
-import static com.github.srwaggon.mmorpg.net.Packet.PaintTileInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.RangedAttackInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.SelectTargetInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.SetTilePropertyInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.SetTileWarpInputPacket;
 
 public class SocketInputController implements ActorController {
 
@@ -66,8 +66,6 @@ public class SocketInputController implements ActorController {
           handleMeleeAttack(gameState, actor, nowMs, direction);
       case RangedAttackInputPacket(CardinalDirection direction) ->
           handleRangedAttack(gameState, actor, nowMs, direction);
-      case PaintTileInputPacket(int tileX, int tileY, String templateId) ->
-          handlePaintTile(gameState, actor, tileX, tileY, templateId);
       case ChatInputPacket(String rawText) ->
           handleChat(gameState, actor, rawText);
       case SelectTargetInputPacket(String targetActorId) ->
@@ -94,10 +92,6 @@ public class SocketInputController implements ActorController {
         meleeResolver.meleeAttack(gameState, actor, direction, SLASH_DAMAGE, nowMs);
       }
     }
-  }
-
-  private void handlePaintTile(GameState gameState, Actor actor, int tileX, int tileY, String templateId) {
-    mapEditorService.paintTile(gameState, actor.mapId, tileX, tileY, templateId);
   }
 
   private void handleChat(GameState gameState, Actor actor, String rawText) {

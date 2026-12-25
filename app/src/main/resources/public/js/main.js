@@ -105,8 +105,6 @@ const editor = new MapEditor(canvas, {
       camera.screenToWorld(screenX, screenY),
   getCurrentMap: () =>
       currentMap,
-  onPaintTile: (tileX, tileY, tileTemplateId) =>
-      network.sendPaintTile(tileX, tileY, tileTemplateId),
   onSetTileWarp: (tileX, tileY, targetMapId, targetTileX, targetTileY) =>
       network.sendSetTileWarp(tileX, tileY, targetMapId, targetTileX, targetTileY),
   onSetTileProperties: (tileX, tileY, tileProperties) =>

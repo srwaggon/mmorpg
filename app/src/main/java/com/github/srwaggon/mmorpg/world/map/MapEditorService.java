@@ -4,8 +4,6 @@ import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.WarpTarget;
 import com.github.srwaggon.mmorpg.world.map.tile.Tile;
 import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
-import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
-import com.github.srwaggon.mmorpg.world.map.tile.TileTemplate;
 
 import java.util.Optional;
 
@@ -15,34 +13,11 @@ import static com.github.srwaggon.mmorpg.net.Packet.TileUpdatedEvent;
 
 public class MapEditorService {
   private final MapService mapService;
-  private final TilePalette tilePalette;
 
   public MapEditorService(
-      MapService mapService,
-      TilePalette tilePalette
+      MapService mapService
   ) {
     this.mapService = mapService;
-    this.tilePalette = tilePalette;
-  }
-
-  public void paintTile(GameState gameState, String mapId, int tileX, int tileY, String templateId) {
-    Optional<TileMap> mapOptional = gameState.getMap(mapId);
-    Optional<TileTemplate> templateOptional = tilePalette.findTemplate(templateId);
-
-    if (mapOptional.isEmpty() || templateOptional.isEmpty()) {
-      return;
-    }
-
-    TileMap tileMap = mapOptional.get();
-    if (tileX < 0 || tileY < 0 || tileX >= tileMap.getWidthTiles() || tileY >= tileMap.getHeightTiles()) {
-      return;
-    }
-
-    Tile newTile = templateOptional.get().toTile();
-    tileMap.setTile(tileX, tileY, newTile);
-    mapService.save(tileMap);
-
-    gameState.emit(new TileUpdatedEvent(mapId, tileX, tileY, newTile));
   }
 
   public Optional<Tile> setTileProperties(

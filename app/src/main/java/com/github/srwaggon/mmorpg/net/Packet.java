@@ -28,7 +28,6 @@ import jakarta.annotation.Nullable;
     @JsonSubTypes.Type(value = Packet.MoveInputPacket.class, name = "MOVE"),
     @JsonSubTypes.Type(value = Packet.AttackInputPacket.class, name = "ATTACK"),
     @JsonSubTypes.Type(value = Packet.RangedAttackInputPacket.class, name = "RANGED_ATTACK"),
-    @JsonSubTypes.Type(value = Packet.PaintTileInputPacket.class, name = "PAINT_TILE"),
     @JsonSubTypes.Type(value = Packet.ChatInputPacket.class, name = "CHAT"),
     @JsonSubTypes.Type(value = Packet.SelectTargetInputPacket.class, name = "SELECT_TARGET"),
     @JsonSubTypes.Type(value = Packet.SetTileWarpInputPacket.class, name = "SET_TILE_WARP"),
@@ -186,8 +185,6 @@ public sealed interface Packet {
   record AttackInputPacket(CardinalDirection direction) implements Packet {}
 
   record RangedAttackInputPacket(CardinalDirection direction) implements Packet {}
-
-  record PaintTileInputPacket(int tileX, int tileY, String tileTemplateId) implements Packet {}
 
   record ChatInputPacket(String rawText) implements Packet {}
 
