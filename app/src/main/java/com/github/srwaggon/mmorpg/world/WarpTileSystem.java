@@ -42,11 +42,28 @@ public class WarpTileSystem {
     float destX = warp.targetTileX() * TileMap.TILE_SIZE + (TileMap.TILE_SIZE - actor.width()) / 2f;
     float destY = warp.targetTileY() * TileMap.TILE_SIZE + (TileMap.TILE_SIZE - actor.height()) / 2f;
 
-    teleportService.teleport(gameState, actor, new TeleportDestination.ByMapId(warp.targetMapId(), destX, destY))
+    TeleportDestination destination = resolveDestination(gameState, warp, destX, destY);
+
+    teleportService.teleport(gameState, actor, destination)
         .ifPresent(destMap -> {
           int landedTileX = (int) Math.floor(actor.centerX() / TileMap.TILE_SIZE);
           int landedTileY = (int) Math.floor(actor.centerY() / TileMap.TILE_SIZE);
           actor.setLastWarpTileKey(destMap.id + ":" + landedTileX + "," + landedTileY);
         });
+  }
+
+  private TeleportDestination resolveDestination(
+      GameState gameState,
+      WarpTarget warp,
+      float destX,
+      float destY
+  ) {
+    if (gameState.getOrLoadMap(warp.targetMapId()).isPresent()) {
+      return new TeleportDestination.ByMapId(warp.targetMapId(), destX, destY);
+    }
+
+    return WorldCoordinate.tryParse(warp.targetMapId())
+        .<TeleportDestination>map(coordinate -> new TeleportDestination.ByCoordinate(coordinate, destX, destY))
+        .orElseGet(() -> new TeleportDestination.ByMapId(warp.targetMapId(), destX, destY));
   }
 }

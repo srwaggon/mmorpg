@@ -1,45 +1,67 @@
+import {buildTilePropertyPayload, hasPaintableEffect, TOOL_MODES,} from "./tileBrush.js";
+
+function isTypingInFormField(event) {
+  const tagName = event.target?.tagName;
+  return tagName === "INPUT" || tagName === "TEXTAREA" || tagName === "SELECT";
+}
+
 export class MapEditor {
   constructor(canvas, editorState, {
     isJoined,
     screenToWorld,
     getCurrentMap,
     onSetTileWarp,
-    onSetTileProperties
+    onSetTileProperties,
   }) {
     this.canvas = canvas;
     this.state = editorState;
     this.isPainting = false;
-    this.paintBlockingValue = true;
+    this.isEraseStroke = false;
     this.lastPaintedKey = null;
 
+    this.#bindKeyboardShortcuts(isJoined, getCurrentMap);
+    this.#bindCanvasPointerEvents(canvas, isJoined, screenToWorld, getCurrentMap, onSetTileWarp,
+        onSetTileProperties);
+  }
+
+  get enabled() {
+    return this.state.enabled;
+  }
+
+  get hoveredTile() {
+    return this.state.hoveredTile;
+  }
+
+  #bindKeyboardShortcuts(isJoined, getCurrentMap) {
     window.addEventListener("keydown", (keyboardEvent) => {
-      if (!isJoined()) {
+      if (!isJoined() || isTypingInFormField(keyboardEvent)) {
         return;
       }
 
       if (keyboardEvent.code === "KeyE") {
-        this.isPainting = false;
-        this.lastPaintedKey = null;
+        this.#resetStroke();
         this.state.toggleEnabled();
-        return;
-      }
-
-      if (!this.state.enabled) {
-        return;
-      }
-
-      if (keyboardEvent.code.startsWith("Digit")) {
-        const index = Number(keyboardEvent.code.replace("Digit", "")) - 1;
-        this.state.selectBrushIndex(index);
+        if (this.state.enabled) {
+          this.state.seedDefaultWarpMap(getCurrentMap()?.mapId);
+        }
       }
     });
+  }
 
+  #bindCanvasPointerEvents(
+      canvas,
+      isJoined,
+      screenToWorld,
+      getCurrentMap,
+      onSetTileWarp,
+      onSetTileProperties
+  ) {
     canvas.addEventListener("mousemove", (mouseEvent) => {
       if (!this.state.enabled || !isJoined()) {
         this.state.setHoveredTile(null);
         return;
       }
-      this.#updateHoverAndPaint(mouseEvent, screenToWorld, getCurrentMap, onSetTileProperties);
+      this.#updateHoverAndApply(mouseEvent, screenToWorld, getCurrentMap, onSetTileProperties);
     });
 
     canvas.addEventListener("auxclick", (mouseEvent) => {
@@ -53,42 +75,29 @@ export class MapEditor {
         return;
       }
 
-      const isEyedropperClick = mouseEvent.button === 1 || (mouseEvent.button === 0
-          && mouseEvent.altKey);
-      if (isEyedropperClick) {
+      if (this.#isEyedropperClick(mouseEvent)) {
         mouseEvent.preventDefault();
-        this.#sampleTileAtCursor(mouseEvent, screenToWorld, getCurrentMap, mouseEvent.shiftKey);
+        this.#sampleAtCursor(mouseEvent, screenToWorld, getCurrentMap);
         return;
       }
 
-      const brush = this.state.activeBrush;
-      if (brush.mode === "warp") {
-        this.#handleWarpToolClick(mouseEvent, screenToWorld, getCurrentMap, onSetTileWarp);
+      if (mouseEvent.button !== 0 && mouseEvent.button !== 2) {
         return;
       }
 
-      if (brush.mode === "foreground" || brush.mode === "block" || brush.mode === "nofly") {
-        if (mouseEvent.button !== 0 && mouseEvent.button !== 2) {
-          return;
-        }
-        this.isPainting = true;
-        this.paintBlockingValue = mouseEvent.button === 0;
-        this.lastPaintedKey = null;
-        this.#updateHoverAndPaint(mouseEvent, screenToWorld, getCurrentMap, onSetTileProperties);
+      if (this.state.toolMode === TOOL_MODES.WARP) {
+        this.#applyWarpClick(mouseEvent, screenToWorld, getCurrentMap, onSetTileWarp);
         return;
       }
 
-      if (mouseEvent.button !== 0) {
-        return;
-      }
       this.isPainting = true;
+      this.isEraseStroke = mouseEvent.button === 2;
       this.lastPaintedKey = null;
-      this.#updateHoverAndPaint(mouseEvent, screenToWorld, getCurrentMap, onSetTileProperties);
+      this.#updateHoverAndApply(mouseEvent, screenToWorld, getCurrentMap, onSetTileProperties);
     });
 
     window.addEventListener("mouseup", () => {
-      this.isPainting = false;
-      this.lastPaintedKey = null;
+      this.#resetStroke();
     });
 
     canvas.addEventListener("mouseleave", () => {
@@ -96,194 +105,127 @@ export class MapEditor {
     });
   }
 
-  get enabled() {
-    return this.state.enabled;
+  #resetStroke() {
+    this.isPainting = false;
+    this.isEraseStroke = false;
+    this.lastPaintedKey = null;
   }
 
-  get brushes() {
-    return this.state.brushes;
+  #isEyedropperClick(mouseEvent) {
+    return mouseEvent.button === 1 || (mouseEvent.button === 0 && mouseEvent.altKey);
   }
 
-  get selectedBrushIndex() {
-    return this.state.selectedBrushIndex;
+  #resolveTileCoordinate(mouseEvent, screenToWorld, currentMap) {
+    const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
+    const tileX = Math.floor(worldX / currentMap.tileSize);
+    const tileY = Math.floor(worldY / currentMap.tileSize);
+
+    if (
+        tileY < 0 ||
+        tileY >= currentMap.tiles.length ||
+        tileX < 0 ||
+        tileX >= currentMap.tiles[0].length
+    ) {
+      return null;
+    }
+
+    return {
+      tileX,
+      tileY,
+      worldX: Math.round(worldX),
+      worldY: Math.round(worldY),
+    };
   }
 
-  get activeBrush() {
-    return this.state.activeBrush;
-  }
-
-  get selectedSpriteId() {
-    return this.state.selectedSpriteId;
-  }
-
-  get activePreset() {
-    return this.state.activePreset;
-  }
-
-  get hoveredTile() {
-    return this.state.hoveredTile;
-  }
-
-  #sampleTileAtCursor(mouseEvent, screenToWorld, getCurrentMap, includeCollisionFlags) {
+  #sampleAtCursor(mouseEvent, screenToWorld, getCurrentMap) {
     const currentMap = getCurrentMap();
     if (!currentMap) {
       return;
     }
 
-    const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
-    const tileX = Math.floor(worldX / currentMap.tileSize);
-    const tileY = Math.floor(worldY / currentMap.tileSize);
-    const sampledTile = currentMap.tiles[tileY]?.[tileX];
+    const coordinate = this.#resolveTileCoordinate(mouseEvent, screenToWorld, currentMap);
+    if (!coordinate) {
+      return;
+    }
+
+    const sampledTile = currentMap.tiles[coordinate.tileY]?.[coordinate.tileX];
     if (!sampledTile) {
       return;
     }
 
-    if (includeCollisionFlags) {
-      const labelBase = sampledTile.foregroundSpriteId || sampledTile.spriteId || "tile";
-      this.state.selectPreset({
-        name: `${labelBase} (sampled)`,
-        spriteId: sampledTile.spriteId ?? null,
-        foregroundSpriteId: sampledTile.foregroundSpriteId ?? null,
-        blocksWalking: Boolean(sampledTile.blocksWalking),
-        blocksFlying: Boolean(sampledTile.blocksFlying),
-      });
+    if (this.state.toolMode === TOOL_MODES.WARP) {
+      this.state.sampleWarpFromTile(
+          sampledTile,
+          currentMap.mapId,
+          coordinate.tileX,
+          coordinate.tileY
+      );
       return;
     }
 
-    if (this.state.activeBrush.mode === "foreground" && sampledTile.foregroundSpriteId) {
-      this.state.selectForegroundSprite(sampledTile.foregroundSpriteId);
-      return;
-    }
-
-    if (sampledTile.spriteId) {
-      this.state.selectSprite(sampledTile.spriteId);
-    }
+    this.state.sampleTile(sampledTile, !mouseEvent.shiftKey);
   }
 
-  #handleWarpToolClick(mouseEvent, screenToWorld, getCurrentMap, onSetTileWarp) {
+
+  #applyWarpClick(mouseEvent, screenToWorld, getCurrentMap, onSetTileWarp) {
     const currentMap = getCurrentMap();
     if (!currentMap || !onSetTileWarp) {
       return;
     }
 
-    const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
-    const tileX = Math.floor(worldX / currentMap.tileSize);
-    const tileY = Math.floor(worldY / currentMap.tileSize);
-    if (tileY < 0 || tileY >= currentMap.tiles.length || tileX < 0 || tileX
-        >= currentMap.tiles[0].length) {
+    const coordinate = this.#resolveTileCoordinate(mouseEvent, screenToWorld, currentMap);
+    if (!coordinate) {
       return;
     }
 
     if (mouseEvent.button === 2) {
-      onSetTileWarp(tileX, tileY, null, 0, 0);
-      return;
-    }
-    if (mouseEvent.button !== 0) {
+      onSetTileWarp(coordinate.tileX, coordinate.tileY, null, 0, 0);
       return;
     }
 
-    const existingWarp = currentMap.tiles[tileY][tileX]?.warpTarget;
-    const defaultInput = existingWarp
-        ? `${existingWarp.targetMapId} ${existingWarp.targetTileX} ${existingWarp.targetTileY}`
-        : `${currentMap.mapId} 5 5`;
+    const {targetMapId, targetTileX, targetTileY} = this.state.warpDestination;
+    const trimmedMapId = (targetMapId || "").trim();
+    if (!trimmedMapId || !Number.isFinite(targetTileX) || !Number.isFinite(targetTileY)) {
+      return;
+    }
 
-    const rawInput = window.prompt(
-        `Set warp at (${tileX}, ${tileY}) — format: <targetMapId> <targetTileX> <targetTileY> (leave blank to clear):`,
-        defaultInput
+    onSetTileWarp(
+        coordinate.tileX,
+        coordinate.tileY,
+        trimmedMapId,
+        Math.trunc(targetTileX),
+        Math.trunc(targetTileY)
     );
-    if (rawInput === null) {
-      return;
-    }
-
-    const trimmed = rawInput.trim();
-    if (!trimmed) {
-      onSetTileWarp(tileX, tileY, null, 0, 0);
-      return;
-    }
-
-    const parts = trimmed.split(/\s+/);
-    if (parts.length !== 3 || Number.isNaN(Number(parts[1])) || Number.isNaN(Number(parts[2]))) {
-      window.alert("Invalid format. Expected: <targetMapId> <targetTileX> <targetTileY>");
-      return;
-    }
-
-    onSetTileWarp(tileX, tileY, parts[0], Number(parts[1]), Number(parts[2]));
   }
 
-  #updateHoverAndPaint(mouseEvent, screenToWorld, getCurrentMap, onSetTileProperties) {
+  #updateHoverAndApply(mouseEvent, screenToWorld, getCurrentMap, onSetTileProperties) {
     const currentMap = getCurrentMap();
     if (!currentMap) {
       return;
     }
 
-    const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
-    const tileX = Math.floor(worldX / currentMap.tileSize);
-    const tileY = Math.floor(worldY / currentMap.tileSize);
+    const coordinate = this.#resolveTileCoordinate(mouseEvent, screenToWorld, currentMap);
+    this.state.setHoveredTile(coordinate);
 
-    if (tileY < 0 || tileY >= currentMap.tiles.length || tileX < 0 || tileX
-        >= currentMap.tiles[0].length) {
-      this.state.setHoveredTile(null);
+    if (!coordinate || !this.isPainting || !onSetTileProperties) {
       return;
     }
 
-    this.state.setHoveredTile({
-      tileX,
-      tileY,
-      worldX: Math.round(worldX),
-      worldY: Math.round(worldY),
+    if (this.state.toolMode !== TOOL_MODES.PAINT) {
+      return;
+    }
+
+    const payload = buildTilePropertyPayload(this.state.brush, {
+      isEraseStroke: this.isEraseStroke,
     });
-
-    if (!this.isPainting || !onSetTileProperties) {
+    if (!hasPaintableEffect(payload)) {
       return;
     }
 
-    const brush = this.state.activeBrush;
-    if (brush.mode === "sprite") {
-      const spriteId = this.state.selectedSpriteId;
-      const key = `${tileX},${tileY}:sprite:${spriteId}`;
-      if (key !== this.lastPaintedKey) {
-        this.lastPaintedKey = key;
-        onSetTileProperties(tileX, tileY, {spriteId});
-      }
-      return;
-    }
-
-    if (brush.mode === "foreground") {
-      const foregroundSpriteId = this.paintBlockingValue ? this.state.selectedSpriteId : "";
-      const key = `${tileX},${tileY}:foreground:${foregroundSpriteId}`;
-      if (key !== this.lastPaintedKey) {
-        this.lastPaintedKey = key;
-        onSetTileProperties(tileX, tileY, {foregroundSpriteId});
-      }
-      return;
-    }
-
-    if (brush.mode === "block") {
-      const key = `${tileX},${tileY}:block:${this.paintBlockingValue}`;
-      if (key !== this.lastPaintedKey) {
-        this.lastPaintedKey = key;
-        onSetTileProperties(tileX, tileY, {blocksWalking: this.paintBlockingValue});
-      }
-      return;
-    }
-
-    if (brush.mode === "nofly") {
-      const key = `${tileX},${tileY}:nofly:${this.paintBlockingValue}`;
-      if (key !== this.lastPaintedKey) {
-        this.lastPaintedKey = key;
-        onSetTileProperties(tileX, tileY, {blocksFlying: this.paintBlockingValue});
-      }
-      return;
-    }
-
-    if (brush.mode === "preset") {
-      const {spriteId, foregroundSpriteId, blocksWalking, blocksFlying} = this.state.activePreset;
-      const key = `${tileX},${tileY}:preset:${spriteId}:${foregroundSpriteId}:${blocksWalking}:${blocksFlying}`;
-      if (key !== this.lastPaintedKey) {
-        this.lastPaintedKey = key;
-        onSetTileProperties(tileX, tileY,
-            {spriteId, foregroundSpriteId, blocksWalking, blocksFlying});
-      }
+    const strokeKey = `${coordinate.tileX},${coordinate.tileY}:${JSON.stringify(payload)}`;
+    if (strokeKey !== this.lastPaintedKey) {
+      this.lastPaintedKey = strokeKey;
+      onSetTileProperties(coordinate.tileX, coordinate.tileY, payload);
     }
   }
 }

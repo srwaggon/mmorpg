@@ -1,3 +1,5 @@
+import {LAYER_TARGETS, TOOL_MODES} from "./tileBrush.js";
+
 const DIRECTIONAL_OR_WALK_SUFFIX = /_(WALK|UP|DOWN|LEFT|RIGHT)(_|$)/;
 
 export class SpriteGridPanel {
@@ -7,10 +9,16 @@ export class SpriteGridPanel {
     this.sheets = [];
     this.selectedSheetIndex = -1;
 
-    this.element = document.createDocumentFragment();
+    this.root = document.createElement("div");
+    this.root.className = "sprite-palette-section sprite-palette-section--grow";
+
     this.#buildDom();
     this.refresh();
-    this.state.subscribe((state) => this.#syncSelection(state.selectedSpriteId));
+    this.state.subscribe((state) => this.#syncFromState(state));
+  }
+
+  get element() {
+    return this.root;
   }
 
   #buildDom() {
@@ -29,7 +37,7 @@ export class SpriteGridPanel {
     this.grid = document.createElement("div");
     this.grid.className = "sprite-palette-grid";
 
-    this.element.append(header, this.sheetSelect, this.grid);
+    this.root.append(header, this.sheetSelect, this.grid);
   }
 
   refresh() {
@@ -59,7 +67,11 @@ export class SpriteGridPanel {
     this.#renderGrid();
   }
 
-  #syncSelection(selectedSpriteId) {
+  #syncFromState(state) {
+    this.root.hidden = state.toolMode !== TOOL_MODES.PAINT;
+    this.grid.classList.toggle("is-dimmed", state.brush.layerTarget === LAYER_TARGETS.NONE);
+
+    const selectedSpriteId = state.brush.spriteId;
     for (const button of this.grid.querySelectorAll(".sprite-palette-item")) {
       button.classList.toggle("is-selected", button.dataset.spriteId === selectedSpriteId);
     }
@@ -76,7 +88,7 @@ export class SpriteGridPanel {
       button.type = "button";
       button.className = "sprite-palette-item";
       button.dataset.spriteId = spriteId;
-      if (spriteId === this.state.selectedSpriteId) {
+      if (spriteId === this.state.brush.spriteId) {
         button.classList.add("is-selected");
       }
 

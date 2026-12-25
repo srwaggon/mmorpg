@@ -1,3 +1,5 @@
+import {COLLISION_RULES, LAYER_TARGETS, normalizeSavedBrush} from "./tileBrush.js";
+
 const PRESETS_STORAGE_KEY = "mini_mmorpg_editor_tile_presets";
 
 export class PresetStorage {
@@ -5,35 +7,39 @@ export class PresetStorage {
     try {
       const raw = localStorage.getItem(PRESETS_STORAGE_KEY);
       const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
+      return Array.isArray(parsed) ? parsed.map(normalizeSavedBrush) : [];
     } catch {
       return [];
     }
   }
 
-  saveAll(presets) {
-    localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(presets));
+  saveAll(brushes) {
+    localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(brushes));
   }
 
-  add({name, spriteId = null, foregroundSpriteId = null, blocksWalking = false, blocksFlying = false}) {
-    const presets = this.loadAll();
-    const fallbackName = foregroundSpriteId || spriteId || "Preset";
-    const createdPreset = {
-      id: `preset-${Date.now()}`,
+  add({name, brush}) {
+    const brushes = this.loadAll();
+    const fallbackName = brush.layerTarget === LAYER_TARGETS.NONE
+        ? "Collision Brush"
+        : brush.spriteId || "Brush";
+
+    const createdBrush = {
+      id: `brush-${Date.now()}`,
       name: (name || "").trim() || fallbackName,
-      spriteId: spriteId || null,
-      foregroundSpriteId: foregroundSpriteId || null,
-      blocksWalking: Boolean(blocksWalking),
-      blocksFlying: Boolean(blocksFlying),
+      layerTarget: brush.layerTarget ?? LAYER_TARGETS.GROUND,
+      spriteId: brush.spriteId || "grass",
+      walkingRule: brush.walkingRule ?? COLLISION_RULES.UNCHANGED,
+      flyingRule: brush.flyingRule ?? COLLISION_RULES.UNCHANGED,
     };
-    presets.push(createdPreset);
-    this.saveAll(presets);
-    return {presets, createdPreset};
+
+    brushes.push(createdBrush);
+    this.saveAll(brushes);
+    return {brushes, createdBrush};
   }
 
-  remove(presetId) {
-    const presets = this.loadAll().filter((candidate) => candidate.id !== presetId);
-    this.saveAll(presets);
-    return presets;
+  remove(brushId) {
+    const brushes = this.loadAll().filter((candidate) => candidate.id !== brushId);
+    this.saveAll(brushes);
+    return brushes;
   }
 }

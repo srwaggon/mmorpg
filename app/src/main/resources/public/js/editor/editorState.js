@@ -1,32 +1,22 @@
-export const EDITOR_BRUSHES = [
-  {id: "sprite", label: "Sprite", mode: "sprite"},
-  {id: "foreground", label: "Foreground", mode: "foreground"},
-  {id: "block", label: "Block", mode: "block"},
-  {id: "nofly", label: "No-Fly", mode: "nofly"},
-  {id: "warp", label: "Warp", mode: "warp"},
-  {id: "preset", label: "Preset", mode: "preset"},
-];
+import {
+  COLLISION_RULES,
+  LAYER_TARGETS,
+  TOOL_MODES,
+  createDefaultTileBrush,
+  createDefaultWarpDestination,
+  sampleBrushFromTile,
+} from "./tileBrush.js";
 
 export class EditorState {
   constructor() {
-    this.brushes = EDITOR_BRUSHES;
     this.enabled = false;
-    this.selectedBrushIndex = 0;
-    this.selectedSpriteId = "grass";
-    this.selectedPresetId = null;
-    this.activePreset = {
-      name: "Custom",
-      spriteId: "grass",
-      foregroundSpriteId: null,
-      blocksWalking: false,
-      blocksFlying: false,
-    };
+    this.toolMode = TOOL_MODES.PAINT;
+    this.brush = createDefaultTileBrush();
+    this.warpDestination = createDefaultWarpDestination();
+    this.hasCustomWarpDestination = false;
+    this.selectedSavedBrushId = null;
     this.hoveredTile = null;
     this.listeners = new Set();
-  }
-
-  get activeBrush() {
-    return this.brushes[this.selectedBrushIndex];
   }
 
   subscribe(listener) {
@@ -49,51 +39,126 @@ export class EditorState {
     this.#notify();
   }
 
-  selectBrushIndex(index) {
-    if (index >= 0 && index < this.brushes.length && index !== this.selectedBrushIndex) {
-      this.selectedBrushIndex = index;
+  seedDefaultWarpMap(mapId) {
+    if (!mapId || this.hasCustomWarpDestination) {
+      return;
+    }
+    if (this.warpDestination.targetMapId === mapId) {
+      return;
+    }
+    this.warpDestination = {
+      ...this.warpDestination,
+      targetMapId: mapId,
+    };
+    this.#notify();
+  }
+
+  setToolMode(toolMode) {
+    if (this.toolMode === toolMode) {
+      return;
+    }
+    this.toolMode = toolMode;
+    this.#notify();
+  }
+
+  setLayerTarget(layerTarget) {
+    if (this.brush.layerTarget === layerTarget) {
+      return;
+    }
+    this.brush = {...this.brush, layerTarget};
+    this.selectedSavedBrushId = null;
       this.#notify();
     }
-  }
 
   selectSprite(spriteId) {
-    this.selectedSpriteId = spriteId;
-    this.selectedPresetId = null;
-    if (this.activeBrush.mode !== "foreground") {
-      const spriteBrushIndex = this.brushes.findIndex((brush) => brush.mode === "sprite");
-      if (spriteBrushIndex !== -1) {
-        this.selectedBrushIndex = spriteBrushIndex;
-      }
-    }
-    this.#notify();
-  }
+    const nextLayerTarget = this.brush.layerTarget === LAYER_TARGETS.NONE
+        ? LAYER_TARGETS.GROUND
+        : this.brush.layerTarget;
 
-  selectForegroundSprite(spriteId) {
-    this.selectedSpriteId = spriteId;
-    this.selectedPresetId = null;
-    const foregroundBrushIndex = this.brushes.findIndex((brush) => brush.mode === "foreground");
-    if (foregroundBrushIndex !== -1) {
-      this.selectedBrushIndex = foregroundBrushIndex;
-    }
-    this.#notify();
-  }
-
-  selectPreset(preset) {
-    this.selectedSpriteId = preset.foregroundSpriteId || preset.spriteId;
-    this.selectedPresetId = preset.id ?? null;
-    this.activePreset = {
-      name: preset.name || preset.foregroundSpriteId || preset.spriteId || "Preset",
-      spriteId: preset.spriteId ?? null,
-      foregroundSpriteId: preset.foregroundSpriteId ?? null,
-      blocksWalking: Boolean(preset.blocksWalking),
-      blocksFlying: Boolean(preset.blocksFlying),
+    this.toolMode = TOOL_MODES.PAINT;
+    this.brush = {
+      ...this.brush,
+      layerTarget: nextLayerTarget,
+      spriteId,
     };
-    const presetBrushIndex = this.brushes.findIndex((brush) => brush.mode === "preset");
-    if (presetBrushIndex !== -1) {
-      this.selectedBrushIndex = presetBrushIndex;
+    this.selectedSavedBrushId = null;
+    this.#notify();
+  }
+
+  setWalkingRule(walkingRule) {
+    if (this.brush.walkingRule === walkingRule) {
+      return;
+      }
+    this.brush = {...this.brush, walkingRule};
+    this.selectedSavedBrushId = null;
+    this.#notify();
+    }
+
+  setFlyingRule(flyingRule) {
+    if (this.brush.flyingRule === flyingRule) {
+      return;
+    }
+    this.brush = {...this.brush, flyingRule};
+    this.selectedSavedBrushId = null;
+    this.#notify();
+  }
+
+  resetBrushRules() {
+    this.brush = {
+      ...this.brush,
+      layerTarget: LAYER_TARGETS.GROUND,
+      walkingRule: COLLISION_RULES.UNCHANGED,
+      flyingRule: COLLISION_RULES.UNCHANGED,
+    };
+    this.selectedSavedBrushId = null;
+    this.#notify();
+  }
+
+  applySavedBrush(savedBrush) {
+    this.toolMode = TOOL_MODES.PAINT;
+    this.selectedSavedBrushId = savedBrush.id ?? null;
+    this.brush = {
+      layerTarget: savedBrush.layerTarget ?? LAYER_TARGETS.GROUND,
+      spriteId: savedBrush.spriteId ?? this.brush.spriteId,
+      walkingRule: savedBrush.walkingRule ?? COLLISION_RULES.UNCHANGED,
+      flyingRule: savedBrush.flyingRule ?? COLLISION_RULES.UNCHANGED,
+    };
+    this.#notify();
+  }
+
+  sampleTile(sampledTile, includeCollisionFlags) {
+    this.brush = sampleBrushFromTile(sampledTile, this.brush, includeCollisionFlags);
+    this.selectedSavedBrushId = null;
+    this.#notify();
+  }
+
+  updateWarpDestination(partialDestination) {
+    this.hasCustomWarpDestination = true;
+    this.warpDestination = {
+      ...this.warpDestination,
+      ...partialDestination,
+    };
+    this.#notify();
+    }
+
+  sampleWarpFromTile(sampledTile, mapId, tileX, tileY) {
+    this.hasCustomWarpDestination = true;
+    if (sampledTile.warpTarget) {
+      this.warpDestination = {
+        targetMapId: sampledTile.warpTarget.targetMapId,
+        targetTileX: Number(sampledTile.warpTarget.targetTileX),
+        targetTileY: Number(sampledTile.warpTarget.targetTileY),
+      };
+    } else {
+      this.warpDestination = {
+        targetMapId: mapId,
+        targetTileX: tileX,
+        targetTileY: tileY,
+      };
     }
     this.#notify();
   }
+
 
   setHoveredTile(hoveredTile) {
     this.hoveredTile = hoveredTile;

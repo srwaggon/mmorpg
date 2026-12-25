@@ -23,121 +23,22 @@ export class EditorHudRenderer {
   }
 
   renderScreenOverlay(editor, currentMap, playerActor, canvasWidth, canvasHeight) {
-    const {context} = this;
-    const barY = canvasHeight - 16;
-
-    context.font = "13px monospace";
-
     if (!editor.enabled) {
+      const {context} = this;
+      context.save();
+      context.font = "13px monospace";
       context.fillStyle = "#94a3b8";
-      context.fillText("[E] Map Editor: OFF", 14, barY);
+      context.fillText("[E] Map Editor: OFF", 14, canvasHeight - 16);
+      context.restore();
       return;
     }
 
     this.#drawInspector(currentMap, playerActor, editor.hoveredTile);
-
-    const brushListText = editor.brushes
-        .map((brush, index) => {
-          const prefix = index === editor.selectedBrushIndex ? ">" : " ";
-          return `${prefix}[${index + 1}] ${brush.label}`;
-        })
-        .join("  ");
-
-    const hoveredWarpLabel = this.#formatHoveredWarp(editor.hoveredTile, currentMap);
-    const actionHint = this.#resolveActionHint(editor);
-
-    context.fillStyle = "rgba(15, 23, 42, 0.85)";
-    context.fillRect(8, canvasHeight - 34, canvasWidth - 16, 26);
-
-    context.fillStyle = "#facc15";
-    context.fillText(
-        `EDITOR [E]  |  ${brushListText}  |  ${actionHint}  |  MMB/Alt+LMB: Pick${hoveredWarpLabel}`,
-        16,
-        barY
-    );
-  }
-
-  #resolveActionHint(editor) {
-    const mode = editor.activeBrush.mode;
-    if (mode === "warp") {
-      return "LMB: Set Warp | RMB: Clear";
-    }
-    if (mode === "block") {
-      return "LMB: Block | RMB: Clear";
-    }
-    if (mode === "nofly") {
-      return "LMB: No-Fly | RMB: Clear";
-    }
-    if (mode === "sprite") {
-      return `LMB: Set Sprite (${editor.selectedSpriteId})`;
-    }
-    if (mode === "foreground") {
-      return `LMB: Set Foreground (${editor.selectedSpriteId}) | RMB: Clear`;
-    }
-    if (mode === "preset") {
-      const {name, blocksWalking, blocksFlying} = editor.activePreset;
-      const flags = [blocksWalking ? "BLK" : null, blocksFlying ? "FLY" : null].filter(Boolean);
-      const flagText = flags.length > 0 ? ` [${flags.join("+")}]` : " [open]";
-      return `LMB: Stamp ${name}${flagText}`;
-    }
-    return "LMB: Paint";
-  }
-
-  #formatHoveredWarp(hoveredTile, currentMap) {
-    if (!hoveredTile || !currentMap) {
-      return "";
-    }
-    const tile = currentMap.tiles[hoveredTile.tileY]?.[hoveredTile.tileX];
-    if (!tile?.warpTarget) {
-      return "";
-    }
-    const {targetMapId, targetTileX, targetTileY} = tile.warpTarget;
-    return `  |  Warp -> ${targetMapId} (${targetTileX}, ${targetTileY})`;
   }
 
   #drawInspector(currentMap, playerActor, hoveredTile) {
     const {context} = this;
-    const tileSize = currentMap?.tileSize ?? 32;
-
-    const mapLabel = currentMap ? currentMap.mapId : "none";
-    const worldLabel = currentMap?.worldCoordinate
-        ? `${currentMap.worldCoordinate.worldId} (${currentMap.worldCoordinate.x}, ${currentMap.worldCoordinate.y})`
-        : "unlinked";
-
-    let playerLabel = "none";
-    if (playerActor) {
-      const centerX = playerActor.x + (playerActor.width ?? 0) / 2;
-      const centerY = playerActor.y + (playerActor.height ?? 0) / 2;
-      const playerTileX = Math.floor(centerX / tileSize);
-      const playerTileY = Math.floor(centerY / tileSize);
-      playerLabel = `tile (${playerTileX}, ${playerTileY}) | px (${Math.round(playerActor.x)}, ${Math.round(playerActor.y)})`;
-    }
-
-    let cursorLabel = "--";
-    let tileLabel = "--";
-    if (hoveredTile) {
-      cursorLabel = `tile (${hoveredTile.tileX}, ${hoveredTile.tileY}) | px (${hoveredTile.worldX}, ${hoveredTile.worldY})`;
-      const inspectedTile = currentMap?.tiles[hoveredTile.tileY]?.[hoveredTile.tileX];
-      if (inspectedTile) {
-        const groundName = inspectedTile.spriteId || "none";
-        const foregroundSuffix = inspectedTile.foregroundSpriteId
-            ? ` + ${inspectedTile.foregroundSpriteId}`
-            : "";
-        const flags = [];
-        if (inspectedTile.blocksWalking) flags.push("blocked");
-        if (inspectedTile.blocksFlying) flags.push("no-fly");
-        const statusLabel = flags.length > 0 ? flags.join(", ") : "open";
-        tileLabel = `${groundName}${foregroundSuffix} [${statusLabel}]`;
-      }
-    }
-
-    const lines = [
-      `Map:    ${mapLabel}`,
-      `World:  ${worldLabel}`,
-      `Player: ${playerLabel}`,
-      `Cursor: ${cursorLabel}`,
-      `Tile:   ${tileLabel}`,
-    ];
+    const lines = this.#buildInspectorLines(currentMap, playerActor, hoveredTile);
 
     context.save();
     context.font = "12px monospace";
@@ -166,5 +67,80 @@ export class EditorHudRenderer {
     });
 
     context.restore();
+  }
+
+  #buildInspectorLines(currentMap, playerActor, hoveredTile) {
+    const tileSize = currentMap?.tileSize ?? 32;
+    const mapLabel = currentMap ? currentMap.mapId : "none";
+    const worldLabel = currentMap?.worldCoordinate
+        ? `${currentMap.worldCoordinate.worldId} (${currentMap.worldCoordinate.x}, ${currentMap.worldCoordinate.y})`
+        : "unlinked";
+
+    const lines = [
+      `Map:    ${mapLabel}`,
+      `World:  ${worldLabel}`,
+      `Player: ${this.#formatPlayerLabel(playerActor, tileSize)}`,
+      `Cursor: ${this.#formatCursorLabel(hoveredTile)}`,
+      `Tile:   ${this.#formatTileLabel(currentMap, hoveredTile)}`,
+    ];
+
+    const warpLine = this.#formatWarpLine(currentMap, hoveredTile);
+    if (warpLine) {
+      lines.push(warpLine);
+    }
+
+    return lines;
+  }
+
+  #formatPlayerLabel(playerActor, tileSize) {
+    if (!playerActor) {
+      return "none";
+    }
+    const centerX = playerActor.x + (playerActor.width ?? 0) / 2;
+    const centerY = playerActor.y + (playerActor.height ?? 0) / 2;
+    const playerTileX = Math.floor(centerX / tileSize);
+    const playerTileY = Math.floor(centerY / tileSize);
+    return `tile (${playerTileX}, ${playerTileY}) | px (${Math.round(playerActor.x)}, ${Math.round(playerActor.y)})`;
+  }
+
+  #formatCursorLabel(hoveredTile) {
+    if (!hoveredTile) {
+      return "--";
+    }
+    return `tile (${hoveredTile.tileX}, ${hoveredTile.tileY}) | px (${hoveredTile.worldX}, ${hoveredTile.worldY})`;
+  }
+
+  #formatTileLabel(currentMap, hoveredTile) {
+    if (!hoveredTile || !currentMap) {
+      return "--";
+    }
+    const inspectedTile = currentMap.tiles[hoveredTile.tileY]?.[hoveredTile.tileX];
+    if (!inspectedTile) {
+      return "--";
+    }
+    const groundName = inspectedTile.spriteId || "none";
+    const foregroundSuffix = inspectedTile.foregroundSpriteId
+        ? ` + ${inspectedTile.foregroundSpriteId}`
+        : "";
+    const flags = [];
+    if (inspectedTile.blocksWalking) {
+      flags.push("blocked");
+    }
+    if (inspectedTile.blocksFlying) {
+      flags.push("no-fly");
+    }
+    const statusLabel = flags.length > 0 ? flags.join(", ") : "open";
+    return `${groundName}${foregroundSuffix} [${statusLabel}]`;
+  }
+
+  #formatWarpLine(currentMap, hoveredTile) {
+    if (!hoveredTile || !currentMap) {
+      return null;
+    }
+    const warpTarget = currentMap.tiles[hoveredTile.tileY]?.[hoveredTile.tileX]?.warpTarget;
+    if (!warpTarget) {
+      return null;
+    }
+    return `Warp:   ${warpTarget.targetMapId} (${warpTarget.targetTileX}, ${warpTarget.targetTileY})`;
   }
 }
