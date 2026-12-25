@@ -76,6 +76,12 @@ export class CanvasRenderer {
           this.#drawWarpOverlay(tile, pixelX, pixelY, tileSize, showGrid, now);
         }
         if (showGrid) {
+          if (tile.blocksWalking) {
+            this.#drawBlockedOverlay(pixelX, pixelY, tileSize);
+          }
+          if (tile.blocksFlying) {
+            this.#drawNoFlyOverlay(pixelX, pixelY, tileSize);
+          }
           context.strokeStyle = "rgba(148, 163, 184, 0.25)";
           context.lineWidth = 1;
           context.strokeRect(pixelX, pixelY, tileSize, tileSize);
@@ -85,7 +91,7 @@ export class CanvasRenderer {
   }
 
   #drawWarpOverlay(tile, pixelX, pixelY, tileSize, showEditorBadge, now) {
-    const { context } = this;
+    const {context} = this;
     const pulse = 0.22 + 0.1 * Math.sin(now / 260);
     const centerX = pixelX + tileSize / 2;
     const centerY = pixelY + tileSize / 2;
@@ -114,6 +120,41 @@ export class CanvasRenderer {
     context.restore();
   }
 
+  #drawBlockedOverlay(pixelX, pixelY, tileSize) {
+    const {context} = this;
+    context.save();
+    context.fillStyle = "rgba(239, 68, 68, 0.24)";
+    context.fillRect(pixelX, pixelY, tileSize, tileSize);
+
+    // Interior red 'X' for ground/walk blocking
+    const inset = 6;
+    context.strokeStyle = "rgba(248, 113, 113, 0.85)";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(pixelX + inset, pixelY + inset);
+    context.lineTo(pixelX + tileSize - inset, pixelY + tileSize - inset);
+    context.moveTo(pixelX + tileSize - inset, pixelY + inset);
+    context.lineTo(pixelX + inset, pixelY + tileSize - inset);
+    context.stroke();
+
+    context.restore();
+  }
+
+  #drawNoFlyOverlay(pixelX, pixelY, tileSize) {
+    const {context} = this;
+    context.save();
+
+    // Subtle cyan tint only if not already tinted red, plus outer dashed cyan border
+    context.fillStyle = "rgba(56, 189, 248, 0.14)";
+    context.fillRect(pixelX, pixelY, tileSize, tileSize);
+
+    context.setLineDash([4, 3]);
+    context.strokeStyle = "rgba(56, 189, 248, 0.95)";
+    context.lineWidth = 2;
+    context.strokeRect(pixelX + 2, pixelY + 2, tileSize - 4, tileSize - 4);
+
+    context.restore();
+  }
 
   #computeCardinalMask(tiles, row, column, spriteId) {
     const height = tiles.length;
@@ -486,17 +527,22 @@ export class CanvasRenderer {
 
     let hoveredWarpLabel = "";
     if (editor.hoveredTile && currentMap) {
-      const { tileX, tileY } = editor.hoveredTile;
+      const {tileX, tileY} = editor.hoveredTile;
       const hoveredTile = currentMap.tiles[tileY]?.[tileX];
       if (hoveredTile?.warpTarget) {
-        const { targetMapId, targetTileX, targetTileY } = hoveredTile.warpTarget;
+        const {targetMapId, targetTileX, targetTileY} = hoveredTile.warpTarget;
         hoveredWarpLabel = `  |  Warp -> ${targetMapId} (${targetTileX}, ${targetTileY})`;
       }
     }
 
-    const actionHint = editor.activeBrush.isTool
-        ? "LMB: Set Warp | RMB: Clear"
-        : "LMB: Paint";
+    let actionHint = "LMB: Paint";
+    if (editor.activeBrush.mode === "warp") {
+      actionHint = "LMB: Set Warp | RMB: Clear";
+    } else if (editor.activeBrush.mode === "block") {
+      actionHint = "LMB: Block | RMB: Clear";
+    } else if (editor.activeBrush.mode === "nofly") {
+      actionHint = "LMB: No-Fly | RMB: Clear";
+    }
 
     context.fillStyle = "rgba(15, 23, 42, 0.85)";
     context.fillRect(8, canvas.height - 34, canvas.width - 16, 26);
@@ -510,7 +556,7 @@ export class CanvasRenderer {
   }
 
   #drawEditorInspector(currentMap, playerActor, hoveredTile) {
-    const { context, canvas } = this;
+    const {context, canvas} = this;
     const tileSize = currentMap?.tileSize ?? 32;
 
     const mapLabel = currentMap ? currentMap.mapId : "none";
@@ -518,25 +564,43 @@ export class CanvasRenderer {
         ? `${currentMap.worldCoordinate.worldId} (${currentMap.worldCoordinate.x}, ${currentMap.worldCoordinate.y})`
         : "unlinked";
 
-
     let playerLabel = "none";
     if (playerActor) {
       const centerX = playerActor.x + (playerActor.width ?? 0) / 2;
       const centerY = playerActor.y + (playerActor.height ?? 0) / 2;
       const playerTileX = Math.floor(centerX / tileSize);
       const playerTileY = Math.floor(centerY / tileSize);
-      playerLabel = `tile (${playerTileX}, ${playerTileY}) | px (${Math.round(playerActor.x)}, ${Math.round(playerActor.y)})`;
+      playerLabel =
+          `tile (${playerTileX}, ${playerTileY}) | px (${Math.round(playerActor.x)}, ${Math.round(
+              playerActor.y)})`;
     }
 
-    const cursorLabel = hoveredTile
-        ? `tile (${hoveredTile.tileX}, ${hoveredTile.tileY}) | px (${hoveredTile.worldX}, ${hoveredTile.worldY})`
-        : "--";
+    let cursorLabel = "--";
+    let tileLabel = "--";
+    if (hoveredTile) {
+      cursorLabel =
+          `tile (${hoveredTile.tileX}, ${hoveredTile.tileY}) | px (${hoveredTile.worldX}, ${hoveredTile.worldY})`;
+      const inspectedTile = currentMap?.tiles[hoveredTile.tileY]?.[hoveredTile.tileX];
+      if (inspectedTile) {
+        const spriteName = inspectedTile.spriteId || "none";
+        const flags = [];
+        if (inspectedTile.blocksWalking) {
+          flags.push("blocked");
+        }
+        if (inspectedTile.blocksFlying) {
+          flags.push("no-fly");
+        }
+        const statusLabel = flags.length > 0 ? flags.join(", ") : "open";
+        tileLabel = `${spriteName} [${statusLabel}]`;
+      }
+    }
 
     const lines = [
       `Map:    ${mapLabel}`,
       `World:  ${worldLabel}`,
       `Player: ${playerLabel}`,
       `Cursor: ${cursorLabel}`,
+      `Tile:   ${tileLabel}`
     ];
 
     context.save();

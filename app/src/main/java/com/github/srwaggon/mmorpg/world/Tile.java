@@ -5,22 +5,26 @@ import jakarta.annotation.Nullable;
 public record Tile(
     String spriteId,
     WarpTarget warpTarget,
-    boolean isWalkable,
-    boolean isFlyable
+    boolean blocksWalking,
+    boolean blocksFlying
 ) {
 
-  public static final Tile DEFAULT_TILE = new Tile(null, null, true, true);
-
-  public boolean isUnwalkable() {
-    return !isWalkable;
-  }
-
-  public boolean isUnflyable() {
-    return !isFlyable;
-  }
+  public static final Tile DEFAULT_TILE = new Tile(null, null, false, false);
 
   public Tile withWarpTarget(@Nullable WarpTarget warpTarget) {
-    return new Tile(spriteId, warpTarget, isWalkable, isFlyable);
+    return new Tile(spriteId, warpTarget, blocksWalking, blocksFlying);
+  }
+
+  public Tile withBlocksWalking(boolean blocksWalking) {
+    return new Tile(spriteId, warpTarget, blocksWalking, blocksFlying);
+  }
+
+  public Tile withBlocksFlying(boolean blocksFlying) {
+    return new Tile(spriteId, warpTarget, blocksWalking, blocksFlying);
+  }
+
+  public Tile withSpriteId(String spriteId) {
+    return new Tile(spriteId, warpTarget, blocksWalking, blocksFlying);
   }
 
 }

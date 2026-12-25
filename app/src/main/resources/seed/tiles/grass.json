@@ -2,6 +2,6 @@
   "id": "grass",
   "symbol": ".",
   "spriteId": "grass",
-  "walkable": true,
-  "flyable": true
+  "blocksWalking": false,
+  "blocksFlying": false
 }

@@ -63,7 +63,30 @@ export class GameNetwork {
   }
 
   sendSetTileWarp(tileX, tileY, targetMapId, targetTileX = 0, targetTileY = 0) {
-    this.#send({type: "SET_TILE_WARP", tileX, tileY, targetMapId, targetTileX, targetTileY});
+    this.#send({
+      type: "SET_TILE_WARP",
+      tileX,
+      tileY,
+      targetMapId,
+      targetTileX,
+      targetTileY
+    });
+  }
+
+  sendSetTileProperties(tileX, tileY, tileProperties = {}) {
+    const {
+      spriteId = null,
+      blocksWalking = null,
+      blocksFlying = null
+    } = tileProperties
+    this.#send({
+      type: "SET_TILE_PROPERTIES",
+      tileX,
+      tileY,
+      spriteId,
+      blocksWalking,
+      blocksFlying
+    });
   }
 
   #send(payload) {

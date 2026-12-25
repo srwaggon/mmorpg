@@ -33,5 +33,4 @@ public class MapService {
     mapRepository.save(mapData);
   }
 
-
 }

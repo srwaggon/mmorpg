@@ -98,12 +98,18 @@ const network = new GameNetwork(
     });
 
 const editor = new MapEditor(canvas, {
-  isJoined: () => playerActorId !== null && !chat.isTyping,
-  screenToWorld: (screenX, screenY) => camera.screenToWorld(screenX, screenY),
-  getCurrentMap: () => currentMap,
-  onPaintTile: (tileX, tileY, tileTemplateId) => network.sendPaintTile(tileX, tileY, tileTemplateId),
+  isJoined: () =>
+      playerActorId !== null && !chat.isTyping,
+  screenToWorld: (screenX, screenY) =>
+      camera.screenToWorld(screenX, screenY),
+  getCurrentMap: () =>
+      currentMap,
+  onPaintTile: (tileX, tileY, tileTemplateId) =>
+      network.sendPaintTile(tileX, tileY, tileTemplateId),
   onSetTileWarp: (tileX, tileY, targetMapId, targetTileX, targetTileY) =>
-      network.sendSetTileWarp(tileX, tileY, targetMapId, targetTileX, targetTileY)
+      network.sendSetTileWarp(tileX, tileY, targetMapId, targetTileX, targetTileY),
+  onSetTileProperties: (tileX, tileY, tileProperties) =>
+      network.sendSetTileProperties(tileX, tileY, tileProperties)
 });
 
 new InputController(canvas, {

@@ -66,7 +66,7 @@ public final class Collision {
     float startX = sizedMovable.x();
     float targetX = startX + stepX;
 
-    Set<TileCoordinate> initialSolidTiles = findTileCoordsWithin(tileMap, sizedMovable, Tile::isUnwalkable);
+    Set<TileCoordinate> initialSolidTiles = findTileCoordsWithin(tileMap, sizedMovable, Tile::blocksWalking);
     Set<Actor> initiallyOverlappingActors = findOverlappingActorSet(gameState, sizedMovable, sizedMovable);
 
     // 1. Clamp to nearest newly entered unwalkable tile edge (pixel-snug)
@@ -112,7 +112,7 @@ public final class Collision {
     float startY = sizedMovable.y();
     float targetY = startY + stepY;
 
-    Set<TileCoordinate> initialSolidTiles = findTileCoordsWithin(tileMap, sizedMovable, Tile::isUnwalkable);
+    Set<TileCoordinate> initialSolidTiles = findTileCoordsWithin(tileMap, sizedMovable, Tile::blocksWalking);
     Set<Actor> initiallyOverlappingActors = findOverlappingActorSet(gameState, sizedMovable, sizedMovable);
 
     // 1. Clamp to nearest newly entered unwalkable tile edge (pixel-snug)
@@ -153,7 +153,7 @@ public final class Collision {
     Sized probe = new SimpleSizedMovable(
         sized.mapId(), candidateX, sized.y(), sized.width(), sized.height()
     );
-    Set<TileCoordinate> candidateTiles = findTileCoordsWithin(tileMap, probe, Tile::isUnwalkable);
+    Set<TileCoordinate> candidateTiles = findTileCoordsWithin(tileMap, probe, Tile::blocksWalking);
 
     float clampedX = candidateX;
     for (TileCoordinate tile : candidateTiles) {
@@ -182,7 +182,7 @@ public final class Collision {
     Sized probe = new SimpleSizedMovable(
         sized.mapId(), sized.x(), candidateY, sized.width(), sized.height()
     );
-    Set<TileCoordinate> candidateTiles = findTileCoordsWithin(tileMap, probe, Tile::isUnwalkable);
+    Set<TileCoordinate> candidateTiles = findTileCoordsWithin(tileMap, probe, Tile::blocksWalking);
 
     float clampedY = candidateY;
     for (TileCoordinate tile : candidateTiles) {
@@ -250,7 +250,7 @@ public final class Collision {
     boolean outOfBounds = isOutOfBounds(tileMap, sized);
 
     return outOfBounds
-        || collidesWithTile(tileMap, sized, Tile::isUnwalkable)
+        || collidesWithTile(tileMap, sized, Tile::blocksWalking)
         || !findOverlappingActorSet(gameState, sized, sized).isEmpty();
   }
 

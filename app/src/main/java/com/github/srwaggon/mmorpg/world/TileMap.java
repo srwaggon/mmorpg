@@ -90,7 +90,7 @@ public class TileMap {
   }
 
   public boolean isSolidAtTile(int tileX, int tileY) {
-    return withinBounds(tileX, tileY) && !tiles[tileY][tileX].isWalkable();
+    return withinBounds(tileX, tileY) && !tiles[tileY][tileX].blocksWalking();
   }
 
   public boolean hasProperty(int tileX, int tileY, Predicate<Tile> property) {

@@ -12,6 +12,8 @@ import com.github.srwaggon.mmorpg.world.WorldCoordinate;
 import java.util.List;
 import java.util.Set;
 
+import jakarta.annotation.Nullable;
+
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 @JsonSubTypes({
@@ -29,7 +31,8 @@ import java.util.Set;
     @JsonSubTypes.Type(value = Packet.PaintTileInputPacket.class, name = "PAINT_TILE"),
     @JsonSubTypes.Type(value = Packet.ChatInputPacket.class, name = "CHAT"),
     @JsonSubTypes.Type(value = Packet.SelectTargetInputPacket.class, name = "SELECT_TARGET"),
-    @JsonSubTypes.Type(value = Packet.SetTileWarpInputPacket.class, name = "SET_TILE_WARP")
+    @JsonSubTypes.Type(value = Packet.SetTileWarpInputPacket.class, name = "SET_TILE_WARP"),
+    @JsonSubTypes.Type(value = Packet.SetTilePropertyInputPacket.class, name = "SET_TILE_PROPERTIES")
 })
 public sealed interface Packet {
 
@@ -194,5 +197,13 @@ public sealed interface Packet {
       String targetMapId,
       int targetTileX,
       int targetTileY
+  ) implements Packet {}
+
+  record SetTilePropertyInputPacket(
+      int tileX,
+      int tileY,
+      @Nullable String spriteId,
+      @Nullable Boolean blocksWalking,
+      @Nullable Boolean blocksFlying
   ) implements Packet {}
 }

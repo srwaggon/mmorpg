@@ -2,6 +2,6 @@
   "id": "stone",
   "symbol": "#",
   "spriteId": "stone",
-  "walkable": false,
-  "flyable": false
+  "blocksWalking": true,
+  "blocksFlying": true
 }

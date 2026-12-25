@@ -2,6 +2,6 @@
   "id": "water",
   "symbol": "~",
   "spriteId": "water",
-  "walkable": false,
-  "flyable": true
+  "blocksWalking": true,
+  "blocksFlying": false
 }

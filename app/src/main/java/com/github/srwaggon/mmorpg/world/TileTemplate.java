@@ -7,8 +7,8 @@ public class TileTemplate implements Identifiable<String> {
   private String id;
   private char symbol;
   private String spriteId;
-  private boolean isWalkable;
-  private boolean isFlyable;
+  private boolean blocksWalking;
+  private boolean blocksFlying;
 
   @Override
   public String getId() {
@@ -43,23 +43,23 @@ public class TileTemplate implements Identifiable<String> {
     return this;
   }
 
-  public boolean isWalkable() {
-    return isWalkable;
+  public boolean isBlocksWalking() {
+    return blocksWalking;
   }
 
-  public void setWalkable(boolean walkable) {
-    this.isWalkable = walkable;
+  public void setBlocksWalking(boolean blocksWalking) {
+    this.blocksWalking = blocksWalking;
   }
 
-  public boolean isFlyable() {
-    return isFlyable;
+  public boolean isBlocksFlying() {
+    return blocksFlying;
   }
 
-  public void setFlyable(boolean flyable) {
-    this.isFlyable = flyable;
+  public void setBlocksFlying(boolean blocksFlying) {
+    this.blocksFlying = blocksFlying;
   }
 
   public Tile toTile() {
-    return new Tile(spriteId, null, isWalkable, isFlyable);
+    return new Tile(spriteId, null, blocksWalking, blocksFlying);
   }
 }

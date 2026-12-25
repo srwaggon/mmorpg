@@ -78,7 +78,7 @@ public class ProjectileSystem {
       return true;
     }
     TileMap tileMap = map.get();
-    if (Collision.collidesWithTile(tileMap, projectile, Tile::isUnflyable)) {
+    if (Collision.collidesWithTile(tileMap, projectile, Tile::blocksFlying)) {
       return true;
     }
     if (projectile.centerX() < 0f) {

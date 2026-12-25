@@ -2,6 +2,6 @@
   "id": "dirt",
   "symbol": " ",
   "spriteId": "dirt",
-  "walkable": true,
-  "flyable": true
+  "blocksWalking": false,
+  "blocksFlying": false
 }

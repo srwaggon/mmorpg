@@ -14,6 +14,7 @@ import com.github.srwaggon.mmorpg.world.MapEditorService;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
+import static com.github.srwaggon.mmorpg.net.Packet.*;
 import static com.github.srwaggon.mmorpg.net.Packet.AttackInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.ChatInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.MoveInputPacket;
@@ -71,9 +72,11 @@ public class SocketInputController implements ActorController {
           handleChat(gameState, actor, rawText);
       case SelectTargetInputPacket(String targetActorId) ->
         handleSelectTargetPacket(actor, targetActorId);
-      case Packet.SetTileWarpInputPacket warpPacket -> handleSetTileWarp(gameState, actor, warpPacket);
-      default -> {
-      }
+      case SetTileWarpInputPacket warpPacket ->
+          handleSetTileWarp(gameState, actor, warpPacket);
+      case SetTilePropertyInputPacket setTilePropertyInputPacket ->
+        handlePacketUpdate(gameState, actor, setTilePropertyInputPacket);
+      default -> {}
     }
   }
 
@@ -84,10 +87,6 @@ public class SocketInputController implements ActorController {
     }
   }
 
-  private void handlePaintTile(GameState gameState, Actor actor, int tileX, int tileY, String templateId) {
-    mapEditorService.paintTile(gameState, actor.mapId, tileX, tileY, templateId);
-  }
-
   private void handleMeleeAttack(GameState gameState, Actor actor, long nowMs, CardinalDirection direction) {
     if (actor.isAlive()) {
       if (nowMs - actor.lastAttackTimeMs >= ATTACK_COOLDOWN_MS) {
@@ -95,6 +94,10 @@ public class SocketInputController implements ActorController {
         meleeResolver.meleeAttack(gameState, actor, direction, SLASH_DAMAGE, nowMs);
       }
     }
+  }
+
+  private void handlePaintTile(GameState gameState, Actor actor, int tileX, int tileY, String templateId) {
+    mapEditorService.paintTile(gameState, actor.mapId, tileX, tileY, templateId);
   }
 
   private void handleChat(GameState gameState, Actor actor, String rawText) {
@@ -134,7 +137,7 @@ public class SocketInputController implements ActorController {
     actor.targetActorId = targetActorId;
   }
 
-  private void handleSetTileWarp(GameState gameState, Actor actor, Packet.SetTileWarpInputPacket warpPacket) {
+  private void handleSetTileWarp(GameState gameState, Actor actor, SetTileWarpInputPacket warpPacket) {
     gameState.getMap(actor.mapId).ifPresent(tileMap ->
         mapEditorService.setTileWarp(
             gameState,
@@ -148,5 +151,16 @@ public class SocketInputController implements ActorController {
     );
   }
 
+  private void handlePacketUpdate(GameState gameState, Actor actor, SetTilePropertyInputPacket packet) {
+    mapEditorService.setTileProperties(
+        gameState,
+        actor.mapId,
+        packet.tileX(),
+        packet.tileY(),
+        packet.spriteId(),
+        packet.blocksWalking(),
+        packet.blocksFlying()
+    );
+  }
 
 }

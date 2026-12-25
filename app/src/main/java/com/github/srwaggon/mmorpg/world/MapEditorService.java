@@ -2,6 +2,8 @@ package com.github.srwaggon.mmorpg.world;
 
 import java.util.Optional;
 
+import jakarta.annotation.Nullable;
+
 import static com.github.srwaggon.mmorpg.net.Packet.TileUpdatedEvent;
 
 public class MapEditorService {
@@ -34,6 +36,43 @@ public class MapEditorService {
     mapService.save(tileMap);
 
     gameState.emit(new TileUpdatedEvent(mapId, tileX, tileY, newTile));
+  }
+
+  public Optional<Tile> setTileProperties(
+      GameState gameState,
+      String mapId,
+      int tileX,
+      int tileY,
+      @Nullable String spriteId,
+      @Nullable Boolean blocksWalking,
+      @Nullable Boolean blocksFlying
+  ) {
+    Optional<TileMap> mapOptional = gameState.getMap(mapId);
+    if(mapOptional.isEmpty()) {
+      return Optional.empty();
+    }
+
+    TileMap tileMap = mapOptional.get();
+    if (tileMap.outOfBounds(tileX, tileY)) {
+      return Optional.empty();
+    }
+
+    Tile updatedTile = tileMap.tileAt(tileX, tileY);
+    if (spriteId != null) {
+      updatedTile = updatedTile.withSpriteId(spriteId.isBlank() ? null : spriteId.trim());
+    }
+    if (blocksWalking != null) {
+      updatedTile = updatedTile.withBlocksWalking(blocksWalking);
+    }
+    if (blocksFlying != null) {
+      updatedTile = updatedTile.withBlocksFlying(blocksFlying);
+    }
+
+    tileMap.setTile(tileX, tileY, updatedTile);
+    mapService.save(tileMap);
+
+    gameState.emit(new TileUpdatedEvent(mapId, tileX, tileY, updatedTile));
+    return Optional.of(updatedTile);
   }
 
   public Optional<Tile> setTileWarp(
