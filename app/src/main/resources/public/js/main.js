@@ -120,6 +120,10 @@ spritePaletteDrawer.setSelectedSprite(editor.selectedSpriteId);
 editor.onToggleEnabled = (enabled) => {
   spritePaletteDrawer.setVisible(enabled);
 };
+editor.onSampleSprite = (spriteId) => {
+  spritePaletteDrawer.setSelectedSprite(spriteId);
+};
+
 
 new InputController(canvas, {
   getActors: () => interpolator.sample().actors,

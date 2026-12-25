@@ -551,7 +551,7 @@ export class CanvasRenderer {
 
     context.fillStyle = "#facc15";
     context.fillText(
-        `EDITOR [E]  |  ${brushListText}  |  ${actionHint}${hoveredWarpLabel}`,
+        `EDITOR [E]  |  ${brushListText}  |  ${actionHint}  |  MMB/Alt+LMB: Pick${hoveredWarpLabel}`,
         16,
         barY
     );

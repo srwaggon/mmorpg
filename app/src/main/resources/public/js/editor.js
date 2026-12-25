@@ -4,7 +4,8 @@ export class MapEditor {
     screenToWorld,
     getCurrentMap,
     onSetTileWarp,
-    onSetTileProperties
+    onSetTileProperties,
+    onSampleSprite
   }) {
     this.canvas = canvas;
     this.enabled = false;
@@ -21,6 +22,7 @@ export class MapEditor {
     this.paintBlockingValue = true;
     this.lastPaintedKey = null;
     this.onToggleEnabled = null;
+    this.onSampleSprite = onSampleSprite ?? null;
 
     window.addEventListener("keydown", (keyboardEvent) => {
       if (!isJoined()) {
@@ -55,8 +57,21 @@ export class MapEditor {
       this.#updateHoverAndPaint(mouseEvent, screenToWorld, getCurrentMap, onSetTileProperties);
     });
 
+    canvas.addEventListener("auxclick", (mouseEvent) => {
+      if (this.enabled && mouseEvent.button === 1) {
+        mouseEvent.preventDefault();
+      }
+    });
+
     canvas.addEventListener("mousedown", (mouseEvent) => {
       if (!this.enabled || !isJoined()) {
+        return;
+      }
+
+      const isEyedropperClick = mouseEvent.button === 1 || (mouseEvent.button === 0 && mouseEvent.altKey);
+      if (isEyedropperClick) {
+        mouseEvent.preventDefault();
+        this.#sampleTileAtCursor(mouseEvent, screenToWorld, getCurrentMap);
         return;
       }
 
@@ -105,6 +120,24 @@ export class MapEditor {
     if (spriteBrushIndex !== -1) {
       this.selectedBrushIndex = spriteBrushIndex;
     }
+  }
+
+  #sampleTileAtCursor(mouseEvent, screenToWorld, getCurrentMap) {
+    const currentMap = getCurrentMap();
+    if (!currentMap) {
+      return;
+    }
+
+    const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
+    const tileX = Math.floor(worldX / currentMap.tileSize);
+    const tileY = Math.floor(worldY / currentMap.tileSize);
+    const sampledTile = currentMap.tiles[tileY]?.[tileX];
+    if (!sampledTile?.spriteId) {
+      return;
+    }
+
+    this.selectSprite(sampledTile.spriteId);
+    this.onSampleSprite?.(sampledTile.spriteId, sampledTile);
   }
 
   #handleWarpToolClick(mouseEvent, screenToWorld, getCurrentMap, onSetTileWarp) {
