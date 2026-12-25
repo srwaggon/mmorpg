@@ -4,7 +4,6 @@ import com.github.srwaggon.mmorpg.persistence.Repository;
 import com.github.srwaggon.mmorpg.world.WarpData;
 import com.github.srwaggon.mmorpg.world.map.tile.TileGridCodec;
 import com.github.srwaggon.mmorpg.world.map.tile.TileGridCodec.EncodedTileGrid;
-import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
 
 import java.util.EnumMap;
 

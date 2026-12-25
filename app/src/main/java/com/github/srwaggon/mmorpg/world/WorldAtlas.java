@@ -2,7 +2,7 @@ package com.github.srwaggon.mmorpg.world;
 
 import com.github.srwaggon.mmorpg.persistence.Repository;
 import com.github.srwaggon.mmorpg.world.map.MapData;
-import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
+import com.github.srwaggon.mmorpg.world.map.TileMap;
 
 import java.util.Map;
 import java.util.Optional;

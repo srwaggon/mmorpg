@@ -7,7 +7,6 @@ import com.github.srwaggon.mmorpg.simulation.movement.collision.Sized;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.SizedMovable;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
-import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
 
 import java.util.Optional;
 

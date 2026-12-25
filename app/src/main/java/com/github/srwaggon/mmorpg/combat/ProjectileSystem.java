@@ -5,7 +5,7 @@ import com.github.srwaggon.mmorpg.simulation.movement.collision.Collision;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.map.tile.Tile;
-import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
+import com.github.srwaggon.mmorpg.world.map.TileMap;
 
 import java.util.ArrayList;
 import java.util.List;

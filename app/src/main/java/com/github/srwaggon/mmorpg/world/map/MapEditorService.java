@@ -3,7 +3,6 @@ package com.github.srwaggon.mmorpg.world.map;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.WarpTarget;
 import com.github.srwaggon.mmorpg.world.map.tile.Tile;
-import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
 
 import java.util.Optional;
 

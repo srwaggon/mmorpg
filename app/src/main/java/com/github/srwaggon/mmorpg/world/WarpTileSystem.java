@@ -4,7 +4,7 @@ import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.simulation.TeleportDestination;
 import com.github.srwaggon.mmorpg.simulation.TeleportService;
 import com.github.srwaggon.mmorpg.world.map.tile.Tile;
-import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
+import com.github.srwaggon.mmorpg.world.map.TileMap;
 
 public class WarpTileSystem {
 

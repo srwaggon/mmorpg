@@ -10,7 +10,6 @@ import com.github.srwaggon.mmorpg.world.WorldCoordinate;
 import com.github.srwaggon.mmorpg.world.map.tile.Tile;
 import com.github.srwaggon.mmorpg.world.map.tile.TileGridCodec;
 import com.github.srwaggon.mmorpg.world.map.tile.TileGridCodec.TileDefinition;
-import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
 import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
 
 import java.util.ArrayList;
