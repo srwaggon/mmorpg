@@ -159,7 +159,12 @@ public class MapData implements Identifiable<String> {
           && warp.tileX() >= 0 && warp.tileX() < resolvedTiles[warp.tileY()].length) {
         Tile existing = resolvedTiles[warp.tileY()][warp.tileX()];
         resolvedTiles[warp.tileY()][warp.tileX()] = existing.withWarpTarget(
-            new WarpTarget(warp.targetMapId(), warp.targetTileX(), warp.targetTileY())
+            new WarpTarget(
+                warp.targetMapId(),
+                warp.worldCoordinate(),
+                warp.targetTileX(),
+                warp.targetTileY()
+            )
         );
       }
     }

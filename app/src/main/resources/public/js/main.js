@@ -110,8 +110,8 @@ const editor = new MapEditor(canvas, editorState, {
   isJoined: () => playerActorId !== null && !chat.isTyping,
   screenToWorld: (screenX, screenY) => camera.screenToWorld(screenX, screenY),
   getCurrentMap: () => currentMap,
-  onSetTileWarp: (tileX, tileY, targetMapId, targetTileX, targetTileY) =>
-      network.sendSetTileWarp(tileX, tileY, targetMapId, targetTileX, targetTileY),
+  onSetTileWarp: (tileX, tileY, warpTarget) =>
+      network.sendSetTileWarp(tileX, tileY, warpTarget),
   onSetTileProperties: (tileX, tileY, properties) =>
       network.sendSetTileProperties(tileX, tileY, properties)
 });

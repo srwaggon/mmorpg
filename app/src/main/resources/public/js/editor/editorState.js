@@ -1,10 +1,11 @@
 import {
   COLLISION_RULES,
-  LAYER_TARGETS,
-  TOOL_MODES,
   createDefaultTileBrush,
   createDefaultWarpDestination,
+  LAYER_TARGETS,
   sampleBrushFromTile,
+  TOOL_MODES,
+  WARP_ADDRESS_MODES,
 } from "./tileBrush.js";
 
 export class EditorState {
@@ -39,17 +40,26 @@ export class EditorState {
     this.#notify();
   }
 
-  seedDefaultWarpMap(mapId) {
-    if (!mapId || this.hasCustomWarpDestination) {
+  seedDefaultWarpLocation(currentMap) {
+    if (!currentMap || this.hasCustomWarpDestination) {
       return;
     }
-    if (this.warpDestination.targetMapId === mapId) {
-      return;
+    if (currentMap.worldCoordinate) {
+      this.warpDestination = {
+        ...this.warpDestination,
+        addressMode: WARP_ADDRESS_MODES.WORLD,
+        worldId: currentMap.worldCoordinate.worldId,
+        worldX: currentMap.worldCoordinate.x,
+        worldY: currentMap.worldCoordinate.y,
+        targetMapId: currentMap.mapId ?? "",
+      };
+    } else if (currentMap.mapId) {
+      this.warpDestination = {
+        ...this.warpDestination,
+        addressMode: WARP_ADDRESS_MODES.MAP_ID,
+        targetMapId: currentMap.mapId,
+      };
     }
-    this.warpDestination = {
-      ...this.warpDestination,
-      targetMapId: mapId,
-    };
     this.#notify();
   }
 
@@ -61,14 +71,26 @@ export class EditorState {
     this.#notify();
   }
 
+  setWarpAddressMode(addressMode) {
+    if (this.warpDestination.addressMode === addressMode) {
+      return;
+    }
+    this.hasCustomWarpDestination = true;
+    this.warpDestination = {
+      ...this.warpDestination,
+      addressMode,
+    };
+    this.#notify();
+  }
+
   setLayerTarget(layerTarget) {
     if (this.brush.layerTarget === layerTarget) {
       return;
     }
     this.brush = {...this.brush, layerTarget};
     this.selectedSavedBrushId = null;
-      this.#notify();
-    }
+    this.#notify();
+  }
 
   selectSprite(spriteId) {
     const nextLayerTarget = this.brush.layerTarget === LAYER_TARGETS.NONE
@@ -88,11 +110,11 @@ export class EditorState {
   setWalkingRule(walkingRule) {
     if (this.brush.walkingRule === walkingRule) {
       return;
-      }
+    }
     this.brush = {...this.brush, walkingRule};
     this.selectedSavedBrushId = null;
     this.#notify();
-    }
+  }
 
   setFlyingRule(flyingRule) {
     if (this.brush.flyingRule === flyingRule) {
@@ -139,26 +161,52 @@ export class EditorState {
       ...partialDestination,
     };
     this.#notify();
-    }
+  }
 
-  sampleWarpFromTile(sampledTile, mapId, tileX, tileY) {
+  sampleWarpFromTile(sampledTile, currentMap, tileX, tileY) {
     this.hasCustomWarpDestination = true;
-    if (sampledTile.warpTarget) {
+    const existingWarp = sampledTile.warpTarget;
+
+    if (existingWarp?.worldCoordinate) {
       this.warpDestination = {
-        targetMapId: sampledTile.warpTarget.targetMapId,
-        targetTileX: Number(sampledTile.warpTarget.targetTileX),
-        targetTileY: Number(sampledTile.warpTarget.targetTileY),
+        ...this.warpDestination,
+        addressMode: WARP_ADDRESS_MODES.WORLD,
+        worldId: existingWarp.worldCoordinate.worldId,
+        worldX: Number(existingWarp.worldCoordinate.x),
+        worldY: Number(existingWarp.worldCoordinate.y),
+        targetTileX: Number(existingWarp.targetTileX),
+        targetTileY: Number(existingWarp.targetTileY),
+      };
+    } else if (existingWarp?.targetMapId) {
+      this.warpDestination = {
+        ...this.warpDestination,
+        addressMode: WARP_ADDRESS_MODES.MAP_ID,
+        targetMapId: existingWarp.targetMapId,
+        targetTileX: Number(existingWarp.targetTileX),
+        targetTileY: Number(existingWarp.targetTileY),
+      };
+    } else if (currentMap?.worldCoordinate) {
+      this.warpDestination = {
+        ...this.warpDestination,
+        addressMode: WARP_ADDRESS_MODES.WORLD,
+        worldId: currentMap.worldCoordinate.worldId,
+        worldX: currentMap.worldCoordinate.x,
+        worldY: currentMap.worldCoordinate.y,
+        targetTileX: tileX,
+        targetTileY: tileY,
       };
     } else {
       this.warpDestination = {
-        targetMapId: mapId,
+        ...this.warpDestination,
+        addressMode: WARP_ADDRESS_MODES.MAP_ID,
+        targetMapId: currentMap?.mapId ?? "",
         targetTileX: tileX,
         targetTileY: tileY,
       };
     }
+
     this.#notify();
   }
-
 
   setHoveredTile(hoveredTile) {
     this.hoveredTile = hoveredTile;

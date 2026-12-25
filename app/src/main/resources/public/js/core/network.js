@@ -56,14 +56,15 @@ export class GameNetwork {
     this.#send({type: "SELECT_TARGET", targetActorId});
   }
 
-  sendSetTileWarp(tileX, tileY, targetMapId, targetTileX = 0, targetTileY = 0) {
+  sendSetTileWarp(tileX, tileY, warpTarget = null) {
     this.#send({
       type: "SET_TILE_WARP",
       tileX,
       tileY,
-      targetMapId,
-      targetTileX,
-      targetTileY
+      targetMapId: warpTarget?.targetMapId ?? null,
+      worldCoordinate: warpTarget?.worldCoordinate ?? null,
+      targetTileX: warpTarget?.targetTileX ?? 0,
+      targetTileY: warpTarget?.targetTileY ?? 0,
     });
   }
 

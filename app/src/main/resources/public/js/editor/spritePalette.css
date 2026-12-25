@@ -105,6 +105,10 @@
     min-width: 0;
 }
 
+.sprite-palette-field[hidden] {
+    display: none;
+}
+
 .sprite-palette-field-label {
     font-size: 10px;
     color: #94a3b8;

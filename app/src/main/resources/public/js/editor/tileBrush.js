@@ -3,6 +3,11 @@ export const TOOL_MODES = Object.freeze({
   WARP: "WARP",
 });
 
+export const WARP_ADDRESS_MODES = Object.freeze({
+  WORLD: "WORLD",
+  MAP_ID: "MAP_ID",
+});
+
 export const LAYER_TARGETS = Object.freeze({
   GROUND: "GROUND",
   OVERHEAD: "OVERHEAD",
@@ -24,12 +29,27 @@ export function createDefaultTileBrush() {
   };
 }
 
-export function createDefaultWarpDestination(targetMapId = "overworld") {
+export function createDefaultWarpDestination(worldCoordinate = null) {
   return {
-    targetMapId,
+    addressMode: WARP_ADDRESS_MODES.WORLD,
+    worldId: worldCoordinate?.worldId ?? "overworld",
+    worldX: Number.isFinite(worldCoordinate?.x) ? worldCoordinate.x : 0,
+    worldY: Number.isFinite(worldCoordinate?.y) ? worldCoordinate.y : 0,
+    targetMapId: "",
     targetTileX: 5,
     targetTileY: 5,
   };
+}
+
+export function formatWarpTargetLabel(warpTarget) {
+  if (!warpTarget) {
+    return "";
+  }
+  const {worldCoordinate, targetMapId, targetTileX, targetTileY} = warpTarget;
+  if (worldCoordinate?.worldId) {
+    return `${worldCoordinate.worldId} (${worldCoordinate.x}, ${worldCoordinate.y}) @ tile (${targetTileX}, ${targetTileY})`;
+  }
+  return `${targetMapId} (${targetTileX}, ${targetTileY})`;
 }
 
 function resolveCollisionFlag(rule, isEraseStroke) {
@@ -70,7 +90,8 @@ export function hasPaintableEffect(payload) {
 
 export function sampleBrushFromTile(sampledTile, currentBrush, includeCollisionFlags) {
   const preferOverhead =
-      currentBrush.layerTarget === LAYER_TARGETS.OVERHEAD && Boolean(sampledTile.foregroundSpriteId);
+      currentBrush.layerTarget === LAYER_TARGETS.OVERHEAD && Boolean(
+          sampledTile.foregroundSpriteId);
 
   const nextLayerTarget = preferOverhead
       ? LAYER_TARGETS.OVERHEAD
@@ -114,7 +135,6 @@ export function normalizeSavedBrush(rawPreset) {
     };
   }
 
-  // Backward-compatible migration from legacy presets
   const isOverhead = Boolean(rawPreset.foregroundSpriteId && !rawPreset.spriteId);
   const spriteId = rawPreset.foregroundSpriteId || rawPreset.spriteId || "grass";
   const layerTarget = isOverhead

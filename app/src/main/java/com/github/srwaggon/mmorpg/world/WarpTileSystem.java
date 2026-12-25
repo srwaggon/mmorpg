@@ -58,6 +58,10 @@ public class WarpTileSystem {
       float destX,
       float destY
   ) {
+    if (warp.worldCoordinate() != null) {
+      return new TeleportDestination.ByCoordinate(warp.worldCoordinate(), destX, destY);
+    }
+
     if (gameState.getOrLoadMap(warp.targetMapId()).isPresent()) {
       return new TeleportDestination.ByMapId(warp.targetMapId(), destX, destY);
     }
@@ -66,4 +70,5 @@ public class WarpTileSystem {
         .<TeleportDestination>map(coordinate -> new TeleportDestination.ByCoordinate(coordinate, destX, destY))
         .orElseGet(() -> new TeleportDestination.ByMapId(warp.targetMapId(), destX, destY));
   }
+
 }

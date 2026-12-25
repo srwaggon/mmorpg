@@ -139,11 +139,13 @@ public class SocketInputController implements ActorController {
             warpPacket.tileX(),
             warpPacket.tileY(),
             warpPacket.targetMapId(),
+            warpPacket.worldCoordinate(),
             warpPacket.targetTileX(),
             warpPacket.targetTileY()
         )
     );
   }
+
 
   private void handlePacketUpdate(GameState gameState, Actor actor, SetTilePropertyInputPacket packet) {
     mapEditorService.setTileProperties(

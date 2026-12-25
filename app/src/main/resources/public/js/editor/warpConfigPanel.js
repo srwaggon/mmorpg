@@ -1,4 +1,18 @@
-import {TOOL_MODES} from "./tileBrush.js";
+import {TOOL_MODES, WARP_ADDRESS_MODES} from "./tileBrush.js";
+import {createSegmentedControl} from "./segmentedControl.js";
+
+const ADDRESS_MODE_OPTIONS = [
+  {
+    value: WARP_ADDRESS_MODES.WORLD,
+    label: "World",
+    title: "Target a world grid coordinate (auto-creates if missing)"
+  },
+  {
+    value: WARP_ADDRESS_MODES.MAP_ID,
+    label: "Map ID",
+    title: "Target a specific map by its exact map ID"
+  },
+];
 
 function createLabeledInput({labelText, inputType, placeholder, onInput}) {
   const field = document.createElement("label");
@@ -28,6 +42,10 @@ function createLabeledInput({labelText, inputType, placeholder, onInput}) {
   return {field, input};
 }
 
+function parseNumberOrNaN(rawValue) {
+  return rawValue === "" ? NaN : Number(rawValue);
+}
+
 export class WarpConfigPanel {
   constructor(editorState) {
     this.state = editorState;
@@ -50,56 +68,117 @@ export class WarpConfigPanel {
     const form = document.createElement("div");
     form.className = "sprite-palette-preset-form";
 
-    const mapField = createLabeledInput({
-      labelText: "Target Map",
+    this.addressModeControl = createSegmentedControl({
+      options: ADDRESS_MODE_OPTIONS,
+      onSelect: (addressMode) => this.state.setWarpAddressMode(addressMode),
+    });
+
+    this.worldSection = document.createElement("div");
+    this.worldSection.className = "sprite-palette-section";
+
+    const worldField = createLabeledInput({
+      labelText: "World",
       inputType: "text",
       placeholder: "overworld",
-      onInput: (value) => this.state.updateWarpDestination({targetMapId: value}),
+      onInput: (value) => this.state.updateWarpDestination({worldId: value}),
     });
-    this.mapInput = mapField.input;
+    this.worldInput = worldField.input;
 
-    const coordinatesRow = document.createElement("div");
-    coordinatesRow.className = "sprite-palette-preset-row";
+    const mapCoordinateRow = document.createElement("div");
+    mapCoordinateRow.className = "sprite-palette-preset-row";
 
-    const tileXField = createLabeledInput({
-      labelText: "Target X",
+    const worldXField = createLabeledInput({
+      labelText: "Map X",
       inputType: "number",
       placeholder: "0",
-      onInput: (value) => {
-        const parsed = value === "" ? NaN : Number(value);
-        this.state.updateWarpDestination({targetTileX: parsed});
-      },
+      onInput: (value) => this.state.updateWarpDestination({worldX: parseNumberOrNaN(value)}),
+    });
+    this.worldXInput = worldXField.input;
+
+    const worldYField = createLabeledInput({
+      labelText: "Map Y",
+      inputType: "number",
+      placeholder: "0",
+      onInput: (value) => this.state.updateWarpDestination({worldY: parseNumberOrNaN(value)}),
+    });
+    this.worldYInput = worldYField.input;
+
+    mapCoordinateRow.append(worldXField.field, worldYField.field);
+    this.worldSection.append(worldField.field, mapCoordinateRow);
+
+    const mapIdField = createLabeledInput({
+      labelText: "Map ID",
+      inputType: "text",
+      placeholder: "starter_town",
+      onInput: (value) => this.state.updateWarpDestination({targetMapId: value}),
+    });
+    this.mapIdField = mapIdField.field;
+    this.mapIdInput = mapIdField.input;
+
+    const tileCoordinateRow = document.createElement("div");
+    tileCoordinateRow.className = "sprite-palette-preset-row";
+
+    const tileXField = createLabeledInput({
+      labelText: "Tile X",
+      inputType: "number",
+      placeholder: "0",
+      onInput: (value) => this.state.updateWarpDestination({targetTileX: parseNumberOrNaN(value)}),
     });
     this.tileXInput = tileXField.input;
 
     const tileYField = createLabeledInput({
-      labelText: "Target Y",
+      labelText: "Tile Y",
       inputType: "number",
       placeholder: "0",
-      onInput: (value) => {
-        const parsed = value === "" ? NaN : Number(value);
-        this.state.updateWarpDestination({targetTileY: parsed});
-      },
+      onInput: (value) => this.state.updateWarpDestination({targetTileY: parseNumberOrNaN(value)}),
     });
     this.tileYInput = tileYField.input;
 
-    coordinatesRow.append(tileXField.field, tileYField.field);
+    tileCoordinateRow.append(tileXField.field, tileYField.field);
 
     const hint = document.createElement("div");
     hint.className = "sprite-palette-hint";
     hint.textContent = "LMB: Stamp | RMB: Clear | MMB/Alt+LMB: Pick";
 
-    form.append(mapField.field, coordinatesRow, hint);
+    form.append(
+        this.addressModeControl.element,
+        this.worldSection,
+        this.mapIdField,
+        tileCoordinateRow,
+        hint
+    );
     this.root.append(header, form);
   }
 
   #syncFromState(state) {
-    const isWarpMode = state.toolMode === TOOL_MODES.WARP;
-    this.root.hidden = !isWarpMode;
+    this.root.hidden = state.toolMode !== TOOL_MODES.WARP;
 
-    const {targetMapId, targetTileX, targetTileY} = state.warpDestination;
-    if (document.activeElement !== this.mapInput) {
-      this.mapInput.value = targetMapId ?? "";
+    const {
+      addressMode,
+      worldId,
+      worldX,
+      worldY,
+      targetMapId,
+      targetTileX,
+      targetTileY,
+    } = state.warpDestination;
+
+    const isMapIdMode = addressMode === WARP_ADDRESS_MODES.MAP_ID;
+    this.addressModeControl.setValue(addressMode);
+    this.worldSection.hidden = isMapIdMode;
+    this.mapIdField.hidden = !isMapIdMode;
+
+    if (document.activeElement !== this.worldInput) {
+      this.worldInput.value = worldId ?? "";
+    }
+    if (document.activeElement !== this.worldXInput) {
+      this.worldXInput.value = Number.isFinite(worldX) ? String(worldX) : "";
+    }
+    if (document.activeElement !== this.worldYInput) {
+      this.worldYInput.value = Number.isFinite(worldY) ? String(worldY) : "";
+    }
+    if (document.activeElement !== this.mapIdInput) {
+      this.mapIdInput.value = targetMapId ?? "";
     }
     if (document.activeElement !== this.tileXInput) {
       this.tileXInput.value = Number.isFinite(targetTileX) ? String(targetTileX) : "";

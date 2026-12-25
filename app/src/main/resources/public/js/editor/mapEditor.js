@@ -1,4 +1,9 @@
-import {buildTilePropertyPayload, hasPaintableEffect, TOOL_MODES,} from "./tileBrush.js";
+import {
+  TOOL_MODES,
+  WARP_ADDRESS_MODES,
+  buildTilePropertyPayload,
+  hasPaintableEffect,
+} from "./tileBrush.js";
 
 function isTypingInFormField(event) {
   const tagName = event.target?.tagName;
@@ -20,8 +25,7 @@ export class MapEditor {
     this.lastPaintedKey = null;
 
     this.#bindKeyboardShortcuts(isJoined, getCurrentMap);
-    this.#bindCanvasPointerEvents(canvas, isJoined, screenToWorld, getCurrentMap, onSetTileWarp,
-        onSetTileProperties);
+    this.#bindCanvasPointerEvents(canvas, isJoined, screenToWorld, getCurrentMap, onSetTileWarp, onSetTileProperties);
   }
 
   get enabled() {
@@ -42,7 +46,7 @@ export class MapEditor {
         this.#resetStroke();
         this.state.toggleEnabled();
         if (this.state.enabled) {
-          this.state.seedDefaultWarpMap(getCurrentMap()?.mapId);
+          this.state.seedDefaultWarpLocation(getCurrentMap());
         }
       }
     });
@@ -154,18 +158,12 @@ export class MapEditor {
     }
 
     if (this.state.toolMode === TOOL_MODES.WARP) {
-      this.state.sampleWarpFromTile(
-          sampledTile,
-          currentMap.mapId,
-          coordinate.tileX,
-          coordinate.tileY
-      );
+      this.state.sampleWarpFromTile(sampledTile, currentMap, coordinate.tileX, coordinate.tileY);
       return;
     }
 
     this.state.sampleTile(sampledTile, !mouseEvent.shiftKey);
   }
-
 
   #applyWarpClick(mouseEvent, screenToWorld, getCurrentMap, onSetTileWarp) {
     const currentMap = getCurrentMap();
@@ -179,23 +177,53 @@ export class MapEditor {
     }
 
     if (mouseEvent.button === 2) {
-      onSetTileWarp(coordinate.tileX, coordinate.tileY, null, 0, 0);
+      onSetTileWarp(coordinate.tileX, coordinate.tileY, null);
       return;
     }
 
-    const {targetMapId, targetTileX, targetTileY} = this.state.warpDestination;
-    const trimmedMapId = (targetMapId || "").trim();
-    if (!trimmedMapId || !Number.isFinite(targetTileX) || !Number.isFinite(targetTileY)) {
+    const {
+      addressMode,
+      worldId,
+      worldX,
+      worldY,
+      targetMapId,
+      targetTileX,
+      targetTileY,
+    } = this.state.warpDestination;
+
+    if (!Number.isFinite(targetTileX) || !Number.isFinite(targetTileY)) {
       return;
     }
 
-    onSetTileWarp(
-        coordinate.tileX,
-        coordinate.tileY,
-        trimmedMapId,
-        Math.trunc(targetTileX),
-        Math.trunc(targetTileY)
-    );
+    if (addressMode === WARP_ADDRESS_MODES.MAP_ID) {
+      const trimmedMapId = (targetMapId || "").trim();
+      if (!trimmedMapId) {
+        return;
+      }
+      onSetTileWarp(coordinate.tileX, coordinate.tileY, {
+        targetMapId: trimmedMapId,
+        worldCoordinate: null,
+        targetTileX: Math.trunc(targetTileX),
+        targetTileY: Math.trunc(targetTileY),
+      });
+      return;
+    }
+
+    const trimmedWorldId = (worldId || "").trim();
+    if (!trimmedWorldId || !Number.isFinite(worldX) || !Number.isFinite(worldY)) {
+      return;
+    }
+
+    onSetTileWarp(coordinate.tileX, coordinate.tileY, {
+      targetMapId: null,
+      worldCoordinate: {
+        worldId: trimmedWorldId,
+        x: Math.trunc(worldX),
+        y: Math.trunc(worldY),
+      },
+      targetTileX: Math.trunc(targetTileX),
+      targetTileY: Math.trunc(targetTileY),
+    });
   }
 
   #updateHoverAndApply(mouseEvent, screenToWorld, getCurrentMap, onSetTileProperties) {

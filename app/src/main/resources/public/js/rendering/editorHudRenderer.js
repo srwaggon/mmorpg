@@ -1,3 +1,5 @@
+import {formatWarpTargetLabel} from "../editor/tileBrush.js";
+
 export class EditorHudRenderer {
   constructor(context) {
     this.context = context;
@@ -100,7 +102,8 @@ export class EditorHudRenderer {
     const centerY = playerActor.y + (playerActor.height ?? 0) / 2;
     const playerTileX = Math.floor(centerX / tileSize);
     const playerTileY = Math.floor(centerY / tileSize);
-    return `tile (${playerTileX}, ${playerTileY}) | px (${Math.round(playerActor.x)}, ${Math.round(playerActor.y)})`;
+    return `tile (${playerTileX}, ${playerTileY}) | px (${Math.round(playerActor.x)}, ${Math.round(
+        playerActor.y)})`;
   }
 
   #formatCursorLabel(hoveredTile) {
@@ -137,10 +140,11 @@ export class EditorHudRenderer {
     if (!hoveredTile || !currentMap) {
       return null;
     }
+
     const warpTarget = currentMap.tiles[hoveredTile.tileY]?.[hoveredTile.tileX]?.warpTarget;
     if (!warpTarget) {
       return null;
     }
-    return `Warp:   ${warpTarget.targetMapId} (${warpTarget.targetTileX}, ${warpTarget.targetTileY})`;
+    return `Warp:   ${formatWarpTargetLabel(warpTarget)})`;
   }
 }

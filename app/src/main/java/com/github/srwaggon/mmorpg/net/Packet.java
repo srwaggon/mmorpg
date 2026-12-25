@@ -194,6 +194,7 @@ public sealed interface Packet {
       int tileX,
       int tileY,
       String targetMapId,
+      @Nullable WorldCoordinate worldCoordinate,
       int targetTileX,
       int targetTileY
   ) implements Packet {}

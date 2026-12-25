@@ -2,7 +2,10 @@ package com.github.srwaggon.mmorpg.world.map;
 
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.WarpTarget;
+import com.github.srwaggon.mmorpg.world.WorldCoordinate;
 import com.github.srwaggon.mmorpg.world.map.tile.Tile;
+
+import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
 
@@ -79,7 +82,8 @@ public class MapEditorService {
       TileMap tileMap,
       int tileX,
       int tileY,
-      String targetMapId,
+      @Nullable String targetMapId,
+      @Nullable WorldCoordinate worldCoordinate,
       int targetTileX,
       int targetTileY
   ) {
@@ -87,24 +91,20 @@ public class MapEditorService {
       return Optional.empty();
     }
 
-    Tile currentTile = tileMap.tileAt(tileX, tileY);
-    boolean clearing = targetMapId == null || targetMapId.isBlank();
+    String normalizedMapId = (targetMapId == null || targetMapId.isBlank()) ? null : targetMapId.trim();
+    WorldCoordinate normalizedCoordinate = (worldCoordinate == null || worldCoordinate.worldId() == null || worldCoordinate.worldId().isBlank())
+        ? null
+        : new WorldCoordinate(worldCoordinate.worldId().trim(), worldCoordinate.x(), worldCoordinate.y());
 
-    Tile updatedTile = clearing
-        ? currentTile.withWarpTarget(null)
-        : currentTile.withWarpTarget(new WarpTarget(targetMapId.trim(), targetTileX, targetTileY));
+    WarpTarget candidate = new WarpTarget(normalizedMapId, normalizedCoordinate, targetTileX, targetTileY);
+    Tile updatedTile = tileMap.tileAt(tileX, tileY).withWarpTarget(candidate.isEmpty() ? null : candidate);
 
     tileMap.setTile(tileX, tileY, updatedTile);
     mapService.save(tileMap);
 
-    gameState.emit(new TileUpdatedEvent(
-        tileMap.id,
-        tileX,
-        tileY,
-        updatedTile
-    ));
-
+    gameState.emit(new TileUpdatedEvent(tileMap.id, tileX, tileY, updatedTile));
     return Optional.of(updatedTile);
   }
+
 
 }
