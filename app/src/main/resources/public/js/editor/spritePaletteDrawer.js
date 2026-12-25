@@ -1,5 +1,5 @@
-import {PresetPanel} from "./editor/presetPanel.js";
-import {SpriteGridPanel} from "./editor/spriteGridPanel.js";
+import {PresetPanel} from "./presetPanel.js";
+import {SpriteGridPanel} from "./spriteGridPanel.js";
 
 function ensureStylesheetLoaded() {
   if (document.getElementById("sprite-palette-stylesheet")) {
@@ -8,9 +8,10 @@ function ensureStylesheetLoaded() {
   const link = document.createElement("link");
   link.id = "sprite-palette-stylesheet";
   link.rel = "stylesheet";
-  link.href = new URL("./editor/spritePalette.css", import.meta.url).href;
+  link.href = new URL("./spritePalette.css", import.meta.url).href;
   document.head.appendChild(link);
 }
+
 
 export class SpritePaletteDrawer {
   constructor(spriteRegistry, editorState, presetStorage) {

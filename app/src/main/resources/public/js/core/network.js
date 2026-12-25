@@ -4,9 +4,7 @@ export class GameNetwork {
     onJoinError,
     onMapData,
     onState,
-    onTileUpdated,
     onChatMessage,
-    onSelectTarget
   }) {
     const protocol = window.location.protocol === "https" ? "wss" : "ws";
     this.socket = new WebSocket(`${protocol}://${window.location.host}/ws`);

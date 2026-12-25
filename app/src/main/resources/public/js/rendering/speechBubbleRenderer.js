@@ -1,4 +1,4 @@
-import {BUBBLE_FONT, wrapBubbleLines} from "../speechBubbles.js";
+import {BUBBLE_FONT, wrapBubbleLines} from "../chat/speechBubbles.js";
 
 const BUBBLE_TEXT_BY_CHANNEL = {
   YELL: "#b91c1c",

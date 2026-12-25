@@ -1,8 +1,8 @@
-import {TileMapRenderer} from "./rendering/tileMapRenderer.js";
-import {ActorRenderer} from "./rendering/actorRenderer.js";
-import {EffectsRenderer} from "./rendering/effectsRenderer.js";
-import {SpeechBubbleRenderer} from "./rendering/speechBubbleRenderer.js";
-import {EditorHudRenderer} from "./rendering/editorHudRenderer.js";
+import {TileMapRenderer} from "./tileMapRenderer.js";
+import {ActorRenderer} from "./actorRenderer.js";
+import {EffectsRenderer} from "./effectsRenderer.js";
+import {SpeechBubbleRenderer} from "./speechBubbleRenderer.js";
+import {EditorHudRenderer} from "./editorHudRenderer.js";
 
 export class CanvasRenderer {
   constructor(canvas, sprites) {
