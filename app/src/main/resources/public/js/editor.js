@@ -17,7 +17,10 @@ export class MapEditor {
       {id: "warp", label: "Warp", mode: "warp"},
       {id: "block", label: "Block", mode: "block"},
       {id: "nofly", label: "No-Fly", mode: "nofly"},
+      {id: "sprite", label: "Sprite", mode: "sprite"},
     ];
+    this.selectedSpriteId = "grass";
+    this.onToggleEnabled = null;
     this.selectedBrushIndex = 0;
     this.hoveredTile = null;
     this.isPainting = false;
@@ -33,6 +36,7 @@ export class MapEditor {
         this.enabled = !this.enabled;
         this.isPainting = false;
         this.lastPaintedKey = null;
+        this.onToggleEnabled?.(this.enabled);
         return;
       }
 
@@ -101,6 +105,14 @@ export class MapEditor {
 
   get activeBrush() {
     return this.brushes[this.selectedBrushIndex];
+  }
+
+  selectSprite(spriteId) {
+    this.selectedSpriteId = spriteId;
+    const spriteBrushIndex = this.brushes.findIndex((brush) => brush.mode === "sprite");
+    if (spriteBrushIndex !== -1) {
+      this.selectedBrushIndex = spriteBrushIndex;
+    }
   }
 
   #handleWarpToolClick(mouseEvent, screenToWorld, getCurrentMap, onSetTileWarp) {
@@ -195,6 +207,15 @@ export class MapEditor {
       if (key !== this.lastPaintedKey) {
         this.lastPaintedKey = key;
         onSetTileProperties(tileX, tileY, {blocksFlying: this.paintBlockingValue});
+      }
+      return;
+    }
+
+    if (brush.mode === "sprite" && onSetTileProperties) {
+      const key = `${tileX},${tileY}:sprite:${this.selectedSpriteId}`;
+      if (key !== this.lastPaintedKey) {
+        this.lastPaintedKey = key;
+        onSetTileProperties(tileX, tileY, {spriteId: this.selectedSpriteId});
       }
       return;
     }

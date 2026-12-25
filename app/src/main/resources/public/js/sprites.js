@@ -38,6 +38,38 @@ export class SpriteRegistry {
     });
   }
 
+  getSheetsWithSprites() {
+    const grouped = new Map();
+
+    for (const [spriteId, definition] of this.spritesById.entries()) {
+      const sheetName = definition.sheet;
+      if (!sheetName || !this.imagesBySheet.has(sheetName)) {
+        continue;
+      }
+      if (!grouped.has(sheetName)) {
+        grouped.set(sheetName, []);
+      }
+      grouped.get(sheetName).push({ spriteId, definition });
+    }
+
+    return Array.from(grouped.entries()).map(([sheetName, sprites]) => ({
+      sheetName,
+      sprites,
+    }));
+  }
+
+  renderThumbnail(targetCanvas, spriteId) {
+    const context = targetCanvas.getContext("2d");
+    context.imageSmoothingEnabled = false;
+    context.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
+
+    // Draw the base frame (bitmask 0, t = 0) scaled cleanly to the thumbnail canvas
+    return this.draw(context, spriteId, 0, 0, targetCanvas.width, targetCanvas.height, {
+      nowMs: 0,
+      bitmask: 0,
+    });
+  }
+
   draw(context, spriteId, destinationX, destinationY, destinationWidth, destinationHeight,
        {nowMs = performance.now(), bitmask = 0} = {}) {
     const spriteDefinition = this.spritesById.get(spriteId);
@@ -143,5 +175,7 @@ drawAnchored(context, spriteId, { facing, isMoving, nowMs, hitboxX, hitboxY, hit
     const frameIndex = Math.floor(nowMs / frameDurationMs) % frames.length;
     return frames[frameIndex];
   }
+
+
 
 }

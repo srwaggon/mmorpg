@@ -8,6 +8,7 @@ import {SpriteRegistry} from "./sprites.js";
 import {MapEditor} from "./editor.js";
 import {ChatController} from "./chat.js";
 import {SpeechBubbleStore} from "./speechBubbles.js";
+import {SpritePaletteDrawer} from "./spritePalette.js";
 
 const STORAGE_KEY_PLAYER_NAME = "mini_mmorpg_player_name";
 
@@ -111,6 +112,16 @@ const editor = new MapEditor(canvas, {
   onSetTileProperties: (tileX, tileY, tileProperties) =>
       network.sendSetTileProperties(tileX, tileY, tileProperties)
 });
+
+const spritePaletteDrawer = new SpritePaletteDrawer(sprites, {
+  onSelectSprite: (spriteId) => {
+    editor.selectSprite(spriteId);
+  },
+});
+spritePaletteDrawer.setSelectedSprite(editor.selectedSpriteId);
+editor.onToggleEnabled = (enabled) => {
+  spritePaletteDrawer.setVisible(enabled);
+};
 
 new InputController(canvas, {
   getActors: () => interpolator.sample().actors,

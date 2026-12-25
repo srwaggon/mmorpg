@@ -542,6 +542,8 @@ export class CanvasRenderer {
       actionHint = "LMB: Block | RMB: Clear";
     } else if (editor.activeBrush.mode === "nofly") {
       actionHint = "LMB: No-Fly | RMB: Clear";
+    } else if (editor.activeBrush.mode === "sprite") {
+      actionHint = `LMB: Set Sprite (${editor.selectedSpriteId})`;
     }
 
     context.fillStyle = "rgba(15, 23, 42, 0.85)";
