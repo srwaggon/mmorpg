@@ -108,7 +108,14 @@ public class GameWebSocketHandler implements Broadcaster {
   }
 
   private void sendMapData(WsContext context, TileMap tileMap) {
-    sendPacket(context, new MapDataPacket(tileMap.id, TileMap.TILE_SIZE, tileMap.tiles()));
+    sendPacket(
+        context,
+        new MapDataPacket(
+            tileMap.id,
+            TileMap.TILE_SIZE,
+            tileMap.getWorldCoordinate().orElse(null),
+            tileMap.tiles()
+        ));
   }
 
   private void sendPacket(WsContext context, Packet packet) {
@@ -157,7 +164,7 @@ public class GameWebSocketHandler implements Broadcaster {
 
   private void sendToPlayer(String playerId, String json) {
     WsContext session = sessionsByPlayerId.get(playerId);
-    if (session!= null && json != null && isOpen(session)) {
+    if (session != null && json != null && isOpen(session)) {
       session.send(json);
     }
   }

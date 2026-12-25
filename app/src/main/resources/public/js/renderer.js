@@ -526,11 +526,11 @@ export class CanvasRenderer {
     const { context, canvas } = this;
     const tileSize = currentMap?.tileSize ?? 32;
 
-    const mapLabel = currentMap
-        ? (currentMap.worldCoordinate
-            ? `${currentMap.mapId} (${currentMap.worldCoordinate.x}, ${currentMap.worldCoordinate.y})`
-            : currentMap.mapId)
-        : "none";
+    const mapLabel = currentMap ? currentMap.mapId : "none";
+    const worldLabel = currentMap?.worldCoordinate
+        ? `${currentMap.worldCoordinate.worldId} (${currentMap.worldCoordinate.x}, ${currentMap.worldCoordinate.y})`
+        : "unlinked";
+
 
     let playerLabel = "none";
     if (playerActor) {
@@ -547,6 +547,7 @@ export class CanvasRenderer {
 
     const lines = [
       `Map:    ${mapLabel}`,
+      `World:  ${worldLabel}`,
       `Player: ${playerLabel}`,
       `Cursor: ${cursorLabel}`,
     ];

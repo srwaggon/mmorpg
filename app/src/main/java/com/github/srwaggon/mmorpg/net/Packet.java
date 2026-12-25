@@ -7,6 +7,7 @@ import com.github.srwaggon.mmorpg.actor.SpriteAnchor;
 import com.github.srwaggon.mmorpg.combat.Projectile;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.Tile;
+import com.github.srwaggon.mmorpg.world.WorldCoordinate;
 
 import java.util.List;
 import java.util.Set;
@@ -37,7 +38,12 @@ public sealed interface Packet {
 
   record WelcomePacket(String id) implements Packet {}
 
-  record MapDataPacket(String mapId, int tileSize, Tile[][] tiles) implements Packet {}
+  record MapDataPacket(
+      String mapId,
+      int tileSize,
+      WorldCoordinate worldCoordinate,
+      Tile[][] tiles
+  ) implements Packet {}
 
   record ActorStatePacket(
       String id,
