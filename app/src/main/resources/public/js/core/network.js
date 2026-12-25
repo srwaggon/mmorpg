@@ -48,10 +48,6 @@ export class GameNetwork {
     this.#send({type: "RANGED_ATTACK", direction});
   }
 
-  sendPaintTile(tileX, tileY, tileTemplateId) {
-    this.#send({type: "PAINT_TILE", tileX, tileY, tileTemplateId});
-  }
-
   sendChat(rawText) {
     this.#send({type: "CHAT", rawText});
   }
@@ -74,14 +70,16 @@ export class GameNetwork {
   sendSetTileProperties(tileX, tileY, tileProperties = {}) {
     const {
       spriteId = null,
+      foregroundSpriteId = null,
       blocksWalking = null,
       blocksFlying = null
-    } = tileProperties
+    } = tileProperties;
     this.#send({
       type: "SET_TILE_PROPERTIES",
       tileX,
       tileY,
       spriteId,
+      foregroundSpriteId,
       blocksWalking,
       blocksFlying
     });

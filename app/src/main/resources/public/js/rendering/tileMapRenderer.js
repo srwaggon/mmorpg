@@ -4,18 +4,16 @@ export class TileMapRenderer {
     this.sprites = sprites;
   }
 
-  render(map, camera, canvasWidth, canvasHeight, showEditorOverlays, nowMs) {
+  renderGround(map, camera, canvasWidth, canvasHeight, nowMs) {
     if (!map) {
       return;
     }
 
     const {context} = this;
     const {tileSize, tiles} = map;
-
-    const startColumn = Math.max(0, Math.floor(camera.x / tileSize));
-    const endColumn = Math.min(tiles[0].length - 1, Math.floor((camera.x + canvasWidth) / tileSize));
-    const startRow = Math.max(0, Math.floor(camera.y / tileSize));
-    const endRow = Math.min(tiles.length - 1, Math.floor((camera.y + canvasHeight) / tileSize));
+    const {startRow, endRow, startColumn, endColumn} = this.#visibleTileBounds(
+        map, camera, canvasWidth, canvasHeight
+    );
 
     for (let row = startRow; row <= endRow; row++) {
       for (let column = startColumn; column <= endColumn; column++) {
@@ -23,7 +21,9 @@ export class TileMapRenderer {
         const pixelX = column * tileSize;
         const pixelY = row * tileSize;
 
-        const bitmask = this.#computeCardinalMask(tiles, row, column, tile.spriteId);
+        const bitmask = this.#computeCardinalMask(
+            tiles, row, column, tile.spriteId, candidate => candidate.spriteId
+        );
         const drewSprite = this.sprites.draw(
             context,
             tile.spriteId,
@@ -38,6 +38,63 @@ export class TileMapRenderer {
           context.fillStyle = tile.type === "WALL" ? "#334155" : "#1e293b";
           context.fillRect(pixelX, pixelY, tileSize, tileSize);
         }
+      }
+    }
+  }
+
+  renderForeground(map, camera, canvasWidth, canvasHeight, nowMs) {
+    if (!map) {
+      return;
+    }
+
+    const {context} = this;
+    const {tileSize, tiles} = map;
+    const {startRow, endRow, startColumn, endColumn} = this.#visibleTileBounds(
+        map, camera, canvasWidth, canvasHeight
+    );
+
+    for (let row = startRow; row <= endRow; row++) {
+      for (let column = startColumn; column <= endColumn; column++) {
+        const tile = tiles[row][column];
+        if (!tile.foregroundSpriteId) {
+          continue;
+        }
+
+        const pixelX = column * tileSize;
+        const pixelY = row * tileSize;
+        const bitmask = this.#computeCardinalMask(
+            tiles, row, column, tile.foregroundSpriteId, candidate => candidate.foregroundSpriteId
+        );
+
+        this.sprites.draw(
+            context,
+            tile.foregroundSpriteId,
+            pixelX,
+            pixelY,
+            tileSize,
+            tileSize,
+            {now: nowMs, bitmask}
+        );
+      }
+    }
+  }
+
+  renderOverlays(map, camera, canvasWidth, canvasHeight, showEditorOverlays, nowMs) {
+    if (!map) {
+      return;
+    }
+
+    const {context} = this;
+    const {tileSize, tiles} = map;
+    const {startRow, endRow, startColumn, endColumn} = this.#visibleTileBounds(
+        map, camera, canvasWidth, canvasHeight
+    );
+
+    for (let row = startRow; row <= endRow; row++) {
+      for (let column = startColumn; column <= endColumn; column++) {
+        const tile = tiles[row][column];
+        const pixelX = column * tileSize;
+        const pixelY = row * tileSize;
 
         if (tile.warpTarget) {
           this.#drawWarpOverlay(pixelX, pixelY, tileSize, showEditorOverlays, nowMs);
@@ -50,12 +107,34 @@ export class TileMapRenderer {
           if (tile.blocksFlying) {
             this.#drawNoFlyOverlay(pixelX, pixelY, tileSize);
           }
+          if (tile.foregroundSpriteId) {
+            this.#drawForegroundBadge(pixelX, pixelY, tileSize);
+          }
           context.strokeStyle = "rgba(148, 163, 184, 0.25)";
           context.lineWidth = 1;
           context.strokeRect(pixelX, pixelY, tileSize, tileSize);
         }
       }
     }
+  }
+
+  #visibleTileBounds(map, camera, canvasWidth, canvasHeight) {
+    const {tileSize, tiles} = map;
+    return {
+      startColumn: Math.max(0, Math.floor(camera.x / tileSize)),
+      endColumn: Math.min(tiles[0].length - 1, Math.floor((camera.x + canvasWidth) / tileSize)),
+      startRow: Math.max(0, Math.floor(camera.y / tileSize)),
+      endRow: Math.min(tiles.length - 1, Math.floor((camera.y + canvasHeight) / tileSize)),
+    };
+  }
+
+  #drawForegroundBadge(pixelX, pixelY, tileSize) {
+    const {context} = this;
+    context.save();
+    context.strokeStyle = "rgba(74, 222, 128, 0.85)";
+    context.lineWidth = 1.5;
+    context.strokeRect(pixelX + 1.5, pixelY + 1.5, tileSize - 3, tileSize - 3);
+    context.restore();
   }
 
   #drawWarpOverlay(pixelX, pixelY, tileSize, showEditorBadge, nowMs) {
@@ -116,14 +195,14 @@ export class TileMapRenderer {
     context.restore();
   }
 
-  #computeCardinalMask(tiles, row, column, spriteId) {
+  #computeCardinalMask(tiles, row, column, spriteId, selectSpriteId) {
     const height = tiles.length;
     const width = tiles[0].length;
     let mask = 0;
-    if (row === 0 || tiles[row - 1][column].spriteId === spriteId) mask |= 1;
-    if (column === width - 1 || tiles[row][column + 1].spriteId === spriteId) mask |= 2;
-    if (row === height - 1 || tiles[row + 1][column].spriteId === spriteId) mask |= 4;
-    if (column === 0 || tiles[row][column - 1].spriteId === spriteId) mask |= 8;
+    if (row === 0 || selectSpriteId(tiles[row - 1][column]) === spriteId) mask |= 1;
+    if (column === width - 1 || selectSpriteId(tiles[row][column + 1]) === spriteId) mask |= 2;
+    if (row === height - 1 || selectSpriteId(tiles[row + 1][column]) === spriteId) mask |= 4;
+    if (column === 0 || selectSpriteId(tiles[row][column - 1]) === spriteId) mask |= 8;
     return mask;
   }
 }

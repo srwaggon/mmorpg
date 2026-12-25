@@ -1,5 +1,6 @@
 package com.github.srwaggon.mmorpg.world.map;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.github.srwaggon.mmorpg.actor.ActorSpawn;
 import com.github.srwaggon.mmorpg.persistence.Identifiable;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
@@ -7,23 +8,27 @@ import com.github.srwaggon.mmorpg.world.WarpData;
 import com.github.srwaggon.mmorpg.world.WarpTarget;
 import com.github.srwaggon.mmorpg.world.WorldCoordinate;
 import com.github.srwaggon.mmorpg.world.map.tile.Tile;
+import com.github.srwaggon.mmorpg.world.map.tile.TileGridCodec;
+import com.github.srwaggon.mmorpg.world.map.tile.TileGridCodec.TileDefinition;
 import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
 import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class MapData implements Identifiable<String> {
 
   private String id;
   private int tileSize;
   private WorldCoordinate worldCoordinate;
   private Map<CardinalDirection, String> neighbors;
+  private Map<String, TileDefinition> legend;
+  private List<List<String>> grid;
   private List<String> rows;
   private List<ActorSpawn> spawns;
-  private Map<Character, String> palette = new ConcurrentHashMap<>();
+  private Map<Character, String> palette;
   private List<WarpData> warps = new ArrayList<>();
 
   public MapData() {
@@ -53,6 +58,22 @@ public class MapData implements Identifiable<String> {
 
   public void setNeighbors(Map<CardinalDirection, String> neighbors) {
     this.neighbors = neighbors;
+  }
+
+  public Map<String, TileDefinition> getLegend() {
+    return legend;
+  }
+
+  public void setLegend(Map<String, TileDefinition> legend) {
+    this.legend = legend;
+  }
+
+  public List<List<String>> getGrid() {
+    return grid;
+  }
+
+  public void setGrid(List<List<String>> grid) {
+    this.grid = grid;
   }
 
   public List<String> getRows() {
@@ -96,34 +117,53 @@ public class MapData implements Identifiable<String> {
   }
 
   public TileMap toTileMap(TilePalette tilePalette) {
-    int heightTiles = rows.size();
-    int widthTiles = heightTiles > 0 ? rows.get(0).length() : 0;
-    Tile[][] grid = new Tile[heightTiles][widthTiles];
+    Tile[][] resolvedTiles = hasStructuredGrid()
+        ? TileGridCodec.decode(legend, grid)
+        : decodeLegacyAsciiGrid(tilePalette);
 
-    for (int row = 0; row < heightTiles; row++) {
-      String line = rows.get(row);
-      for (int column = 0; column < widthTiles; column++) {
-        char symbol = (column < line.length()) ? line.charAt(column) : ' ';
-        grid[row][column] = tilePalette.resolveSymbol(symbol, palette);
-      }
-    }
+    applyWarps(resolvedTiles);
 
-    for (WarpData warp : warps) {
-      if (warp.tileY() >= 0 && warp.tileY() < grid.length
-          && warp.tileX() >= 0 && warp.tileX() < grid[warp.tileY()].length) {
-        Tile existing = grid[warp.tileY()][warp.tileX()];
-        grid[warp.tileY()][warp.tileX()] = existing.withWarpTarget(
-            new WarpTarget(warp.targetMapId(), warp.targetTileX(), warp.targetTileY())
-        );
-      }
-    }
-
-    TileMap tileMap = new TileMap(id, grid);
+    TileMap tileMap = new TileMap(id, resolvedTiles);
     tileMap.setWorldCoordinate(worldCoordinate);
     if (neighbors != null) {
       neighbors.forEach(tileMap::connectNeighbor);
     }
     return tileMap;
+  }
+
+  private boolean hasStructuredGrid() {
+    return legend != null && grid != null;
+  }
+
+  private Tile[][] decodeLegacyAsciiGrid(TilePalette tilePalette) {
+    List<String> safeRows = rows != null ? rows : List.of();
+    int heightTiles = safeRows.size();
+    int widthTiles = heightTiles > 0 ? safeRows.getFirst().length() : 0;
+    Tile[][] resolvedTiles = new Tile[heightTiles][widthTiles];
+
+    for (int row = 0; row < heightTiles; row++) {
+      String line = safeRows.get(row);
+      for (int column = 0; column < widthTiles; column++) {
+        char symbol = (column < line.length()) ? line.charAt(column) : ' ';
+        resolvedTiles[row][column] = tilePalette.resolveSymbol(symbol, palette);
+      }
+    }
+    return resolvedTiles;
+  }
+
+  private void applyWarps(Tile[][] resolvedTiles) {
+    if (warps == null) {
+      return;
+    }
+    for (WarpData warp : warps) {
+      if (warp.tileY() >= 0 && warp.tileY() < resolvedTiles.length
+          && warp.tileX() >= 0 && warp.tileX() < resolvedTiles[warp.tileY()].length) {
+        Tile existing = resolvedTiles[warp.tileY()][warp.tileX()];
+        resolvedTiles[warp.tileY()][warp.tileX()] = existing.withWarpTarget(
+            new WarpTarget(warp.targetMapId(), warp.targetTileX(), warp.targetTileY())
+        );
+      }
+    }
   }
 
 }

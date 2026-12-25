@@ -7,6 +7,7 @@ public class TileTemplate implements Identifiable<String> {
   private String id;
   private char symbol;
   private String spriteId;
+  private String foregroundSpriteId;
   private boolean blocksWalking;
   private boolean blocksFlying;
 
@@ -60,6 +61,6 @@ public class TileTemplate implements Identifiable<String> {
   }
 
   public Tile toTile() {
-    return new Tile(spriteId, null, blocksWalking, blocksFlying);
+    return new Tile(spriteId, foregroundSpriteId, blocksWalking, blocksFlying, null);
   }
 }

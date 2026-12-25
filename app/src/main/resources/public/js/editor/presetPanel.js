@@ -58,6 +58,12 @@ export class PresetPanel {
     this.noFlyCheckbox.addEventListener("change", () => this.noFlyCheckbox.blur());
     noFlyLabel.append(this.noFlyCheckbox, " No-Fly");
 
+    const overheadLabel = document.createElement("label");
+    this.overheadCheckbox = document.createElement("input");
+    this.overheadCheckbox.type = "checkbox";
+    this.overheadCheckbox.addEventListener("change", () => this.overheadCheckbox.blur());
+    overheadLabel.append(this.overheadCheckbox, " Over");
+
     flagsRow.append(blockLabel, noFlyLabel);
     form.append(nameRow, flagsRow);
 
@@ -71,14 +77,20 @@ export class PresetPanel {
     if (state.activeBrush.mode === "preset") {
       this.blockCheckbox.checked = Boolean(state.activePreset.blocksWalking);
       this.noFlyCheckbox.checked = Boolean(state.activePreset.blocksFlying);
+      this.overheadCheckbox.checked = Boolean(state.activePreset.foregroundSpriteId && !state.activePreset.spriteId);
+    } else if (state.activeBrush.mode === "foreground") {
+      this.overheadCheckbox.checked = true;
     }
     this.#renderList();
   }
 
   #saveCurrentPreset() {
+    const selectedSprite = this.state.selectedSpriteId || "grass";
+    const isOverhead = this.overheadCheckbox.checked;
     const {presets, createdPreset} = this.presetStorage.add({
       name: this.nameInput.value,
-      spriteId: this.state.selectedSpriteId || "grass",
+      spriteId: isOverhead ? null : selectedSprite,
+      foregroundSpriteId: isOverhead ? selectedSprite : null,
       blocksWalking: this.blockCheckbox.checked,
       blocksFlying: this.noFlyCheckbox.checked,
     });
@@ -107,10 +119,13 @@ export class PresetPanel {
     thumb.height = 20;
     this.spriteRegistry.renderThumbnail(thumb, preset.spriteId);
 
+    const previewSpriteId = preset.foregroundSpriteId || preset.spriteId;
+    this.spriteRegistry.renderThumbnail(thumb, previewSpriteId);
+
     const nameSpan = document.createElement("span");
     nameSpan.className = "sprite-palette-preset-meta";
     nameSpan.textContent = preset.name;
-    nameSpan.title = `${preset.name} (${preset.spriteId})`;
+    nameSpan.title = `${preset.name} (${previewSpriteId})`;
 
     const badges = this.#createBadges(preset);
 
@@ -137,12 +152,21 @@ export class PresetPanel {
   #createBadges(preset) {
     const badges = document.createElement("span");
     badges.className = "sprite-palette-badges";
+
+    if (preset.foregroundSpriteId) {
+      const badge = document.createElement("span");
+      badge.className = "sprite-palette-badge sprite-palette-badge--overhead";
+      badge.textContent = "OVH";
+      badges.appendChild(badge);
+    }
+
     if (preset.blocksWalking) {
       const badge = document.createElement("span");
       badge.className = "sprite-palette-badge sprite-palette-badge--block";
       badge.textContent = "BLK";
       badges.appendChild(badge);
     }
+
     if (preset.blocksFlying) {
       const badge = document.createElement("span");
       badge.className = "sprite-palette-badge sprite-palette-badge--nofly";

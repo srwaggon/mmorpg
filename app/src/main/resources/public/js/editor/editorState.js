@@ -1,5 +1,6 @@
 export const EDITOR_BRUSHES = [
   {id: "sprite", label: "Sprite", mode: "sprite"},
+  {id: "foreground", label: "Foreground", mode: "foreground"},
   {id: "block", label: "Block", mode: "block"},
   {id: "nofly", label: "No-Fly", mode: "nofly"},
   {id: "warp", label: "Warp", mode: "warp"},
@@ -16,6 +17,7 @@ export class EditorState {
     this.activePreset = {
       name: "Custom",
       spriteId: "grass",
+      foregroundSpriteId: null,
       blocksWalking: false,
       blocksFlying: false,
     };
@@ -57,19 +59,32 @@ export class EditorState {
   selectSprite(spriteId) {
     this.selectedSpriteId = spriteId;
     this.selectedPresetId = null;
-    const spriteBrushIndex = this.brushes.findIndex((brush) => brush.mode === "sprite");
-    if (spriteBrushIndex !== -1) {
-      this.selectedBrushIndex = spriteBrushIndex;
+    if (this.activeBrush.mode !== "foreground") {
+      const spriteBrushIndex = this.brushes.findIndex((brush) => brush.mode === "sprite");
+      if (spriteBrushIndex !== -1) {
+        this.selectedBrushIndex = spriteBrushIndex;
+      }
+    }
+    this.#notify();
+  }
+
+  selectForegroundSprite(spriteId) {
+    this.selectedSpriteId = spriteId;
+    this.selectedPresetId = null;
+    const foregroundBrushIndex = this.brushes.findIndex((brush) => brush.mode === "foreground");
+    if (foregroundBrushIndex !== -1) {
+      this.selectedBrushIndex = foregroundBrushIndex;
     }
     this.#notify();
   }
 
   selectPreset(preset) {
-    this.selectedSpriteId = preset.spriteId;
+    this.selectedSpriteId = preset.foregroundSpriteId || preset.spriteId;
     this.selectedPresetId = preset.id ?? null;
     this.activePreset = {
-      name: preset.name || preset.spriteId || "Preset",
-      spriteId: preset.spriteId,
+      name: preset.name || preset.foregroundSpriteId || preset.spriteId || "Preset",
+      spriteId: preset.spriteId ?? null,
+      foregroundSpriteId: preset.foregroundSpriteId ?? null,
       blocksWalking: Boolean(preset.blocksWalking),
       blocksFlying: Boolean(preset.blocksFlying),
     };

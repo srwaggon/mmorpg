@@ -53,7 +53,8 @@ export class MapEditor {
         return;
       }
 
-      const isEyedropperClick = mouseEvent.button === 1 || (mouseEvent.button === 0 && mouseEvent.altKey);
+      const isEyedropperClick = mouseEvent.button === 1 || (mouseEvent.button === 0
+          && mouseEvent.altKey);
       if (isEyedropperClick) {
         mouseEvent.preventDefault();
         this.#sampleTileAtCursor(mouseEvent, screenToWorld, getCurrentMap, mouseEvent.shiftKey);
@@ -66,7 +67,7 @@ export class MapEditor {
         return;
       }
 
-      if (brush.mode === "block" || brush.mode === "nofly") {
+      if (brush.mode === "foreground" || brush.mode === "block" || brush.mode === "nofly") {
         if (mouseEvent.button !== 0 && mouseEvent.button !== 2) {
           return;
         }
@@ -95,13 +96,33 @@ export class MapEditor {
     });
   }
 
-  get enabled() { return this.state.enabled; }
-  get brushes() { return this.state.brushes; }
-  get selectedBrushIndex() { return this.state.selectedBrushIndex; }
-  get activeBrush() { return this.state.activeBrush; }
-  get selectedSpriteId() { return this.state.selectedSpriteId; }
-  get activePreset() { return this.state.activePreset; }
-  get hoveredTile() { return this.state.hoveredTile; }
+  get enabled() {
+    return this.state.enabled;
+  }
+
+  get brushes() {
+    return this.state.brushes;
+  }
+
+  get selectedBrushIndex() {
+    return this.state.selectedBrushIndex;
+  }
+
+  get activeBrush() {
+    return this.state.activeBrush;
+  }
+
+  get selectedSpriteId() {
+    return this.state.selectedSpriteId;
+  }
+
+  get activePreset() {
+    return this.state.activePreset;
+  }
+
+  get hoveredTile() {
+    return this.state.hoveredTile;
+  }
 
   #sampleTileAtCursor(mouseEvent, screenToWorld, getCurrentMap, includeCollisionFlags) {
     const currentMap = getCurrentMap();
@@ -113,21 +134,30 @@ export class MapEditor {
     const tileX = Math.floor(worldX / currentMap.tileSize);
     const tileY = Math.floor(worldY / currentMap.tileSize);
     const sampledTile = currentMap.tiles[tileY]?.[tileX];
-    if (!sampledTile?.spriteId) {
+    if (!sampledTile) {
       return;
     }
 
     if (includeCollisionFlags) {
+      const labelBase = sampledTile.foregroundSpriteId || sampledTile.spriteId || "tile";
       this.state.selectPreset({
-        name: `${sampledTile.spriteId} (sampled)`,
-        spriteId: sampledTile.spriteId,
+        name: `${labelBase} (sampled)`,
+        spriteId: sampledTile.spriteId ?? null,
+        foregroundSpriteId: sampledTile.foregroundSpriteId ?? null,
         blocksWalking: Boolean(sampledTile.blocksWalking),
         blocksFlying: Boolean(sampledTile.blocksFlying),
       });
       return;
     }
 
-    this.state.selectSprite(sampledTile.spriteId);
+    if (this.state.activeBrush.mode === "foreground" && sampledTile.foregroundSpriteId) {
+      this.state.selectForegroundSprite(sampledTile.foregroundSpriteId);
+      return;
+    }
+
+    if (sampledTile.spriteId) {
+      this.state.selectSprite(sampledTile.spriteId);
+    }
   }
 
   #handleWarpToolClick(mouseEvent, screenToWorld, getCurrentMap, onSetTileWarp) {
@@ -218,6 +248,16 @@ export class MapEditor {
       return;
     }
 
+    if (brush.mode === "foreground") {
+      const foregroundSpriteId = this.paintBlockingValue ? this.state.selectedSpriteId : "";
+      const key = `${tileX},${tileY}:foreground:${foregroundSpriteId}`;
+      if (key !== this.lastPaintedKey) {
+        this.lastPaintedKey = key;
+        onSetTileProperties(tileX, tileY, {foregroundSpriteId});
+      }
+      return;
+    }
+
     if (brush.mode === "block") {
       const key = `${tileX},${tileY}:block:${this.paintBlockingValue}`;
       if (key !== this.lastPaintedKey) {
@@ -237,11 +277,12 @@ export class MapEditor {
     }
 
     if (brush.mode === "preset") {
-      const {spriteId, blocksWalking, blocksFlying} = this.state.activePreset;
-      const key = `${tileX},${tileY}:preset:${spriteId}:${blocksWalking}:${blocksFlying}`;
+      const {spriteId, foregroundSpriteId, blocksWalking, blocksFlying} = this.state.activePreset;
+      const key = `${tileX},${tileY}:preset:${spriteId}:${foregroundSpriteId}:${blocksWalking}:${blocksFlying}`;
       if (key !== this.lastPaintedKey) {
         this.lastPaintedKey = key;
-        onSetTileProperties(tileX, tileY, {spriteId, blocksWalking, blocksFlying});
+        onSetTileProperties(tileX, tileY,
+            {spriteId, foregroundSpriteId, blocksWalking, blocksFlying});
       }
     }
   }

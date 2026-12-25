@@ -202,6 +202,7 @@ public sealed interface Packet {
       int tileX,
       int tileY,
       @Nullable String spriteId,
+      @Nullable String foregroundSpriteId,
       @Nullable Boolean blocksWalking,
       @Nullable Boolean blocksFlying
   ) implements Packet {}

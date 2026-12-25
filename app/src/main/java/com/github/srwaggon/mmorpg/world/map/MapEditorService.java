@@ -7,8 +7,6 @@ import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
 
 import java.util.Optional;
 
-import jakarta.annotation.Nullable;
-
 import static com.github.srwaggon.mmorpg.net.Packet.TileUpdatedEvent;
 
 public class MapEditorService {
@@ -25,12 +23,12 @@ public class MapEditorService {
       String mapId,
       int tileX,
       int tileY,
-      @Nullable String spriteId,
-      @Nullable Boolean blocksWalking,
-      @Nullable Boolean blocksFlying
+      String spriteId,
+      String foregroundSpriteId, Boolean blocksWalking,
+      Boolean blocksFlying
   ) {
     Optional<TileMap> mapOptional = gameState.getMap(mapId);
-    if(mapOptional.isEmpty()) {
+    if (mapOptional.isEmpty()) {
       return Optional.empty();
     }
 
@@ -39,9 +37,30 @@ public class MapEditorService {
       return Optional.empty();
     }
 
+    Tile updatedTile = applyTileUpdates(tileX, tileY, spriteId, foregroundSpriteId, blocksWalking, blocksFlying, tileMap);
+
+    tileMap.setTile(tileX, tileY, updatedTile);
+    mapService.save(tileMap);
+
+    gameState.emit(new TileUpdatedEvent(mapId, tileX, tileY, updatedTile));
+    return Optional.of(updatedTile);
+  }
+
+  private Tile applyTileUpdates(
+      int tileX,
+      int tileY,
+      String spriteId,
+      String foregroundSpriteId,
+      Boolean blocksWalking,
+      Boolean blocksFlying,
+      TileMap tileMap
+  ) {
     Tile updatedTile = tileMap.tileAt(tileX, tileY);
     if (spriteId != null) {
-      updatedTile = updatedTile.withSpriteId(spriteId.isBlank() ? null : spriteId.trim());
+      updatedTile = updatedTile.withSpriteId(normalizeSpriteId(spriteId));
+    }
+    if (foregroundSpriteId != null) {
+      updatedTile = updatedTile.withForegroundSpriteId(normalizeSpriteId(foregroundSpriteId));
     }
     if (blocksWalking != null) {
       updatedTile = updatedTile.withBlocksWalking(blocksWalking);
@@ -49,12 +68,11 @@ public class MapEditorService {
     if (blocksFlying != null) {
       updatedTile = updatedTile.withBlocksFlying(blocksFlying);
     }
+    return updatedTile;
+  }
 
-    tileMap.setTile(tileX, tileY, updatedTile);
-    mapService.save(tileMap);
-
-    gameState.emit(new TileUpdatedEvent(mapId, tileX, tileY, updatedTile));
-    return Optional.of(updatedTile);
+  private String normalizeSpriteId(String rawSpriteId) {
+    return rawSpriteId.isBlank() ? null : rawSpriteId.trim();
   }
 
   public Optional<Tile> setTileWarp(

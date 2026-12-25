@@ -73,7 +73,7 @@ public class Main {
 
     Repository<MapData, String> mapRepository = new JsonRepository<>(objectMapper, dataDirectory, MapData.class);
     seedLoader.seedIfEmpty(mapRepository, MapData.class, "/seed/maps");
-    MapService mapService = new MapService(mapRepository, tilePalette);
+    MapService mapService = new MapService(mapRepository);
 
     WorldAtlas worldAtlas = new WorldAtlas();
     worldAtlas.indexAll(mapRepository);

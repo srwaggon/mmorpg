@@ -38,13 +38,16 @@ export class CanvasRenderer {
 
     const playerActor = actors.find(actor => actor.id === playerActorId) ?? null;
 
-    this.tileMapRenderer.render(map, camera, canvas.width, canvas.height, editor.enabled, nowMs);
-    this.editorHudRenderer.renderWorldCursor(map, editor);
+    this.tileMapRenderer.renderGround(map, camera, canvas.width, canvas.height, nowMs);
     const actorBoundsById = this.actorRenderer.render(
         actors, playerActorId, targetActorId, this.showHitboxes, nowMs
     );
     this.effectsRenderer.renderProjectiles(projectiles, nowMs);
     this.effectsRenderer.renderSlashes(effects.slashes, nowMs);
+    this.tileMapRenderer.renderForeground(map, camera, canvas.width, canvas.height, nowMs);
+    this.tileMapRenderer.renderOverlays(map, camera, canvas.width, canvas.height, editor.enabled,
+        nowMs);
+    this.editorHudRenderer.renderWorldCursor(map, editor);
     this.effectsRenderer.renderFloatingTexts(effects.floatingTexts);
     this.speechBubbleRenderer.render(
         actors, actorBoundsById, speechBubbles, camera, canvas.width, nowMs

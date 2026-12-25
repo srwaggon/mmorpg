@@ -152,6 +152,7 @@ public class SocketInputController implements ActorController {
         packet.tileX(),
         packet.tileY(),
         packet.spriteId(),
+        packet.foregroundSpriteId(),
         packet.blocksWalking(),
         packet.blocksFlying()
     );

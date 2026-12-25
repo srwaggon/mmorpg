@@ -71,6 +71,9 @@ export class EditorHudRenderer {
     if (mode === "sprite") {
       return `LMB: Set Sprite (${editor.selectedSpriteId})`;
     }
+    if (mode === "foreground") {
+      return `LMB: Set Foreground (${editor.selectedSpriteId}) | RMB: Clear`;
+    }
     if (mode === "preset") {
       const {name, blocksWalking, blocksFlying} = editor.activePreset;
       const flags = [blocksWalking ? "BLK" : null, blocksFlying ? "FLY" : null].filter(Boolean);
@@ -116,12 +119,15 @@ export class EditorHudRenderer {
       cursorLabel = `tile (${hoveredTile.tileX}, ${hoveredTile.tileY}) | px (${hoveredTile.worldX}, ${hoveredTile.worldY})`;
       const inspectedTile = currentMap?.tiles[hoveredTile.tileY]?.[hoveredTile.tileX];
       if (inspectedTile) {
-        const spriteName = inspectedTile.spriteId || "none";
+        const groundName = inspectedTile.spriteId || "none";
+        const foregroundSuffix = inspectedTile.foregroundSpriteId
+            ? ` + ${inspectedTile.foregroundSpriteId}`
+            : "";
         const flags = [];
         if (inspectedTile.blocksWalking) flags.push("blocked");
         if (inspectedTile.blocksFlying) flags.push("no-fly");
         const statusLabel = flags.length > 0 ? flags.join(", ") : "open";
-        tileLabel = `${spriteName} [${statusLabel}]`;
+        tileLabel = `${groundName}${foregroundSuffix} [${statusLabel}]`;
       }
     }
 

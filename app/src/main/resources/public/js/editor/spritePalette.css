@@ -133,6 +133,11 @@
     font-weight: bold;
 }
 
+.sprite-palette-badge--overhead {
+    background: rgba(74, 222, 128, 0.28);
+    color: #86efac;
+}
+
 .sprite-palette-badge--block {
     background: rgba(239, 68, 68, 0.35);
     color: #fca5a5;

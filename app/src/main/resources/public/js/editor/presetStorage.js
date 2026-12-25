@@ -15,12 +15,14 @@ export class PresetStorage {
     localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(presets));
   }
 
-  add({name, spriteId, blocksWalking = false, blocksFlying = false}) {
+  add({name, spriteId = null, foregroundSpriteId = null, blocksWalking = false, blocksFlying = false}) {
     const presets = this.loadAll();
+    const fallbackName = foregroundSpriteId || spriteId || "Preset";
     const createdPreset = {
       id: `preset-${Date.now()}`,
-      name: (name || "").trim() || spriteId,
-      spriteId,
+      name: (name || "").trim() || fallbackName,
+      spriteId: spriteId || null,
+      foregroundSpriteId: foregroundSpriteId || null,
       blocksWalking: Boolean(blocksWalking),
       blocksFlying: Boolean(blocksFlying),
     };
