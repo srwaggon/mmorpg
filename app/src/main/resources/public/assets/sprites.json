@@ -4,6 +4,7 @@
     "grass":  "assets/sheets/tiles/grass.png",
     "stone":  "assets/sheets/tiles/stone.png",
     "water":  "assets/sheets/tiles/water.png",
+    "water-animated":  "assets/sheets/tiles/water-animated.png",
     "slime_blue": "assets/sheets/characters/slime_blue.png",
     "girl": "assets/sheets/characters/girl.png",
     "rabbit": "assets/sheets/characters/rabbit.png",
@@ -24,12 +25,21 @@
     "water": { "sheet": "water", "x": 0, "y": 0, "width": 16, "height": 16, "autotile4Bit": true },
 
     "water_animated": {
-      "sheet": "tiles",
+      "sheet": "water-animated",
       "frameDurationMs": 300,
       "frames": [
-        { "x": 64, "y": 0, "width": 32, "height": 32 },
-        { "x": 96, "y": 0, "width": 32, "height": 32 }
+        { "x": 0, "y": 0, "width": 16, "height": 16 },
+        { "x": 16, "y": 0, "width": 16, "height": 16 },
+        { "x": 32, "y": 0, "width": 16, "height": 16 },
+        { "x": 48, "y": 0, "width": 16, "height": 16 }
       ]
+    },
+
+    "water_animated2": {
+      "sheet": "water-animated",
+      "width": 16,
+      "height": 16,
+      "frameDurationMs": 300
     },
 
     "girl": {

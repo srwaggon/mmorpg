@@ -87,7 +87,7 @@ export class SpriteRegistry {
   }
 
   draw(context, spriteId, destinationX, destinationY, destinationWidth, destinationHeight,
-       {nowMs = performance.now(), bitmask = 0, facing = "DOWN", isMoving = false} = {}) {
+       {nowMs = performance.now(), bitmask = 0, facing = "DOWN", isMoving = true} = {}) {
     const spriteDefinition = this.spritesById.get(spriteId);
     const sheetImage = spriteDefinition ? this.imagesBySheet.get(spriteDefinition.sheet) : null;
     if (!spriteDefinition || !sheetImage) {
@@ -95,7 +95,7 @@ export class SpriteRegistry {
     }
 
     if (spriteDefinition.autotile4Bit) {
-    const frame = this.#resolveFrameRect(spriteDefinition, nowMs);
+      const frame = this.#resolveFrameRect(spriteDefinition, nowMs, sheetImage);
       const offsetColumn = bitmask % 4;
       const offsetRow = Math.floor(bitmask / 4);
     context.drawImage(
@@ -199,7 +199,7 @@ export class SpriteRegistry {
 
     return {
       sheetImage,
-      frame: this.#resolveFrameRect(definition, nowMs)
+      frame: this.#resolveFrameRect(definition, nowMs, sheetImage)
     };
   }
 
@@ -246,13 +246,33 @@ export class SpriteRegistry {
     };
   }
 
-  #resolveFrameRect(definition, nowMs) {
-    const frames = definition.frames;
-    if (!frames || frames.length === 0) {
-      return definition;
+  #resolveFrameRect(definition, nowMs, sheetImage = null) {
+    if (Array.isArray(definition.frames) && definition.frames.length > 0) {
+      const durationMs = definition.frameDurationMs || 200;
+      const frameIndex = Math.floor(nowMs / durationMs) % definition.frames.length;
+      return definition.frames[frameIndex];
     }
-    const frameDurationMs = definition.frameDurationMs || definition.frameDuration || 150;
-    const frameIndex = Math.floor(nowMs / frameDurationMs) % frames.length;
-    return frames[frameIndex];
+
+    const originX = definition.x || 0;
+    const originY = definition.y || 0;
+    const width = definition.width;
+    const height = definition.height;
+
+    if (definition.frameDurationMs > 0 && sheetImage && width > 0) {
+      const availableWidth = Math.max(width, sheetImage.naturalWidth - originX);
+      const frameCount = Math.max(1, Math.floor(availableWidth / width));
+      if (frameCount > 1) {
+        const frameIndex = Math.floor(nowMs / definition.frameDurationMs) % frameCount;
+        return {
+          x: originX + frameIndex * width,
+          y: originY,
+          width,
+          height,
+        };
+      }
+    }
+
+    return {x: originX, y: originY, width, height};
   }
+
 }
