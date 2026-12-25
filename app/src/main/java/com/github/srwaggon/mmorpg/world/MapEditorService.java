@@ -1,18 +1,18 @@
 package com.github.srwaggon.mmorpg.world;
 
-import com.github.srwaggon.mmorpg.persistence.Repository;
-
-import java.util.EnumMap;
 import java.util.Optional;
 
 import static com.github.srwaggon.mmorpg.net.Packet.TileUpdatedEvent;
 
 public class MapEditorService {
-  private final Repository<MapData, String> mapRepository;
+  private final MapService mapService;
   private final TilePalette tilePalette;
 
-  public MapEditorService(Repository<MapData, String> mapRepository, TilePalette tilePalette) {
-    this.mapRepository = mapRepository;
+  public MapEditorService(
+      MapService mapService,
+      TilePalette tilePalette
+  ) {
+    this.mapService = mapService;
     this.tilePalette = tilePalette;
   }
 
@@ -31,7 +31,7 @@ public class MapEditorService {
 
     Tile newTile = templateOptional.get().toTile();
     tileMap.setTile(tileX, tileY, newTile);
-    persistMap(tileMap);
+    mapService.save(tileMap);
 
     gameState.emit(new TileUpdatedEvent(mapId, tileX, tileY, newTile));
   }
@@ -57,7 +57,7 @@ public class MapEditorService {
         : currentTile.withWarpTarget(new WarpTarget(targetMapId.trim(), targetTileX, targetTileY));
 
     tileMap.setTile(tileX, tileY, updatedTile);
-    persistMap(tileMap);
+    mapService.save(tileMap);
 
     gameState.emit(new TileUpdatedEvent(
         tileMap.id,
@@ -69,18 +69,4 @@ public class MapEditorService {
     return Optional.of(updatedTile);
   }
 
-  private void persistMap(TileMap tileMap) {
-    MapData mapData = mapRepository.findById(tileMap.id).orElseGet(MapData::new);
-    TilePalette.EncodedGrid encoded = tilePalette.encodeGrid(tileMap.tiles());
-
-    mapData.setId(tileMap.id);
-    mapData.setTileSize(TileMap.TILE_SIZE);
-    tileMap.getWorldCoordinate().ifPresent(mapData::setWorldCoordinate);
-    mapData.setNeighbors(new EnumMap<>(tileMap.neighbors()));
-    mapData.setRows(encoded.rows());
-    mapData.setPalette(encoded.localPalette().isEmpty() ? null : encoded.localPalette());
-    mapData.setWarps(WarpData.extractWarps(tileMap.tiles()));
-
-    mapRepository.save(mapData);
-  }
 }

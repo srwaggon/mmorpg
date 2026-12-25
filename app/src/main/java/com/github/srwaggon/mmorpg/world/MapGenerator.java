@@ -3,7 +3,6 @@ package com.github.srwaggon.mmorpg.world;
 import com.github.srwaggon.mmorpg.persistence.Repository;
 import com.github.srwaggon.mmorpg.utilities.Identities;
 
-import java.util.EnumMap;
 import java.util.Optional;
 
 public class MapGenerator {
@@ -12,17 +11,17 @@ public class MapGenerator {
   public static final int STANDARD_HEIGHT_TILES = 20;
 
   private final Repository<MapData, String> mapRepository;
-  private final TilePalette tilePalette;
   private final WorldAtlas worldAtlas;
+  private final MapService mapService;
 
   public MapGenerator(
+      MapService mapService,
       Repository<MapData, String> mapRepository,
-      TilePalette tilePalette,
       WorldAtlas worldAtlas
   ) {
     this.mapRepository = mapRepository;
-    this.tilePalette = tilePalette;
     this.worldAtlas = worldAtlas;
+    this.mapService = mapService;
   }
 
   public TileMap generateMap(GameState gameState, TileMap originMap, CardinalDirection exitDirection) {
@@ -78,7 +77,7 @@ public class MapGenerator {
     }
 
     gameState.addMap(generatedMap);
-    persistMap(generatedMap);
+    mapService.save(generatedMap);
     return generatedMap;
   }
 
@@ -92,7 +91,7 @@ public class MapGenerator {
         generatedMap.connectNeighbor(direction, neighborId);
         gameState.getMap(neighborId).ifPresent(activeNeighbor -> {
           activeNeighbor.connectNeighbor(direction.opposite(), generatedMap.id);
-          persistMap(activeNeighbor);
+          mapService.save(activeNeighbor);
         });
       });
     }
@@ -101,8 +100,8 @@ public class MapGenerator {
   private void linkBidirectionally(TileMap originMap, TileMap destinationMap, CardinalDirection exitDirection) {
     originMap.connectNeighbor(exitDirection, destinationMap.id);
     destinationMap.connectNeighbor(exitDirection.opposite(), originMap.id);
-    persistMap(destinationMap);
-    persistMap(originMap);
+    mapService.save(destinationMap);
+    mapService.save(originMap);
   }
 
   private Tile[][] createBlankMap(int width, int height) {
@@ -113,23 +112,6 @@ public class MapGenerator {
       }
     }
     return grid;
-  }
-
-  private void persistMap(TileMap tileMap) {
-    MapData mapData = mapRepository.findById(tileMap.id)
-        .orElseGet(MapData::new);
-
-    mapData.setId(tileMap.id);
-    mapData.setTileSize(TileMap.TILE_SIZE);
-    tileMap.getWorldCoordinate().ifPresent(mapData::setWorldCoordinate);
-    mapData.setNeighbors(new EnumMap<>(tileMap.neighbors()));
-
-    TilePalette.EncodedGrid encoded = tilePalette.encodeGrid(tileMap.tiles());
-    mapData.setRows(encoded.rows());
-    mapData.setPalette(encoded.localPalette().isEmpty() ? null : encoded.localPalette());
-    mapData.setWarps(WarpData.extractWarps(tileMap.tiles()));
-
-    mapRepository.save(mapData);
   }
 
   private String newMapId(WorldCoordinate targetCoordinate) {

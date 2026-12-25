@@ -35,6 +35,7 @@ import com.github.srwaggon.mmorpg.world.MapData;
 import com.github.srwaggon.mmorpg.world.MapEditorService;
 import com.github.srwaggon.mmorpg.world.MapGenerator;
 import com.github.srwaggon.mmorpg.world.MapLoader;
+import com.github.srwaggon.mmorpg.world.MapService;
 import com.github.srwaggon.mmorpg.world.MapTransitionSystem;
 import com.github.srwaggon.mmorpg.world.MapUnloader;
 import com.github.srwaggon.mmorpg.world.TilePalette;
@@ -72,12 +73,13 @@ public class Main {
 
     Repository<MapData, String> mapRepository = new JsonRepository<>(objectMapper, dataDirectory, MapData.class);
     seedLoader.seedIfEmpty(mapRepository, MapData.class, "/seed/maps");
+    MapService mapService = new MapService(mapRepository, tilePalette);
 
     WorldAtlas worldAtlas = new WorldAtlas();
     worldAtlas.indexAll(mapRepository);
 
-    MapEditorService mapEditorService = new MapEditorService(mapRepository, tilePalette);
-    MapGenerator mapGenerator = new MapGenerator(mapRepository, tilePalette, worldAtlas);
+    MapEditorService mapEditorService = new MapEditorService(mapService, tilePalette);
+    MapGenerator mapGenerator = new MapGenerator(mapService, mapRepository, worldAtlas);
     MapTransitionSystem mapTransitionSystem = new MapTransitionSystem(mapGenerator);
     TeleportService teleportService = new TeleportService(mapGenerator, clock);
     WarpTileSystem warpTileSystem = new WarpTileSystem(teleportService);
