@@ -1,0 +1,129 @@
+export class TileMapRenderer {
+  constructor(context, sprites) {
+    this.context = context;
+    this.sprites = sprites;
+  }
+
+  render(map, camera, canvasWidth, canvasHeight, showEditorOverlays, nowMs) {
+    if (!map) {
+      return;
+    }
+
+    const {context} = this;
+    const {tileSize, tiles} = map;
+
+    const startColumn = Math.max(0, Math.floor(camera.x / tileSize));
+    const endColumn = Math.min(tiles[0].length - 1, Math.floor((camera.x + canvasWidth) / tileSize));
+    const startRow = Math.max(0, Math.floor(camera.y / tileSize));
+    const endRow = Math.min(tiles.length - 1, Math.floor((camera.y + canvasHeight) / tileSize));
+
+    for (let row = startRow; row <= endRow; row++) {
+      for (let column = startColumn; column <= endColumn; column++) {
+        const tile = tiles[row][column];
+        const pixelX = column * tileSize;
+        const pixelY = row * tileSize;
+
+        const bitmask = this.#computeCardinalMask(tiles, row, column, tile.spriteId);
+        const drewSprite = this.sprites.draw(
+            context,
+            tile.spriteId,
+            pixelX,
+            pixelY,
+            tileSize,
+            tileSize,
+            {now: nowMs, bitmask}
+        );
+
+        if (!drewSprite) {
+          context.fillStyle = tile.type === "WALL" ? "#334155" : "#1e293b";
+          context.fillRect(pixelX, pixelY, tileSize, tileSize);
+        }
+
+        if (tile.warpTarget) {
+          this.#drawWarpOverlay(pixelX, pixelY, tileSize, showEditorOverlays, nowMs);
+        }
+
+        if (showEditorOverlays) {
+          if (tile.blocksWalking) {
+            this.#drawBlockedOverlay(pixelX, pixelY, tileSize);
+          }
+          if (tile.blocksFlying) {
+            this.#drawNoFlyOverlay(pixelX, pixelY, tileSize);
+          }
+          context.strokeStyle = "rgba(148, 163, 184, 0.25)";
+          context.lineWidth = 1;
+          context.strokeRect(pixelX, pixelY, tileSize, tileSize);
+        }
+      }
+    }
+  }
+
+  #drawWarpOverlay(pixelX, pixelY, tileSize, showEditorBadge, nowMs) {
+    const {context} = this;
+    const pulse = 0.22 + 0.1 * Math.sin(nowMs / 260);
+    const centerX = pixelX + tileSize / 2;
+    const centerY = pixelY + tileSize / 2;
+    const radius = tileSize * 0.34;
+
+    context.save();
+    context.fillStyle = `rgba(168, 85, 247, ${pulse})`;
+    context.fillRect(pixelX, pixelY, tileSize, tileSize);
+
+    context.beginPath();
+    context.arc(centerX, centerY, radius, 0, Math.PI * 2);
+    context.strokeStyle = "rgba(216, 180, 254, 0.85)";
+    context.lineWidth = 2;
+    context.stroke();
+
+    if (showEditorBadge) {
+      context.font = "bold 11px monospace";
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillStyle = "#faf5ff";
+      context.fillText("W", centerX, centerY);
+    }
+    context.restore();
+  }
+
+  #drawBlockedOverlay(pixelX, pixelY, tileSize) {
+    const {context} = this;
+    context.save();
+    context.fillStyle = "rgba(239, 68, 68, 0.24)";
+    context.fillRect(pixelX, pixelY, tileSize, tileSize);
+
+    const inset = 6;
+    context.strokeStyle = "rgba(248, 113, 113, 0.85)";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(pixelX + inset, pixelY + inset);
+    context.lineTo(pixelX + tileSize - inset, pixelY + tileSize - inset);
+    context.moveTo(pixelX + tileSize - inset, pixelY + inset);
+    context.lineTo(pixelX + inset, pixelY + tileSize - inset);
+    context.stroke();
+    context.restore();
+  }
+
+  #drawNoFlyOverlay(pixelX, pixelY, tileSize) {
+    const {context} = this;
+    context.save();
+    context.fillStyle = "rgba(56, 189, 248, 0.14)";
+    context.fillRect(pixelX, pixelY, tileSize, tileSize);
+
+    context.setLineDash([4, 3]);
+    context.strokeStyle = "rgba(56, 189, 248, 0.95)";
+    context.lineWidth = 2;
+    context.strokeRect(pixelX + 2, pixelY + 2, tileSize - 4, tileSize - 4);
+    context.restore();
+  }
+
+  #computeCardinalMask(tiles, row, column, spriteId) {
+    const height = tiles.length;
+    const width = tiles[0].length;
+    let mask = 0;
+    if (row === 0 || tiles[row - 1][column].spriteId === spriteId) mask |= 1;
+    if (column === width - 1 || tiles[row][column + 1].spriteId === spriteId) mask |= 2;
+    if (row === height - 1 || tiles[row + 1][column].spriteId === spriteId) mask |= 4;
+    if (column === 0 || tiles[row][column - 1].spriteId === spriteId) mask |= 8;
+    return mask;
+  }
+}
