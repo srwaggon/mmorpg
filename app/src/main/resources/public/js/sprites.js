@@ -99,52 +99,78 @@ export class SpriteRegistry {
     return true;
   }
 
-drawAnchored(context, spriteId, { facing, isMoving, nowMs, hitboxX, hitboxY, hitboxWidth, hitboxHeight, renderWidth, renderHeight, anchor }) {
+  drawAnchored(context, spriteId, {
+    facing,
+    isMoving,
+    nowMs,
+    hitboxX,
+    hitboxY,
+    hitboxWidth,
+    hitboxHeight,
+    renderWidth,
+    renderHeight,
+    anchor
+  }) {
     const drawWidth = (renderWidth && renderWidth > 0) ? renderWidth : hitboxWidth;
     const drawHeight = (renderHeight && renderHeight > 0) ? renderHeight : hitboxHeight;
 
     const drawX = hitboxX + (hitboxWidth - drawWidth) / 2;
     const drawY = anchor === "BOTTOM_CENTER"
-                  ? (hitboxY + hitboxHeight) - drawHeight
-                  : hitboxY + (hitboxHeight - drawHeight) / 2;
+        ? (hitboxY + hitboxHeight) - drawHeight
+        : hitboxY + (hitboxHeight - drawHeight) / 2;
 
     const bounds = { x: drawX, y: drawY, width: drawWidth, height: drawHeight };
 
-    const spriteDefinition = this.#resolveSpriteDefinition(spriteId, facing, isMoving);
-    const sheetImage = spriteDefinition ? this.imagesBySheet.get(spriteDefinition.sheet) : null;
-    if (!spriteDefinition || !sheetImage) {
+    const resolved = this.#resolveSpriteFrame(spriteId, facing, isMoving, nowMs || performance.now());
+    if (!resolved) {
       return { drewSprite: false, bounds };
     }
 
-    const frame = this.#resolveFrameRect(spriteDefinition, nowMs || performance.now());
-
+    const { sheetImage, frame } = resolved;
     context.drawImage(
-      sheetImage,
+        sheetImage,
         frame.x,
         frame.y,
         frame.width,
         frame.height,
-      Math.round(drawX),
-      Math.round(drawY),
-      drawWidth,
-      drawHeight
+        Math.round(drawX),
+        Math.round(drawY),
+        drawWidth,
+        drawHeight
     );
 
     return { drewSprite: true, bounds };
   }
 
-  #resolveSprite(spriteId, facing) {
-    if (facing) {
-      const directionalKey = `${spriteId}_${facing}`;
-      const directionalSprite = this.spritesById.get(directionalKey);
-      if (directionalSprite) {
-        return directionalSprite;
-      }
+  #resolveSpriteFrame(spriteId, facing, isMoving, nowMs) {
+    const explicitKey = this.#findExplicitOverrideKey(spriteId, facing, isMoving);
+    const definition = explicitKey
+        ? this.spritesById.get(explicitKey)
+        : this.spritesById.get(spriteId);
+
+    if (!definition) {
+      return null;
     }
-    return this.spritesById.get(spriteId) || null;
+
+    const sheetImage = this.imagesBySheet.get(definition.sheet);
+    if (!sheetImage) {
+      return null;
+    }
+
+    if (definition.directionalGrid && !explicitKey) {
+      return {
+        sheetImage,
+        frame: this.#resolveDirectionalGridFrame(definition, sheetImage, facing, isMoving, nowMs)
+      };
+    }
+
+    return {
+      sheetImage,
+      frame: this.#resolveFrameRect(definition, nowMs)
+    };
   }
 
-  #resolveSpriteDefinition(spriteId, facing, isMoving) {
+  #findExplicitOverrideKey(spriteId, facing, isMoving) {
     const candidates = [];
     if (isMoving && facing) {
       candidates.push(`${spriteId}_WALK_${facing}`);
@@ -155,27 +181,45 @@ drawAnchored(context, spriteId, { facing, isMoving, nowMs, hitboxX, hitboxY, hit
     if (facing) {
       candidates.push(`${spriteId}_${facing}`);
     }
-    candidates.push(spriteId);
-
-    for (const candidateKey of candidates) {
-      const definition = this.spritesById.get(candidateKey);
-      if (definition) {
-        return definition;
-      }
-    }
-    return null;
+    return candidates.find((key) => this.spritesById.has(key)) ?? null;
   }
 
-  #resolveFrameRect(spriteDefinition, nowMs) {
-    const frames = spriteDefinition.frames;
+  #resolveDirectionalGridFrame(definition, sheetImage, facing, isMoving, nowMs) {
+    const grid = definition.directionalGrid;
+    const frameWidth = definition.width || 16;
+    const frameHeight = definition.height || 16;
+    const originX = definition.x || 0;
+    const originY = definition.y || 0;
+
+    const directions = grid.directions || ["DOWN", "UP", "LEFT", "RIGHT"];
+    const maxRows = Math.max(1, Math.floor((sheetImage.height - originY) / frameHeight));
+    const rawRowIndex = facing ? directions.indexOf(facing) : 0;
+    const rowIndex = rawRowIndex >= 0 ? Math.min(rawRowIndex, maxRows - 1) : 0;
+
+    const maxCols = Math.max(1, Math.floor((sheetImage.width - originX) / frameWidth));
+    const walkColumns = Math.min(grid.walkColumns || maxCols, maxCols);
+    const idleColumn = Math.min(grid.idleColumn || 0, maxCols - 1);
+    const frameDurationMs = grid.frameDurationMs || definition.frameDurationMs || 150;
+
+    const columnIndex = (isMoving && walkColumns > 1)
+        ? Math.floor(nowMs / frameDurationMs) % walkColumns
+        : idleColumn;
+
+    return {
+      x: originX + columnIndex * frameWidth,
+      y: originY + rowIndex * frameHeight,
+      width: frameWidth,
+      height: frameHeight
+    };
+  }
+
+  #resolveFrameRect(definition, nowMs) {
+    const frames = definition.frames;
     if (!frames || frames.length === 0) {
-      return spriteDefinition;
+      return definition;
     }
-    const frameDurationMs = spriteDefinition.frameDuration || 150;
+    const frameDurationMs = definition.frameDurationMs || definition.frameDuration || 150;
     const frameIndex = Math.floor(nowMs / frameDurationMs) % frames.length;
     return frames[frameIndex];
   }
-
-
-
 }

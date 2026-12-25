@@ -32,59 +32,30 @@
       ]
     },
 
-    "girl": { "sheet": "girl", "x": 0, "y": 32, "width": 16, "height": 16 },
-    "girl_WALK_DOWN": { "sheet": "girl",
-      "frameDurationMs": 140,
-      "frames": [
-        { "x": 0, "y": 32, "width": 16, "height": 16 },
-        { "x": 16,  "y": 32, "width": 16, "height": 16 }
-      ]},
-    "girl_WALK_UP":   { "sheet": "girl",
-      "frameDurationMs": 140,
-      "frames": [
-        { "x": 0, "y": 0, "width": 16, "height": 16 },
-        { "x": 16,  "y": 0, "width": 16, "height": 16 }
-      ]},
-    "girl_WALK_LEFT": { "sheet": "girl",
-      "frameDurationMs": 140,
-      "frames": [
-        { "x": 0, "y": 48, "width": 16, "height": 16 },
-        { "x": 16,  "y": 48, "width": 16, "height": 16 }
-      ]},
-    "girl_WALK_RIGHT":{ "sheet": "girl",
-      "frameDurationMs": 140,
-      "frames": [
-        { "x": 0, "y": 16, "width": 16, "height": 16 },
-        { "x": 16,  "y": 16, "width": 16, "height": 16 }
-      ]},
+    "girl": {
+      "sheet": "girl",
+      "width": 16,
+      "height": 16,
+      "directionalGrid": {
+        "directions": ["DOWN", "UP", "LEFT", "RIGHT"],
+        "walkColumns": 2,
+        "frameDurationMs": 140
+      }
+    },
 
-    "rabbit": { "sheet": "rabbit", "x": 0, "y": 32, "width": 16, "height": 16 },
-    "rabbit_WALK_DOWN": { "sheet": "rabbit",
-      "frameDurationMs": 140,
-      "frames": [
-        { "x": 0, "y": 32, "width": 16, "height": 16 },
-        { "x": 16,  "y": 32, "width": 16, "height": 16 }
-      ]},
-    "rabbit_WALK_UP":   { "sheet": "rabbit",
-      "frameDurationMs": 140,
-      "frames": [
-        { "x": 0, "y": 0, "width": 16, "height": 16 },
-        { "x": 16,  "y": 0, "width": 16, "height": 16 }
-      ]},
-    "rabbit_WALK_LEFT": { "sheet": "rabbit",
-      "frameDurationMs": 140,
-      "frames": [
-        { "x": 0, "y": 48, "width": 16, "height": 16 },
-        { "x": 16,  "y": 48, "width": 16, "height": 16 }
-      ]},
-    "rabbit_WALK_RIGHT":{ "sheet": "rabbit",
-      "frameDurationMs": 140,
-      "frames": [
-        { "x": 0, "y": 16, "width": 16, "height": 16 },
-        { "x": 16,  "y": 16, "width": 16, "height": 16 }
-      ]},
+    "rabbit": {
+      "sheet": "rabbit",
+      "width": 16,
+      "height": 16,
+      "directionalGrid": {
+        "directions": ["DOWN", "UP", "LEFT", "RIGHT"],
+        "walkColumns": 2,
+        "frameDurationMs": 140
+      }
+    },
 
-    "slime_blue": { "sheet": "slime_blue",
+    "slime_blue": {
+      "sheet": "slime_blue",
       "frameDurationMs": 220,
       "frames": [
         { "x": 0,  "y": 0, "width": 16, "height": 16 },
