@@ -544,6 +544,11 @@ export class CanvasRenderer {
       actionHint = "LMB: No-Fly | RMB: Clear";
     } else if (editor.activeBrush.mode === "sprite") {
       actionHint = `LMB: Set Sprite (${editor.selectedSpriteId})`;
+    } else if (editor.activeBrush.mode === "preset") {
+      const {name, blocksWalking, blocksFlying} = editor.activePreset;
+      const flags = [blocksWalking ? "BLK" : null, blocksFlying ? "FLY" : null].filter(Boolean);
+      const flagText = flags.length > 0 ? ` [${flags.join("+")}]` : " [open]";
+      actionHint = `LMB: Stamp ${name}${flagText}`;
     }
 
     context.fillStyle = "rgba(15, 23, 42, 0.85)";

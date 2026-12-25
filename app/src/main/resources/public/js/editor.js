@@ -5,7 +5,8 @@ export class MapEditor {
     getCurrentMap,
     onSetTileWarp,
     onSetTileProperties,
-    onSampleSprite
+    onSampleSprite,
+    onSamplePreset
   }) {
     this.canvas = canvas;
     this.enabled = false;
@@ -14,15 +15,23 @@ export class MapEditor {
       {id: "block", label: "Block", mode: "block"},
       {id: "nofly", label: "No-Fly", mode: "nofly"},
       {id: "warp", label: "Warp", mode: "warp"},
+      {id: "preset", label: "Preset", mode: "preset"},
     ];
     this.selectedBrushIndex = 0;
     this.selectedSpriteId = "grass";
+    this.activePreset = {
+      name: "Custom",
+      spriteId: "grass",
+      blocksWalking: false,
+      blocksFlying: false,
+    };
     this.hoveredTile = null;
     this.isPainting = false;
     this.paintBlockingValue = true;
     this.lastPaintedKey = null;
     this.onToggleEnabled = null;
     this.onSampleSprite = onSampleSprite ?? null;
+    this.onSamplePreset = onSamplePreset ?? null;
 
     window.addEventListener("keydown", (keyboardEvent) => {
       if (!isJoined()) {
@@ -122,7 +131,20 @@ export class MapEditor {
     }
   }
 
-  #sampleTileAtCursor(mouseEvent, screenToWorld, getCurrentMap) {
+  selectPreset(preset) {
+    this.activePreset = {
+      name: preset.name || preset.spriteId || "Preset",
+      spriteId: preset.spriteId,
+      blocksWalking: Boolean(preset.blocksWalking),
+      blocksFlying: Boolean(preset.blocksFlying),
+    };
+    const presetBrushIndex = this.brushes.findIndex((brush) => brush.mode === "preset");
+    if (presetBrushIndex !== -1) {
+      this.selectedBrushIndex = presetBrushIndex;
+    }
+  }
+
+  #sampleTileAtCursor(mouseEvent, screenToWorld, getCurrentMap, includeCollisionFlags) {
     const currentMap = getCurrentMap();
     if (!currentMap) {
       return;
@@ -133,6 +155,18 @@ export class MapEditor {
     const tileY = Math.floor(worldY / currentMap.tileSize);
     const sampledTile = currentMap.tiles[tileY]?.[tileX];
     if (!sampledTile?.spriteId) {
+      return;
+    }
+
+    if (includeCollisionFlags) {
+      const sampledPreset = {
+        name: `${sampledTile.spriteId} (sampled)`,
+        spriteId: sampledTile.spriteId,
+        blocksWalking: Boolean(sampledTile.blocksWalking),
+        blocksFlying: Boolean(sampledTile.blocksFlying),
+      };
+      this.selectPreset(sampledPreset);
+      this.onSamplePreset?.(sampledPreset);
       return;
     }
 
@@ -241,6 +275,16 @@ export class MapEditor {
       if (key !== this.lastPaintedKey) {
         this.lastPaintedKey = key;
         onSetTileProperties(tileX, tileY, {blocksFlying: this.paintBlockingValue});
+      }
+      return;
+    }
+
+    if (brush.mode === "preset") {
+      const {spriteId, blocksWalking, blocksFlying} = this.activePreset;
+      const key = `${tileX},${tileY}:preset:${spriteId}:${blocksWalking}:${blocksFlying}`;
+      if (key !== this.lastPaintedKey) {
+        this.lastPaintedKey = key;
+        onSetTileProperties(tileX, tileY, {spriteId, blocksWalking, blocksFlying});
       }
     }
   }

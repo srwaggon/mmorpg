@@ -44,6 +44,8 @@ function findActor(actorId, actors) {
   return actors.find(actor => actor.id === actorId);
 }
 
+
+
 const network = new GameNetwork(
     {
       onWelcome: (message) => {
@@ -98,6 +100,8 @@ const network = new GameNetwork(
       },
     });
 
+
+
 const editor = new MapEditor(canvas, {
   isJoined: () =>
       playerActorId !== null && !chat.isTyping,
@@ -111,9 +115,14 @@ const editor = new MapEditor(canvas, {
       network.sendSetTileProperties(tileX, tileY, tileProperties)
 });
 
+
+
 const spritePaletteDrawer = new SpritePaletteDrawer(sprites, {
   onSelectSprite: (spriteId) => {
     editor.selectSprite(spriteId);
+  },
+  onSelectPreset: (preset) => {
+    editor.selectPreset(preset);
   },
 });
 spritePaletteDrawer.setSelectedSprite(editor.selectedSpriteId);
@@ -123,6 +132,10 @@ editor.onToggleEnabled = (enabled) => {
 editor.onSampleSprite = (spriteId) => {
   spritePaletteDrawer.setSelectedSprite(spriteId);
 };
+editor.onSamplePreset = (sampledPreset) => {
+  spritePaletteDrawer.syncSampledPreset(sampledPreset);
+};
+
 
 
 new InputController(canvas, {
@@ -139,6 +152,8 @@ new InputController(canvas, {
   screenToWorld: (screenX, screenY) => camera.screenToWorld(screenX, screenY),
 });
 
+
+
 loginForm.addEventListener("submit", (submitEvent) => {
   submitEvent.preventDefault();
   const chosenName = playerNameInput.value.trim();
@@ -150,6 +165,9 @@ loginForm.addEventListener("submit", (submitEvent) => {
   localStorage.setItem(STORAGE_KEY_PLAYER_NAME, chosenName);
   network.sendJoin(chosenName);
 });
+
+
+
 
 function renderFrame(nowMs) {
   effects.update(nowMs);
