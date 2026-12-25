@@ -1,0 +1,220 @@
+.sprite-palette-drawer {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    width: 256px;
+    max-height: calc(100vh - 64px);
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    border-radius: 6px;
+    color: #f8fafc;
+    font-family: monospace;
+    font-size: 12px;
+    z-index: 20;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    user-select: none;
+}
+
+.sprite-palette-drawer.is-open {
+    display: flex;
+}
+
+.sprite-palette-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #facc15;
+    font-weight: bold;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    padding-bottom: 4px;
+}
+
+.sprite-palette-preset-form {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px;
+    background: rgba(30, 41, 59, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 4px;
+}
+
+.sprite-palette-preset-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+}
+
+.sprite-palette-input {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 6px;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 11px;
+}
+
+.sprite-palette-save-btn {
+    padding: 4px 8px;
+    background: rgba(250, 204, 21, 0.2);
+    border: 1px solid #facc15;
+    border-radius: 4px;
+    color: #facc15;
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.sprite-palette-save-btn:hover {
+    background: rgba(250, 204, 21, 0.32);
+}
+
+.sprite-palette-preset-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 120px;
+    overflow-y: auto;
+}
+
+.sprite-palette-preset-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    background: rgba(30, 41, 59, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 4px;
+    color: #e2e8f0;
+    cursor: pointer;
+    font-family: monospace;
+    font-size: 11px;
+}
+
+.sprite-palette-preset-item:hover {
+    border-color: rgba(250, 204, 21, 0.6);
+}
+
+.sprite-palette-preset-item.is-selected {
+    border-color: #facc15;
+    background: rgba(250, 204, 21, 0.18);
+    color: #facc15;
+    font-weight: bold;
+}
+
+.sprite-palette-preset-meta {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+}
+
+.sprite-palette-badges {
+    display: flex;
+    gap: 3px;
+    font-size: 9px;
+}
+
+.sprite-palette-badge {
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-weight: bold;
+}
+
+.sprite-palette-badge--block {
+    background: rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+}
+
+.sprite-palette-badge--nofly {
+    background: rgba(56, 189, 248, 0.3);
+    color: #7dd3fc;
+}
+
+.sprite-palette-delete-btn {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-family: monospace;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 0 3px;
+}
+
+.sprite-palette-delete-btn:hover {
+    color: #f87171;
+}
+
+.sprite-palette-select {
+    width: 100%;
+    padding: 5px 6px;
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.sprite-palette-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.sprite-palette-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 4px;
+    background: rgba(30, 41, 59, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 4px;
+    color: #e2e8f0;
+    cursor: pointer;
+    font-family: monospace;
+    font-size: 10px;
+    text-align: center;
+    word-break: break-all;
+}
+
+.sprite-palette-item:hover {
+    border-color: rgba(250, 204, 21, 0.6);
+    background: rgba(51, 65, 85, 0.9);
+}
+
+.sprite-palette-item.is-selected {
+    border-color: #facc15;
+    background: rgba(250, 204, 21, 0.18);
+    color: #facc15;
+    font-weight: bold;
+}
+
+.sprite-palette-thumb {
+    width: 36px;
+    height: 36px;
+    image-rendering: pixelated;
+    background: #0f172a;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.sprite-palette-thumb--small {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}

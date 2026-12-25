@@ -1,37 +1,16 @@
 export class MapEditor {
-  constructor(canvas, {
+  constructor(canvas, editorState, {
     isJoined,
     screenToWorld,
     getCurrentMap,
     onSetTileWarp,
-    onSetTileProperties,
-    onSampleSprite,
-    onSamplePreset
+    onSetTileProperties
   }) {
     this.canvas = canvas;
-    this.enabled = false;
-    this.brushes = [
-      {id: "sprite", label: "Sprite", mode: "sprite"},
-      {id: "block", label: "Block", mode: "block"},
-      {id: "nofly", label: "No-Fly", mode: "nofly"},
-      {id: "warp", label: "Warp", mode: "warp"},
-      {id: "preset", label: "Preset", mode: "preset"},
-    ];
-    this.selectedBrushIndex = 0;
-    this.selectedSpriteId = "grass";
-    this.activePreset = {
-      name: "Custom",
-      spriteId: "grass",
-      blocksWalking: false,
-      blocksFlying: false,
-    };
-    this.hoveredTile = null;
+    this.state = editorState;
     this.isPainting = false;
     this.paintBlockingValue = true;
     this.lastPaintedKey = null;
-    this.onToggleEnabled = null;
-    this.onSampleSprite = onSampleSprite ?? null;
-    this.onSamplePreset = onSamplePreset ?? null;
 
     window.addEventListener("keydown", (keyboardEvent) => {
       if (!isJoined()) {
@@ -39,52 +18,49 @@ export class MapEditor {
       }
 
       if (keyboardEvent.code === "KeyE") {
-        this.enabled = !this.enabled;
         this.isPainting = false;
         this.lastPaintedKey = null;
-        this.onToggleEnabled?.(this.enabled);
+        this.state.toggleEnabled();
         return;
       }
 
-      if (!this.enabled) {
+      if (!this.state.enabled) {
         return;
       }
 
       if (keyboardEvent.code.startsWith("Digit")) {
         const index = Number(keyboardEvent.code.replace("Digit", "")) - 1;
-        if (index >= 0 && index < this.brushes.length) {
-          this.selectedBrushIndex = index;
-        }
+        this.state.selectBrushIndex(index);
       }
     });
 
     canvas.addEventListener("mousemove", (mouseEvent) => {
-      if (!this.enabled || !isJoined()) {
-        this.hoveredTile = null;
+      if (!this.state.enabled || !isJoined()) {
+        this.state.setHoveredTile(null);
         return;
       }
       this.#updateHoverAndPaint(mouseEvent, screenToWorld, getCurrentMap, onSetTileProperties);
     });
 
     canvas.addEventListener("auxclick", (mouseEvent) => {
-      if (this.enabled && mouseEvent.button === 1) {
+      if (this.state.enabled && mouseEvent.button === 1) {
         mouseEvent.preventDefault();
       }
     });
 
     canvas.addEventListener("mousedown", (mouseEvent) => {
-      if (!this.enabled || !isJoined()) {
+      if (!this.state.enabled || !isJoined()) {
         return;
       }
 
       const isEyedropperClick = mouseEvent.button === 1 || (mouseEvent.button === 0 && mouseEvent.altKey);
       if (isEyedropperClick) {
         mouseEvent.preventDefault();
-        this.#sampleTileAtCursor(mouseEvent, screenToWorld, getCurrentMap);
+        this.#sampleTileAtCursor(mouseEvent, screenToWorld, getCurrentMap, mouseEvent.shiftKey);
         return;
       }
 
-      const brush = this.activeBrush;
+      const brush = this.state.activeBrush;
       if (brush.mode === "warp") {
         this.#handleWarpToolClick(mouseEvent, screenToWorld, getCurrentMap, onSetTileWarp);
         return;
@@ -115,34 +91,17 @@ export class MapEditor {
     });
 
     canvas.addEventListener("mouseleave", () => {
-      this.hoveredTile = null;
+      this.state.setHoveredTile(null);
     });
   }
 
-  get activeBrush() {
-    return this.brushes[this.selectedBrushIndex];
-  }
-
-  selectSprite(spriteId) {
-    this.selectedSpriteId = spriteId;
-    const spriteBrushIndex = this.brushes.findIndex((brush) => brush.mode === "sprite");
-    if (spriteBrushIndex !== -1) {
-      this.selectedBrushIndex = spriteBrushIndex;
-    }
-  }
-
-  selectPreset(preset) {
-    this.activePreset = {
-      name: preset.name || preset.spriteId || "Preset",
-      spriteId: preset.spriteId,
-      blocksWalking: Boolean(preset.blocksWalking),
-      blocksFlying: Boolean(preset.blocksFlying),
-    };
-    const presetBrushIndex = this.brushes.findIndex((brush) => brush.mode === "preset");
-    if (presetBrushIndex !== -1) {
-      this.selectedBrushIndex = presetBrushIndex;
-    }
-  }
+  get enabled() { return this.state.enabled; }
+  get brushes() { return this.state.brushes; }
+  get selectedBrushIndex() { return this.state.selectedBrushIndex; }
+  get activeBrush() { return this.state.activeBrush; }
+  get selectedSpriteId() { return this.state.selectedSpriteId; }
+  get activePreset() { return this.state.activePreset; }
+  get hoveredTile() { return this.state.hoveredTile; }
 
   #sampleTileAtCursor(mouseEvent, screenToWorld, getCurrentMap, includeCollisionFlags) {
     const currentMap = getCurrentMap();
@@ -159,19 +118,16 @@ export class MapEditor {
     }
 
     if (includeCollisionFlags) {
-      const sampledPreset = {
+      this.state.selectPreset({
         name: `${sampledTile.spriteId} (sampled)`,
         spriteId: sampledTile.spriteId,
         blocksWalking: Boolean(sampledTile.blocksWalking),
         blocksFlying: Boolean(sampledTile.blocksFlying),
-      };
-      this.selectPreset(sampledPreset);
-      this.onSamplePreset?.(sampledPreset);
+      });
       return;
     }
 
-    this.selectSprite(sampledTile.spriteId);
-    this.onSampleSprite?.(sampledTile.spriteId, sampledTile);
+    this.state.selectSprite(sampledTile.spriteId);
   }
 
   #handleWarpToolClick(mouseEvent, screenToWorld, getCurrentMap, onSetTileWarp) {
@@ -236,27 +192,28 @@ export class MapEditor {
 
     if (tileY < 0 || tileY >= currentMap.tiles.length || tileX < 0 || tileX
         >= currentMap.tiles[0].length) {
-      this.hoveredTile = null;
+      this.state.setHoveredTile(null);
       return;
     }
 
-    this.hoveredTile = {
+    this.state.setHoveredTile({
       tileX,
       tileY,
       worldX: Math.round(worldX),
       worldY: Math.round(worldY),
-    };
+    });
 
     if (!this.isPainting || !onSetTileProperties) {
       return;
     }
 
-    const brush = this.activeBrush;
+    const brush = this.state.activeBrush;
     if (brush.mode === "sprite") {
-      const key = `${tileX},${tileY}:sprite:${this.selectedSpriteId}`;
+      const spriteId = this.state.selectedSpriteId;
+      const key = `${tileX},${tileY}:sprite:${spriteId}`;
       if (key !== this.lastPaintedKey) {
         this.lastPaintedKey = key;
-        onSetTileProperties(tileX, tileY, {spriteId: this.selectedSpriteId});
+        onSetTileProperties(tileX, tileY, {spriteId});
       }
       return;
     }
@@ -280,7 +237,7 @@ export class MapEditor {
     }
 
     if (brush.mode === "preset") {
-      const {spriteId, blocksWalking, blocksFlying} = this.activePreset;
+      const {spriteId, blocksWalking, blocksFlying} = this.state.activePreset;
       const key = `${tileX},${tileY}:preset:${spriteId}:${blocksWalking}:${blocksFlying}`;
       if (key !== this.lastPaintedKey) {
         this.lastPaintedKey = key;

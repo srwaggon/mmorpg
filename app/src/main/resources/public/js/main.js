@@ -9,6 +9,8 @@ import {MapEditor} from "./editor.js";
 import {ChatController} from "./chat.js";
 import {SpeechBubbleStore} from "./speechBubbles.js";
 import {SpritePaletteDrawer} from "./spritePalette.js";
+import {EditorState} from "./editor/editorState.js";
+import {PresetStorage} from "./editor/presetStorage.js";
 
 const STORAGE_KEY_PLAYER_NAME = "mini_mmorpg_player_name";
 
@@ -43,7 +45,6 @@ playerNameInput.focus();
 function findActor(actorId, actors) {
   return actors.find(actor => actor.id === actorId);
 }
-
 
 
 const network = new GameNetwork(
@@ -101,41 +102,22 @@ const network = new GameNetwork(
     });
 
 
+const editorState = new EditorState();
+const presetStorage = new PresetStorage();
 
-const editor = new MapEditor(canvas, {
-  isJoined: () =>
-      playerActorId !== null && !chat.isTyping,
-  screenToWorld: (screenX, screenY) =>
-      camera.screenToWorld(screenX, screenY),
-  getCurrentMap: () =>
-      currentMap,
+
+const editor = new MapEditor(canvas, editorState, {
+  isJoined: () => playerActorId !== null && !chat.isTyping,
+  screenToWorld: (screenX, screenY) => camera.screenToWorld(screenX, screenY),
+  getCurrentMap: () => currentMap,
   onSetTileWarp: (tileX, tileY, targetMapId, targetTileX, targetTileY) =>
       network.sendSetTileWarp(tileX, tileY, targetMapId, targetTileX, targetTileY),
-  onSetTileProperties: (tileX, tileY, tileProperties) =>
-      network.sendSetTileProperties(tileX, tileY, tileProperties)
+  onSetTileProperties: (tileX, tileY, properties) =>
+      network.sendSetTileProperties(tileX, tileY, properties)
 });
 
 
-
-const spritePaletteDrawer = new SpritePaletteDrawer(sprites, {
-  onSelectSprite: (spriteId) => {
-    editor.selectSprite(spriteId);
-  },
-  onSelectPreset: (preset) => {
-    editor.selectPreset(preset);
-  },
-});
-spritePaletteDrawer.setSelectedSprite(editor.selectedSpriteId);
-editor.onToggleEnabled = (enabled) => {
-  spritePaletteDrawer.setVisible(enabled);
-};
-editor.onSampleSprite = (spriteId) => {
-  spritePaletteDrawer.setSelectedSprite(spriteId);
-};
-editor.onSamplePreset = (sampledPreset) => {
-  spritePaletteDrawer.syncSampledPreset(sampledPreset);
-};
-
+new SpritePaletteDrawer(sprites, editorState, presetStorage);
 
 
 new InputController(canvas, {
@@ -153,7 +135,6 @@ new InputController(canvas, {
 });
 
 
-
 loginForm.addEventListener("submit", (submitEvent) => {
   submitEvent.preventDefault();
   const chosenName = playerNameInput.value.trim();
@@ -165,8 +146,6 @@ loginForm.addEventListener("submit", (submitEvent) => {
   localStorage.setItem(STORAGE_KEY_PLAYER_NAME, chosenName);
   network.sendJoin(chosenName);
 });
-
-
 
 
 function renderFrame(nowMs) {
