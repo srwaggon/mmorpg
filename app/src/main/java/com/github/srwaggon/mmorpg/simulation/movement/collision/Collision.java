@@ -1,9 +1,9 @@
-package com.github.srwaggon.mmorpg.simulation;
+package com.github.srwaggon.mmorpg.simulation.movement.collision;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.world.GameState;
-import com.github.srwaggon.mmorpg.world.Tile;
-import com.github.srwaggon.mmorpg.world.TileMap;
+import com.github.srwaggon.mmorpg.world.map.tile.Tile;
+import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
 
 import java.util.HashSet;
 import java.util.List;

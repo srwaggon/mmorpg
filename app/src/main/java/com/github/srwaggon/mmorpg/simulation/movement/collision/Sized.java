@@ -1,5 +1,6 @@
-package com.github.srwaggon.mmorpg.simulation;
+package com.github.srwaggon.mmorpg.simulation.movement.collision;
 
+import com.github.srwaggon.mmorpg.simulation.movement.Positioned;
 import com.github.srwaggon.mmorpg.utilities.Distance;
 
 import java.util.Objects;

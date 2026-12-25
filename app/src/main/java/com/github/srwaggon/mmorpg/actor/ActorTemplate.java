@@ -2,7 +2,7 @@ package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
 import com.github.srwaggon.mmorpg.persistence.Identifiable;
-import com.github.srwaggon.mmorpg.simulation.MovementStyle;
+import com.github.srwaggon.mmorpg.simulation.movement.MovementStyle;
 
 public class ActorTemplate implements Identifiable<String> {
   private String id;

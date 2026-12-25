@@ -1,11 +1,11 @@
 package com.github.srwaggon.mmorpg.combat;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
-import com.github.srwaggon.mmorpg.simulation.Collision;
+import com.github.srwaggon.mmorpg.simulation.movement.collision.Collision;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
-import com.github.srwaggon.mmorpg.world.Tile;
-import com.github.srwaggon.mmorpg.world.TileMap;
+import com.github.srwaggon.mmorpg.world.map.tile.Tile;
+import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
 
 import java.util.ArrayList;
 import java.util.List;

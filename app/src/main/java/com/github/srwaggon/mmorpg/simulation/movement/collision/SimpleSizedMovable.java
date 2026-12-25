@@ -1,4 +1,4 @@
-package com.github.srwaggon.mmorpg.simulation;
+package com.github.srwaggon.mmorpg.simulation.movement.collision;
 
 import java.util.Objects;
 

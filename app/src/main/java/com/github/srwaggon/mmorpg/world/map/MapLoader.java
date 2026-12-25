@@ -1,9 +1,14 @@
-package com.github.srwaggon.mmorpg.world;
+package com.github.srwaggon.mmorpg.world.map;
 
 import com.github.srwaggon.mmorpg.actor.ActorFactory;
 import com.github.srwaggon.mmorpg.actor.ActorSpawn;
 import com.github.srwaggon.mmorpg.actor.ActorTemplate;
 import com.github.srwaggon.mmorpg.persistence.Repository;
+import com.github.srwaggon.mmorpg.world.CardinalDirection;
+import com.github.srwaggon.mmorpg.world.GameState;
+import com.github.srwaggon.mmorpg.world.WorldAtlas;
+import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
+import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
 
 import java.util.Optional;
 

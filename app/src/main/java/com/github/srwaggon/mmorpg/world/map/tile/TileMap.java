@@ -1,4 +1,7 @@
-package com.github.srwaggon.mmorpg.world;
+package com.github.srwaggon.mmorpg.world.map.tile;
+
+import com.github.srwaggon.mmorpg.world.CardinalDirection;
+import com.github.srwaggon.mmorpg.world.WorldCoordinate;
 
 import org.jspecify.annotations.NonNull;
 

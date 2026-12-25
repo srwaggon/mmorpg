@@ -4,7 +4,7 @@ import com.github.srwaggon.mmorpg.actor.PlayerSessionManager;
 import com.github.srwaggon.mmorpg.simulation.Broadcaster;
 import com.github.srwaggon.mmorpg.social.ChatDeliveredEvent;
 import com.github.srwaggon.mmorpg.world.GameState;
-import com.github.srwaggon.mmorpg.world.TileMap;
+import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
 
 import java.util.HashMap;
 import java.util.List;

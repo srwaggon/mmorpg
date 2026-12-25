@@ -1,7 +1,14 @@
-package com.github.srwaggon.mmorpg.world;
+package com.github.srwaggon.mmorpg.world.map;
 
 import com.github.srwaggon.mmorpg.actor.ActorSpawn;
 import com.github.srwaggon.mmorpg.persistence.Identifiable;
+import com.github.srwaggon.mmorpg.world.CardinalDirection;
+import com.github.srwaggon.mmorpg.world.WarpData;
+import com.github.srwaggon.mmorpg.world.WarpTarget;
+import com.github.srwaggon.mmorpg.world.WorldCoordinate;
+import com.github.srwaggon.mmorpg.world.map.tile.Tile;
+import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
+import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
 
 import java.util.ArrayList;
 import java.util.List;

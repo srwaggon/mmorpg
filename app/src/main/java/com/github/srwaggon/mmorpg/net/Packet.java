@@ -6,7 +6,7 @@ import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.actor.SpriteAnchor;
 import com.github.srwaggon.mmorpg.combat.Projectile;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
-import com.github.srwaggon.mmorpg.world.Tile;
+import com.github.srwaggon.mmorpg.world.map.tile.Tile;
 import com.github.srwaggon.mmorpg.world.WorldCoordinate;
 
 import java.util.List;

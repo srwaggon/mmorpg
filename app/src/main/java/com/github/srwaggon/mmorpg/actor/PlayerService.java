@@ -3,8 +3,8 @@ package com.github.srwaggon.mmorpg.actor;
 import com.github.srwaggon.mmorpg.actor.controller.ActorController;
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
 import com.github.srwaggon.mmorpg.persistence.Repository;
-import com.github.srwaggon.mmorpg.simulation.Collision;
-import com.github.srwaggon.mmorpg.simulation.MovementStyle;
+import com.github.srwaggon.mmorpg.simulation.movement.collision.Collision;
+import com.github.srwaggon.mmorpg.simulation.movement.MovementStyle;
 import com.github.srwaggon.mmorpg.world.GameState;
 
 import org.jspecify.annotations.NonNull;

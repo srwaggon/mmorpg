@@ -1,5 +1,7 @@
 package com.github.srwaggon.mmorpg.world;
 
+import com.github.srwaggon.mmorpg.world.map.tile.Tile;
+
 import java.util.ArrayList;
 import java.util.List;
 

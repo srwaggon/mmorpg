@@ -1,4 +1,11 @@
-package com.github.srwaggon.mmorpg.world;
+package com.github.srwaggon.mmorpg.world.map;
+
+import com.github.srwaggon.mmorpg.world.GameState;
+import com.github.srwaggon.mmorpg.world.WarpTarget;
+import com.github.srwaggon.mmorpg.world.map.tile.Tile;
+import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
+import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
+import com.github.srwaggon.mmorpg.world.map.tile.TileTemplate;
 
 import java.util.Optional;
 

@@ -1,4 +1,4 @@
-package com.github.srwaggon.mmorpg.simulation;
+package com.github.srwaggon.mmorpg.simulation.movement.collision;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;

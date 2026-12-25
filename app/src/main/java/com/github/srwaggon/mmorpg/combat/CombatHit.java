@@ -1,7 +1,7 @@
 package com.github.srwaggon.mmorpg.combat;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
-import com.github.srwaggon.mmorpg.simulation.Knockback;
+import com.github.srwaggon.mmorpg.simulation.movement.collision.Knockback;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
 

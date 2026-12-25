@@ -1,6 +1,9 @@
-package com.github.srwaggon.mmorpg.world;
+package com.github.srwaggon.mmorpg.world.map;
 
 import com.github.srwaggon.mmorpg.persistence.Repository;
+import com.github.srwaggon.mmorpg.world.WarpData;
+import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
+import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
 
 import java.util.EnumMap;
 

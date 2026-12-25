@@ -7,7 +7,7 @@ public record WorldCoordinate(String worldId, int x, int y) {
     return new WorldCoordinate(this.worldId, this.x + direction.stepX, this.y + direction.stepY);
   }
 
-  @NonNull String stringId() {
+  public @NonNull String stringId() {
     return String.format("%s_%d_%d", worldId(), x(), y());
   }
 }

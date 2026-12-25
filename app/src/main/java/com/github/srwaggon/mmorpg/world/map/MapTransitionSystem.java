@@ -1,10 +1,13 @@
-package com.github.srwaggon.mmorpg.world;
+package com.github.srwaggon.mmorpg.world.map;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.combat.Projectile;
-import com.github.srwaggon.mmorpg.simulation.Movable;
-import com.github.srwaggon.mmorpg.simulation.Sized;
-import com.github.srwaggon.mmorpg.simulation.SizedMovable;
+import com.github.srwaggon.mmorpg.simulation.movement.Movable;
+import com.github.srwaggon.mmorpg.simulation.movement.collision.Sized;
+import com.github.srwaggon.mmorpg.simulation.movement.collision.SizedMovable;
+import com.github.srwaggon.mmorpg.world.CardinalDirection;
+import com.github.srwaggon.mmorpg.world.GameState;
+import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
 
 import java.util.Optional;
 

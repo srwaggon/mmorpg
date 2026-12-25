@@ -1,11 +1,12 @@
-package com.github.srwaggon.mmorpg.simulation;
+package com.github.srwaggon.mmorpg.simulation.movement;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.github.srwaggon.mmorpg.actor.Actor;
+import com.github.srwaggon.mmorpg.simulation.movement.collision.Collision;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
-import com.github.srwaggon.mmorpg.world.TileMap;
+import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
 
 public sealed interface MovementStyle
     permits MovementStyle.WalkingMovement, MovementStyle.StationaryMovement {

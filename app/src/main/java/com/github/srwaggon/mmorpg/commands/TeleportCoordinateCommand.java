@@ -5,7 +5,7 @@ import com.github.srwaggon.mmorpg.simulation.TeleportDestination;
 import com.github.srwaggon.mmorpg.simulation.TeleportService;
 import com.github.srwaggon.mmorpg.social.ChatService;
 import com.github.srwaggon.mmorpg.world.GameState;
-import com.github.srwaggon.mmorpg.world.TileMap;
+import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
 import com.github.srwaggon.mmorpg.world.WorldCoordinate;
 
 import java.util.List;

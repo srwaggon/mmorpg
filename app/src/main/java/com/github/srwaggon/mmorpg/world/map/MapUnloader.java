@@ -1,6 +1,7 @@
-package com.github.srwaggon.mmorpg.world;
+package com.github.srwaggon.mmorpg.world.map;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
+import com.github.srwaggon.mmorpg.world.GameState;
 
 import java.util.List;
 import java.util.Set;

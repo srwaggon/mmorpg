@@ -2,8 +2,8 @@ package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.actor.controller.ActorController;
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
-import com.github.srwaggon.mmorpg.simulation.MovementStyle;
-import com.github.srwaggon.mmorpg.simulation.SizedMovable;
+import com.github.srwaggon.mmorpg.simulation.movement.MovementStyle;
+import com.github.srwaggon.mmorpg.simulation.movement.collision.SizedMovable;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
 

@@ -9,7 +9,7 @@ import com.github.srwaggon.mmorpg.social.ChatService;
 import com.github.srwaggon.mmorpg.utilities.Identities;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
-import com.github.srwaggon.mmorpg.world.MapEditorService;
+import com.github.srwaggon.mmorpg.world.map.MapEditorService;
 
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;

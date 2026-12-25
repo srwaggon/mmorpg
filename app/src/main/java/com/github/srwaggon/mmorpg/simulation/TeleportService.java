@@ -2,9 +2,9 @@ package com.github.srwaggon.mmorpg.simulation;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.world.GameState;
-import com.github.srwaggon.mmorpg.world.MapGenerator;
-import com.github.srwaggon.mmorpg.world.PlayerMapChangedEvent;
-import com.github.srwaggon.mmorpg.world.TileMap;
+import com.github.srwaggon.mmorpg.world.map.MapGenerator;
+import com.github.srwaggon.mmorpg.world.map.PlayerMapChangedEvent;
+import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
 
 import java.time.Clock;
 import java.util.Optional;

@@ -6,8 +6,8 @@ import com.github.srwaggon.mmorpg.commands.CommandChain;
 import com.github.srwaggon.mmorpg.net.Packet;
 import com.github.srwaggon.mmorpg.social.ChatService;
 import com.github.srwaggon.mmorpg.world.GameState;
-import com.github.srwaggon.mmorpg.world.MapEditorService;
-import com.github.srwaggon.mmorpg.world.TileMap;
+import com.github.srwaggon.mmorpg.world.map.MapEditorService;
+import com.github.srwaggon.mmorpg.world.map.tile.TileMap;
 
 import java.time.Clock;
 import java.util.Optional;
