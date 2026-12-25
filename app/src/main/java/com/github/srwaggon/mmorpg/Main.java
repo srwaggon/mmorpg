@@ -7,6 +7,7 @@ import com.github.srwaggon.mmorpg.actor.ActorTemplate;
 import com.github.srwaggon.mmorpg.actor.PlayerProfile;
 import com.github.srwaggon.mmorpg.actor.PlayerService;
 import com.github.srwaggon.mmorpg.actor.PlayerSessionManager;
+import com.github.srwaggon.mmorpg.actor.RespawnSystem;
 import com.github.srwaggon.mmorpg.combat.MeleeResolver;
 import com.github.srwaggon.mmorpg.combat.ProjectileSystem;
 import com.github.srwaggon.mmorpg.combat.TargetingPolicy;
@@ -83,6 +84,7 @@ public class Main {
     MapTransitionSystem mapTransitionSystem = new MapTransitionSystem(mapGenerator);
     TeleportService teleportService = new TeleportService(mapGenerator, clock);
     WarpTileSystem warpTileSystem = new WarpTileSystem(teleportService);
+    RespawnSystem respawnSystem = new RespawnSystem(teleportService);
 
     Repository<ChatChannel, String> chatChannelRepository = new JsonRepository<>(objectMapper, dataDirectory, ChatChannel.class);
     seedLoader.seedIfEmpty(chatChannelRepository, ChatChannel.class, "/seed/chat");
@@ -123,6 +125,7 @@ public class Main {
         clock,
         config.tickRateMs()
     )
+        .addTask((state, deltaSeconds, nowMs) -> respawnSystem.update(state, nowMs))
         .addTask((state, deltaSeconds, nowMs) -> state.actors().forEach(actor -> actor.updateController(state, nowMs)))
         .addTask((state, deltaSeconds, nowMs) -> movement.apply(state, deltaSeconds))
         .addTask(projectileSystem::update)

@@ -52,7 +52,7 @@ public class Actor implements SizedMovable {
 
   public Actor() {}
 
-  Actor unstuck() {
+  public Actor unstuck() {
     return respawn();
   }
 
@@ -60,16 +60,10 @@ public class Actor implements SizedMovable {
     return factions.contains("player");
   }
 
-  public boolean updateController(GameState gameState, long nowMs) {
-    if (!isAlive()) {
-      if (isReadyToRespawn(nowMs)) {
-        String previousMapId = this.mapId;
-        respawn();
-        return !this.mapId.equals(previousMapId);
-      }
+  public void updateController(GameState gameState, long nowMs) {
+    if (isAlive()) {
+      controller.update(gameState, this, nowMs);
     }
-    controller.update(gameState, this, nowMs);
-    return false;
   }
 
   @Override
