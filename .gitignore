@@ -12,3 +12,6 @@ build
 
 # Ignore persistence cruft (Json Repository)
 data/
+
+# Ignore ignored
+ignored

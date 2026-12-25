@@ -8,6 +8,7 @@ import com.github.srwaggon.mmorpg.actor.PlayerProfile;
 import com.github.srwaggon.mmorpg.actor.PlayerService;
 import com.github.srwaggon.mmorpg.actor.PlayerSessionManager;
 import com.github.srwaggon.mmorpg.actor.RespawnSystem;
+import com.github.srwaggon.mmorpg.assets.SpriteManifestService;
 import com.github.srwaggon.mmorpg.combat.MeleeResolver;
 import com.github.srwaggon.mmorpg.combat.ProjectileSystem;
 import com.github.srwaggon.mmorpg.combat.TargetingPolicy;
@@ -64,9 +65,13 @@ public class Main {
 
     Movement movement = new Movement();
 
+
     PacketCodec packetCodec = new PacketCodec();
     ObjectMapper objectMapper = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
     ClasspathSeedLoader seedLoader = new ClasspathSeedLoader(objectMapper);
+
+    SpriteManifestService spriteManifestService = new SpriteManifestService(objectMapper, config.isDev());
+    spriteManifestService.getManifest(false);
 
     Repository<ActorTemplate, String> actorTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, ActorTemplate.class);
     seedLoader.seedIfEmpty(actorTemplateRepository, ActorTemplate.class, "/seed/actors");
@@ -134,7 +139,7 @@ public class Main {
         .addTask(new PeriodicTask(10_000L, clock.millis(), (state, delta, nowMs) -> mapUnloader.unloadIdleMaps(state, nowMs)))
         .addTask(new SnapshotBroadcastTask(broadcaster));
 
-    startWebServer(config, gameWebSocketHandler);
+    startWebServer(config, gameWebSocketHandler, spriteManifestService);
 
     startScheduler(gameLoop, config.tickRateMs());
 
@@ -152,7 +157,11 @@ public class Main {
     }, 0, tickRateMs, TimeUnit.MILLISECONDS);
   }
 
-  private static void startWebServer(Config config, GameWebSocketHandler gameWebSocketHandler) {
+  private static void startWebServer(
+      Config config,
+      GameWebSocketHandler gameWebSocketHandler,
+      SpriteManifestService spriteManifestService
+  ) {
     Javalin.create(javalinConfig -> {
       if (config.isDev()) {
         javalinConfig.staticFiles.add("app/src/main/resources/public", Location.EXTERNAL);
@@ -160,6 +169,10 @@ public class Main {
         javalinConfig.staticFiles.add("/public", Location.CLASSPATH);
       }
       javalinConfig.routes.get("/health", ctx -> ctx.result("OK"));
+      javalinConfig.routes.get("/api/sprites/manifest", ctx -> {
+        boolean forceRefresh = "true".equalsIgnoreCase(ctx.queryParam("refresh"));
+        ctx.json(spriteManifestService.getManifest(forceRefresh));
+      });
       javalinConfig.routes.ws("/ws", gameWebSocketHandler::configure);
     }).start(config.port());
 

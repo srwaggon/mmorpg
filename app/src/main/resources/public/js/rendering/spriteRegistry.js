@@ -7,7 +7,7 @@ export class SpriteRegistry {
     this.spritesById = new Map();
   }
 
-  async loadManifest(manifestUrl = "assets/sprites.json") {
+  async loadManifest(manifestUrl = "/api/sprites/manifest") {
     const response = await fetch(manifestUrl);
     if (!response.ok) {
       console.warn(`Sprite manifest not found at ${manifestUrl}; using fallback rectangles.`);
