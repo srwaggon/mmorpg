@@ -459,4 +459,10 @@ public class Actor implements SizedMovable {
   public void clearWarpCooldownTile() {
     setLastWarpTileKey(null);
   }
+
+  public boolean isMoving() {
+    return isAlive()
+        && !(movementStyle instanceof MovementStyle.StationaryMovement)
+        && (velocityX != 0f || velocityY != 0f);
+  }
 }

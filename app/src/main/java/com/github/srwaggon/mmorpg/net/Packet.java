@@ -65,7 +65,8 @@ public sealed interface Packet {
       int hitPoints,
       int hitPointsMaximum,
       boolean isAlive,
-      String targetActorId
+      String targetActorId,
+      boolean isMoving
   ) implements Packet {
     public static ActorStatePacket from(Actor actor) {
       return new ActorStatePacket(
@@ -85,7 +86,8 @@ public sealed interface Packet {
           actor.hitPoints,
           actor.hitPointsMaximum,
           actor.isAlive(),
-          actor.targetActorId
+          actor.targetActorId,
+          actor.isMoving()
       );
     }
   }

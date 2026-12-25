@@ -6,10 +6,12 @@ function interpolateEntities(olderList, newerList, factor) {
   return newerList.map(newerEntity => {
     const olderEntity = olderList.find(candidate => candidate.id === newerEntity.id);
     if (!olderEntity) {
-      return { ...newerEntity, isMoving: false };
+      return { ...newerEntity, isMoving: newerEntity.isMoving ?? false };
     }
 
-    const isMoving = olderEntity.x !== newerEntity.x || olderEntity.y !== newerEntity.y;
+    const isMoving = newerEntity.isMoving !== undefined
+        ? newerEntity.isMoving
+        : (olderEntity.x !== newerEntity.x || olderEntity.y !== newerEntity.y);
 
     return {
       ...newerEntity,
