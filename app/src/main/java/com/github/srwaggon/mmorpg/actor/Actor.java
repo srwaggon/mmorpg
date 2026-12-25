@@ -65,7 +65,7 @@ public class Actor implements SizedMovable {
       if (isReadyToRespawn(nowMs)) {
         String previousMapId = this.mapId;
         respawn();
-        return !previousMapId.equals(this.mapId);
+        return !this.mapId.equals(previousMapId);
       }
     }
     controller.update(gameState, this, nowMs);
