@@ -36,6 +36,22 @@ export class MapEditor {
     return this.state.hoveredTile;
   }
 
+  get enabled() {
+    return this.state.enabled;
+  }
+
+  get hoveredTile() {
+    return this.state.hoveredTile;
+  }
+
+  get toolMode() {
+    return this.state.toolMode;
+  }
+
+  get warpDestination() {
+    return this.state.warpDestination;
+  }
+
   #bindKeyboardShortcuts(isJoined, getCurrentMap) {
     window.addEventListener("keydown", (keyboardEvent) => {
       if (!isJoined() || isTypingInFormField(keyboardEvent)) {

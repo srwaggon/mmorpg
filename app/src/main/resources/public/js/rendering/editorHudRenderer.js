@@ -1,4 +1,8 @@
-import {formatWarpTargetLabel} from "../editor/tileBrush.js";
+import {
+  TOOL_MODES,
+  WARP_ADDRESS_MODES,
+  formatWarpTargetLabel,
+} from "../editor/tileBrush.js";
 
 export class EditorHudRenderer {
   constructor(context) {
@@ -6,7 +10,15 @@ export class EditorHudRenderer {
   }
 
   renderWorldCursor(currentMap, editor) {
-    if (!editor.enabled || !editor.hoveredTile || !currentMap) {
+    if (!editor.enabled || !currentMap) {
+      return;
+    }
+
+    if (editor.toolMode === TOOL_MODES.WARP) {
+      this.#drawLiveWarpPreview(currentMap, editor.warpDestination, editor.hoveredTile);
+    }
+
+    if (!editor.hoveredTile) {
       return;
     }
 
@@ -22,6 +34,88 @@ export class EditorHudRenderer {
     context.strokeStyle = "#facc15";
     context.lineWidth = 2;
     context.strokeRect(pixelX + 1, pixelY + 1, tileSize - 2, tileSize - 2);
+  }
+
+  #drawLiveWarpPreview(currentMap, warpDestination, hoveredTile) {
+    if (!warpDestination || !this.#isDestinationOnCurrentMap(warpDestination, currentMap)) {
+      return;
+    }
+
+    const {targetTileX, targetTileY} = warpDestination;
+    if (!Number.isFinite(targetTileX) || !Number.isFinite(targetTileY)) {
+      return;
+    }
+
+    const destTileX = Math.trunc(targetTileX);
+    const destTileY = Math.trunc(targetTileY);
+    if (
+        destTileY < 0 ||
+        destTileY >= currentMap.tiles.length ||
+        destTileX < 0 ||
+        destTileX >= currentMap.tiles[0].length
+    ) {
+      return;
+    }
+
+    const {context} = this;
+    const {tileSize} = currentMap;
+    const destPixelX = destTileX * tileSize;
+    const destPixelY = destTileY * tileSize;
+    const destCenterX = destPixelX + tileSize / 2;
+    const destCenterY = destPixelY + tileSize / 2;
+
+    context.save();
+
+    if (hoveredTile) {
+      const sourceCenterX = (hoveredTile.tileX + 0.5) * tileSize;
+      const sourceCenterY = (hoveredTile.tileY + 0.5) * tileSize;
+
+      context.setLineDash([4, 4]);
+      context.strokeStyle = "rgba(250, 204, 21, 0.85)";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(sourceCenterX, sourceCenterY);
+      context.lineTo(destCenterX, destCenterY);
+      context.stroke();
+      context.setLineDash([]);
+    }
+
+    context.fillStyle = "rgba(250, 204, 21, 0.16)";
+    context.fillRect(destPixelX, destPixelY, tileSize, tileSize);
+
+    context.setLineDash([3, 3]);
+    context.strokeStyle = "#facc15";
+    context.lineWidth = 1.5;
+    context.strokeRect(destPixelX + 2, destPixelY + 2, tileSize - 4, tileSize - 4);
+    context.setLineDash([]);
+
+    context.beginPath();
+    context.arc(destCenterX, destCenterY, tileSize * 0.26, 0, Math.PI * 2);
+    context.strokeStyle = "#fef08a";
+    context.lineWidth = 1.5;
+    context.stroke();
+
+    context.font = "bold 10px monospace";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillStyle = "#fef08a";
+    context.fillText("D", destCenterX, destCenterY);
+
+    context.restore();
+  }
+
+  #isDestinationOnCurrentMap(warpDestination, currentMap) {
+    if (warpDestination.addressMode === WARP_ADDRESS_MODES.MAP_ID) {
+      return Boolean(warpDestination.targetMapId) && warpDestination.targetMapId.trim() === currentMap.mapId;
+    }
+    if (!currentMap.worldCoordinate || !warpDestination.worldId) {
+      return false;
+    }
+    return (
+        warpDestination.worldId.trim() === currentMap.worldCoordinate.worldId &&
+        Number(warpDestination.worldX) === currentMap.worldCoordinate.x &&
+        Number(warpDestination.worldY) === currentMap.worldCoordinate.y
+    );
   }
 
   renderScreenOverlay(editor, currentMap, playerActor, canvasWidth, canvasHeight) {
@@ -145,6 +239,6 @@ export class EditorHudRenderer {
     if (!warpTarget) {
       return null;
     }
-    return `Warp:   ${formatWarpTargetLabel(warpTarget)})`;
+    return `Warp:   ${formatWarpTargetLabel(warpTarget)}`;
   }
 }
