@@ -60,6 +60,8 @@ export class MapEditor {
       this.isPainting = false;
       this.lastPaintedKey = null;
     });
+
+    canvas.addEventListener("mouseleave", () => { this.hoveredTile = null; });
   }
 
   get activeBrush() {
@@ -122,7 +124,12 @@ export class MapEditor {
       return;
     }
 
-    this.hoveredTile = { tileX, tileY };
+    this.hoveredTile = {
+      tileX,
+      tileY,
+      worldX: Math.round(worldX),
+      worldY: Math.round(worldY),
+    };
 
     if (this.isPainting && !this.activeBrush.isTool) {
       const key = `${tileX},${tileY}:${this.activeBrush.id}`;

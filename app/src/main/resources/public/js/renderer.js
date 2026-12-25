@@ -29,6 +29,8 @@ export class CanvasRenderer {
     context.save();
     context.translate(-Math.round(camera.x), -Math.round(camera.y));
 
+    const playerActor = actors.find(actor => actor.id === playerActorId) ?? null;
+
     this.#drawTileMap(map, camera, editor.enabled, nowMs);
     this.#drawEditorCursor(map, editor);
     const actorBoundsById = this.#drawActors(actors, playerActorId, targetActorId, nowMs);
@@ -40,7 +42,7 @@ export class CanvasRenderer {
     context.restore();
 
     this.#drawHud(interpolationEnabled);
-    this.#drawEditorHud(editor, map);
+    this.#drawEditorHud(editor, map, playerActor);
   }
 
   #drawTileMap(map, camera, showGrid, now) {
@@ -474,7 +476,7 @@ export class CanvasRenderer {
     context.strokeRect(pixelX + 1, pixelY + 1, tileSize - 2, tileSize - 2);
   }
 
-  #drawEditorHud(editor, currentMap) {
+  #drawEditorHud(editor, currentMap, playerActor) {
     const {context, canvas} = this;
     const barY = canvas.height - 16;
 
@@ -485,6 +487,8 @@ export class CanvasRenderer {
       context.fillText("[E] Map Editor: OFF", 14, barY);
       return;
     }
+
+    this.#drawEditorInspector(currentMap, playerActor, editor.hoveredTile);
 
     const brushListText = editor.brushes
         .map((brush, index) => {
@@ -516,6 +520,64 @@ export class CanvasRenderer {
         16,
         barY
     );
+  }
+
+  #drawEditorInspector(currentMap, playerActor, hoveredTile) {
+    const { context, canvas } = this;
+    const tileSize = currentMap?.tileSize ?? 32;
+
+    const mapLabel = currentMap
+        ? (currentMap.worldCoordinate
+            ? `${currentMap.mapId} (${currentMap.worldCoordinate.x}, ${currentMap.worldCoordinate.y})`
+            : currentMap.mapId)
+        : "none";
+
+    let playerLabel = "none";
+    if (playerActor) {
+      const centerX = playerActor.x + (playerActor.width ?? 0) / 2;
+      const centerY = playerActor.y + (playerActor.height ?? 0) / 2;
+      const playerTileX = Math.floor(centerX / tileSize);
+      const playerTileY = Math.floor(centerY / tileSize);
+      playerLabel = `tile (${playerTileX}, ${playerTileY}) | px (${Math.round(playerActor.x)}, ${Math.round(playerActor.y)})`;
+    }
+
+    const cursorLabel = hoveredTile
+        ? `tile (${hoveredTile.tileX}, ${hoveredTile.tileY}) | px (${hoveredTile.worldX}, ${hoveredTile.worldY})`
+        : "--";
+
+    const lines = [
+      `Map:    ${mapLabel}`,
+      `Player: ${playerLabel}`,
+      `Cursor: ${cursorLabel}`,
+    ];
+
+    context.save();
+    context.font = "12px monospace";
+
+    const padding = 10;
+    const lineHeight = 16;
+    const maxLineWidth = lines.reduce(
+        (widest, line) => Math.max(widest, context.measureText(line).width),
+        0
+    );
+    const boxWidth = Math.ceil(maxLineWidth + padding * 2);
+    const boxHeight = lines.length * lineHeight + padding * 2 - 4;
+    const boxX = canvas.width - boxWidth - 10;
+    const boxY = 10;
+
+    context.fillStyle = "rgba(15, 23, 42, 0.85)";
+    context.fillRect(boxX, boxY, boxWidth, boxHeight);
+
+    context.strokeStyle = "rgba(250, 204, 21, 0.45)";
+    context.lineWidth = 1;
+    context.strokeRect(boxX, boxY, boxWidth, boxHeight);
+
+    context.fillStyle = "#f8fafc";
+    lines.forEach((line, index) => {
+      context.fillText(line, boxX + padding, boxY + padding + 10 + index * lineHeight);
+    });
+
+    context.restore();
   }
 
   toggleHitboxes() {
