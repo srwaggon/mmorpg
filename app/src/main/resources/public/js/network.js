@@ -62,6 +62,10 @@ export class GameNetwork {
     this.#send({type: "SELECT_TARGET", targetActorId});
   }
 
+  sendSetTileWarp(tileX, tileY, targetMapId, targetTileX = 0, targetTileY = 0) {
+    this.#send({type: "SET_TILE_WARP", tileX, tileY, targetMapId, targetTileX, targetTileY});
+  }
+
   #send(payload) {
     if (this.socket.readyState === WebSocket.OPEN) {
       this.socket.send(JSON.stringify(payload));

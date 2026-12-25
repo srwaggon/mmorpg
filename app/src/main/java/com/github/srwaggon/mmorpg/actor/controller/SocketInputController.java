@@ -68,9 +68,10 @@ public class SocketInputController implements ActorController {
       case PaintTileInputPacket(int tileX, int tileY, String templateId) ->
           handlePaintTile(gameState, actor, tileX, tileY, templateId);
       case ChatInputPacket(String rawText) ->
-          handleChatInput(gameState, actor, rawText);
+          handleChat(gameState, actor, rawText);
       case SelectTargetInputPacket(String targetActorId) ->
         handleSelectTargetPacket(actor, targetActorId);
+      case Packet.SetTileWarpInputPacket warpPacket -> handleSetTileWarp(gameState, actor, warpPacket);
       default -> {
       }
     }
@@ -96,7 +97,7 @@ public class SocketInputController implements ActorController {
     }
   }
 
-  private void handleChatInput(GameState gameState, Actor actor, String rawText) {
+  private void handleChat(GameState gameState, Actor actor, String rawText) {
     if (commandChain.tryDispatch(gameState, actor, rawText)) {
       return;
     }
@@ -132,5 +133,20 @@ public class SocketInputController implements ActorController {
   private void handleSelectTargetPacket(Actor actor, String targetActorId) {
     actor.targetActorId = targetActorId;
   }
+
+  private void handleSetTileWarp(GameState gameState, Actor actor, Packet.SetTileWarpInputPacket warpPacket) {
+    gameState.getMap(actor.mapId).ifPresent(tileMap ->
+        mapEditorService.setTileWarp(
+            gameState,
+            tileMap,
+            warpPacket.tileX(),
+            warpPacket.tileY(),
+            warpPacket.targetMapId(),
+            warpPacket.targetTileX(),
+            warpPacket.targetTileY()
+        )
+    );
+  }
+
 
 }

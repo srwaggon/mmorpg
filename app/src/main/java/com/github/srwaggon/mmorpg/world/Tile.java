@@ -1,5 +1,7 @@
 package com.github.srwaggon.mmorpg.world;
 
+import jakarta.annotation.Nullable;
+
 public record Tile(
     String spriteId,
     WarpTarget warpTarget,
@@ -15,6 +17,10 @@ public record Tile(
 
   public boolean isUnflyable() {
     return !isFlyable;
+  }
+
+  public Tile withWarpTarget(@Nullable WarpTarget warpTarget) {
+    return new Tile(spriteId, warpTarget, isWalkable, isFlyable);
   }
 
 }

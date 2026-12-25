@@ -40,7 +40,7 @@ export class CanvasRenderer {
     context.restore();
 
     this.#drawHud(interpolationEnabled);
-    this.#drawEditorHud(editor);
+    this.#drawEditorHud(editor, map);
   }
 
   #drawTileMap(map, camera, showGrid, now) {
@@ -72,6 +72,9 @@ export class CanvasRenderer {
           context.fillRect(pixelX, pixelY, tileSize, tileSize);
         }
 
+        if (tile.warpTarget) {
+          this.#drawWarpOverlay(tile, pixelX, pixelY, tileSize, showGrid, now);
+        }
         if (showGrid) {
           context.strokeStyle = "rgba(148, 163, 184, 0.25)";
           context.lineWidth = 1;
@@ -80,6 +83,37 @@ export class CanvasRenderer {
       }
     }
   }
+
+  #drawWarpOverlay(tile, pixelX, pixelY, tileSize, showEditorBadge, now) {
+    const { context } = this;
+    const pulse = 0.22 + 0.1 * Math.sin(now / 260);
+    const centerX = pixelX + tileSize / 2;
+    const centerY = pixelY + tileSize / 2;
+    const radius = tileSize * 0.34;
+
+    context.save();
+
+    // Soft purple tile tint + pulsing portal ring
+    context.fillStyle = `rgba(168, 85, 247, ${pulse})`;
+    context.fillRect(pixelX, pixelY, tileSize, tileSize);
+
+    context.beginPath();
+    context.arc(centerX, centerY, radius, 0, Math.PI * 2);
+    context.strokeStyle = "rgba(216, 180, 254, 0.85)";
+    context.lineWidth = 2;
+    context.stroke();
+
+    if (showEditorBadge) {
+      context.font = "bold 11px monospace";
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillStyle = "#faf5ff";
+      context.fillText("W", centerX, centerY);
+    }
+
+    context.restore();
+  }
+
 
   #computeCardinalMask(tiles, row, column, spriteId) {
     const height = tiles.length;
@@ -212,7 +246,7 @@ export class CanvasRenderer {
   #drawHealthBar(x, y, width, hp, maxHp) {
     const {context} = this;
     const percent = Math.max(0, hp / maxHp);
-    context.fillStyle = "#FFFFFF"
+    context.fillStyle = "#FFFFFF";
     context.fillRect(x - 1, y - 11, width + 2, 7);
     context.fillStyle = "#450a0a";
     context.fillRect(x, y - 10, width, 5);
@@ -440,7 +474,7 @@ export class CanvasRenderer {
     context.strokeRect(pixelX + 1, pixelY + 1, tileSize - 2, tileSize - 2);
   }
 
-  #drawEditorHud(editor) {
+  #drawEditorHud(editor, currentMap) {
     const {context, canvas} = this;
     const barY = canvas.height - 16;
 
@@ -459,11 +493,29 @@ export class CanvasRenderer {
         })
         .join("  ");
 
+    let hoveredWarpLabel = "";
+    if (editor.hoveredTile && currentMap) {
+      const { tileX, tileY } = editor.hoveredTile;
+      const hoveredTile = currentMap.tiles[tileY]?.[tileX];
+      if (hoveredTile?.warpTarget) {
+        const { targetMapId, targetTileX, targetTileY } = hoveredTile.warpTarget;
+        hoveredWarpLabel = `  |  Warp -> ${targetMapId} (${targetTileX}, ${targetTileY})`;
+      }
+    }
+
+    const actionHint = editor.activeBrush.isTool
+        ? "LMB: Set Warp | RMB: Clear"
+        : "LMB: Paint";
+
     context.fillStyle = "rgba(15, 23, 42, 0.85)";
     context.fillRect(8, canvas.height - 34, canvas.width - 16, 26);
 
     context.fillStyle = "#facc15";
-    context.fillText(`EDITOR [E]  |  ${brushListText}  |  LMB: Paint`, 16, barY);
+    context.fillText(
+        `EDITOR [E]  |  ${brushListText}  |  ${actionHint}${hoveredWarpLabel}`,
+        16,
+        barY
+    );
   }
 
   toggleHitboxes() {

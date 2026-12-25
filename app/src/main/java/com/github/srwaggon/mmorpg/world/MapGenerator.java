@@ -116,19 +116,20 @@ public class MapGenerator {
   }
 
   private void persistMap(TileMap tileMap) {
-    MapData definition = mapRepository.findById(tileMap.id)
+    MapData mapData = mapRepository.findById(tileMap.id)
         .orElseGet(MapData::new);
 
-    definition.setId(tileMap.id);
-    definition.setTileSize(TileMap.TILE_SIZE);
-    tileMap.getWorldCoordinate().ifPresent(definition::setWorldCoordinate);
-    definition.setNeighbors(new EnumMap<>(tileMap.neighbors()));
+    mapData.setId(tileMap.id);
+    mapData.setTileSize(TileMap.TILE_SIZE);
+    tileMap.getWorldCoordinate().ifPresent(mapData::setWorldCoordinate);
+    mapData.setNeighbors(new EnumMap<>(tileMap.neighbors()));
 
     TilePalette.EncodedGrid encoded = tilePalette.encodeGrid(tileMap.tiles());
-    definition.setRows(encoded.rows());
-    definition.setPalette(encoded.localPalette().isEmpty() ? null : encoded.localPalette());
+    mapData.setRows(encoded.rows());
+    mapData.setPalette(encoded.localPalette().isEmpty() ? null : encoded.localPalette());
+    mapData.setWarps(WarpData.extractWarps(tileMap.tiles()));
 
-    mapRepository.save(definition);
+    mapRepository.save(mapData);
   }
 
 }

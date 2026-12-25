@@ -27,7 +27,8 @@ import java.util.Set;
     @JsonSubTypes.Type(value = Packet.RangedAttackInputPacket.class, name = "RANGED_ATTACK"),
     @JsonSubTypes.Type(value = Packet.PaintTileInputPacket.class, name = "PAINT_TILE"),
     @JsonSubTypes.Type(value = Packet.ChatInputPacket.class, name = "CHAT"),
-    @JsonSubTypes.Type(value = Packet.SelectTargetInputPacket.class, name = "SELECT_TARGET")
+    @JsonSubTypes.Type(value = Packet.SelectTargetInputPacket.class, name = "SELECT_TARGET"),
+    @JsonSubTypes.Type(value = Packet.SetTileWarpInputPacket.class, name = "SET_TILE_WARP")
 })
 public sealed interface Packet {
 
@@ -180,4 +181,12 @@ public sealed interface Packet {
   record ChatInputPacket(String rawText) implements Packet {}
 
   record SelectTargetInputPacket(String targetActorId) implements Packet {}
+
+  record SetTileWarpInputPacket(
+      int tileX,
+      int tileY,
+      String targetMapId,
+      int targetTileX,
+      int targetTileY
+  ) implements Packet {}
 }

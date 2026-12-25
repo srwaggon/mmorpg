@@ -104,6 +104,9 @@ export class InputController {
       if (!playerActor) {
         return;
       }
+      if (isEditorActive()) {
+        return;
+      }
       const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
       const rawAngle = Math.atan2(worldY - (playerActor.y + playerActor.height / 2), worldX - (playerActor.x + playerActor.width / 2));
       const direction = angleToCardinal(rawAngle);

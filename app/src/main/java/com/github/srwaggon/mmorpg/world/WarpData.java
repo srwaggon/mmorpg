@@ -1,0 +1,25 @@
+package com.github.srwaggon.mmorpg.world;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public record WarpData(
+   int tileX,
+   int tileY,
+   String targetMapId,
+   int targetTileX,
+   int targetTileY
+) {
+  public static List<WarpData> extractWarps(Tile[][] tiles) {
+    List<WarpData> extracted = new ArrayList<>();
+    for (int row = 0; row < tiles.length; row++) {
+      for (int col = 0; col < tiles[row].length; col++) {
+        WarpTarget target = tiles[row][col].warpTarget();
+        if (target != null) {
+          extracted.add(new WarpData(col, row, target.targetMapId(), target.targetTileX(), target.targetTileY()));
+        }
+      }
+    }
+    return extracted;
+  }
+}

@@ -3,6 +3,7 @@ package com.github.srwaggon.mmorpg.world;
 import com.github.srwaggon.mmorpg.actor.ActorSpawn;
 import com.github.srwaggon.mmorpg.persistence.Identifiable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -16,6 +17,7 @@ public class MapData implements Identifiable<String> {
   private List<String> rows;
   private List<ActorSpawn> spawns;
   private Map<Character, String> palette = new ConcurrentHashMap<>();
+  private List<WarpData> warps = new ArrayList<>();
 
   public MapData() {
   }
@@ -78,6 +80,14 @@ public class MapData implements Identifiable<String> {
     this.palette = palette;
   }
 
+  public List<WarpData> getWarps() {
+    return warps;
+  }
+
+  public void setWarps(List<WarpData> warps) {
+    this.warps = warps;
+  }
+
   public TileMap toTileMap(TilePalette tilePalette) {
     int heightTiles = rows.size();
     int widthTiles = heightTiles > 0 ? rows.get(0).length() : 0;
@@ -88,6 +98,16 @@ public class MapData implements Identifiable<String> {
       for (int column = 0; column < widthTiles; column++) {
         char symbol = (column < line.length()) ? line.charAt(column) : ' ';
         grid[row][column] = tilePalette.resolveSymbol(symbol, palette);
+      }
+    }
+
+    for (WarpData warp : warps) {
+      if (warp.tileY() >= 0 && warp.tileY() < grid.length
+          && warp.tileX() >= 0 && warp.tileX() < grid[warp.tileY()].length) {
+        Tile existing = grid[warp.tileY()][warp.tileX()];
+        grid[warp.tileY()][warp.tileX()] = existing.withWarpTarget(
+            new WarpTarget(warp.targetMapId(), warp.targetTileX(), warp.targetTileY())
+        );
       }
     }
 

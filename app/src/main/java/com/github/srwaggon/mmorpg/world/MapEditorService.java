@@ -5,7 +5,7 @@ import com.github.srwaggon.mmorpg.persistence.Repository;
 import java.util.EnumMap;
 import java.util.Optional;
 
-import static com.github.srwaggon.mmorpg.net.Packet.*;
+import static com.github.srwaggon.mmorpg.net.Packet.TileUpdatedEvent;
 
 public class MapEditorService {
   private final Repository<MapData, String> mapRepository;
@@ -36,6 +36,39 @@ public class MapEditorService {
     gameState.emit(new TileUpdatedEvent(mapId, tileX, tileY, newTile));
   }
 
+  public Optional<Tile> setTileWarp(
+      GameState gameState,
+      TileMap tileMap,
+      int tileX,
+      int tileY,
+      String targetMapId,
+      int targetTileX,
+      int targetTileY
+  ) {
+    if (tileMap.outOfBounds(tileX, tileY)) {
+      return Optional.empty();
+    }
+
+    Tile currentTile = tileMap.tileAt(tileX, tileY);
+    boolean clearing = targetMapId == null || targetMapId.isBlank();
+
+    Tile updatedTile = clearing
+        ? currentTile.withWarpTarget(null)
+        : currentTile.withWarpTarget(new WarpTarget(targetMapId.trim(), targetTileX, targetTileY));
+
+    tileMap.setTile(tileX, tileY, updatedTile);
+    persistMap(tileMap);
+
+    gameState.emit(new TileUpdatedEvent(
+        tileMap.id,
+        tileX,
+        tileY,
+        updatedTile
+    ));
+
+    return Optional.of(updatedTile);
+  }
+
   private void persistMap(TileMap tileMap) {
     MapData mapData = mapRepository.findById(tileMap.id).orElseGet(MapData::new);
     TilePalette.EncodedGrid encoded = tilePalette.encodeGrid(tileMap.tiles());
@@ -46,6 +79,7 @@ public class MapEditorService {
     mapData.setNeighbors(new EnumMap<>(tileMap.neighbors()));
     mapData.setRows(encoded.rows());
     mapData.setPalette(encoded.localPalette().isEmpty() ? null : encoded.localPalette());
+    mapData.setWarps(WarpData.extractWarps(tileMap.tiles()));
 
     mapRepository.save(mapData);
   }
