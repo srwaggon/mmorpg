@@ -139,7 +139,8 @@ export class InventoryDrawer {
         this.tooltip,
         hint
     );
-    document.body.appendChild(this.container);
+    const mountTarget = document.getElementById("rightDock") ?? document.body;
+    mountTarget.appendChild(this.container);
   }
 
   #bindHotkey() {

@@ -1,35 +1,49 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Mini MMORPG</title>
+    <link rel="stylesheet" href="./styles.css"/>
 </head>
 <body>
-<div id="gameContainer" style="position: relative; width: 800px; height: 640px;">
-    <canvas id="canvas" width="800" height="640"></canvas>
-
-    <div id="chatContainer"
-         style="position: absolute; left: 12px; bottom: 42px; width: 360px; display: none; flex-direction: column; gap: 6px; pointer-events: none; font-family: monospace; font-size: 12px;">
-        <div id="chatLog"
-             style="max-height: 150px; overflow-y: auto; background: rgba(15, 23, 42, 0.65); padding: 8px; border-radius: 4px; display: flex; flex-direction: column; gap: 4px;"></div>
-        <input id="chatInput" type="text" maxlength="200"
-               placeholder="Press Enter to chat (/y yell, /w whisper)..."
-               style="display: none; pointer-events: auto; background: rgba(15, 23, 42, 0.92); color: #f8fafc; border: 1px solid #64748b; border-radius: 4px; padding: 6px 8px; font-family: monospace; font-size: 12px; outline: none;"/>
-    </div>
-</div>
-<script type="module" src="js/main.js"></script>
-<div id="loginOverlay"
-     style="position:fixed; inset:0; background:rgba(0,0,0,0.75); display:flex; align-items:center; justify-content:center;">
-    <form id="loginForm"
-          style="background:#1e293b; padding:24px; border:1px solid #475569; border-radius:8px; display:flex; flex-direction:column; gap:12px; font-family:monospace; color:#f8fafc;">
-        <label for="playerNameInput">Character Name:</label>
-        <input id="playerNameInput" type="text" maxlength="16" required autocomplete="off"
-               style="padding:8px; font-family:monospace;"/>
-        <div id="loginError" style="color:#fca5a5; font-size:12px; min-height:16px;"></div>
-        <button type="submit" style="padding:8px; cursor:pointer; font-family:monospace;">Enter
-            World
-        </button>
+<div id="loginOverlay" class="login-overlay">
+    <form id="loginForm" class="login-card">
+        <h1 class="login-title">Mini MMORPG</h1>
+        <label for="playerNameInput" class="login-label">Character Name:</label>
+        <input
+                id="playerNameInput"
+                class="login-input"
+                type="text"
+                maxlength="20"
+                autocomplete="off"
+                required
+        />
+        <div id="loginError" class="login-error"></div>
+        <button type="submit" class="login-submit">Enter World</button>
     </form>
 </div>
+
+<main class="viewport-stage">
+    <div class="game-column">
+        <canvas id="canvas" width="800" height="600" tabindex="0"></canvas>
+
+        <section id="chatContainer" class="chat-panel">
+            <div id="chatLog" class="chat-log"></div>
+            <input
+                    id="chatInput"
+                    class="chat-input"
+                    type="text"
+                    maxlength="200"
+                    placeholder="Press Enter to send..."
+                    autocomplete="off"
+            />
+        </section>
+    </div>
+
+    <div id="rightDock" class="side-dock"></div>
+</main>
+
+<script type="module" src="js/main.js"></script>
 </body>
 </html>

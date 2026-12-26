@@ -52,7 +52,9 @@ export class SpritePaletteDrawer {
         this.tileBrushPanel.element,
         this.spriteGridPanel.element
     );
-    document.body.appendChild(this.container);
+
+    const mountTarget = document.getElementById("rightDock") ?? document.body;
+    mountTarget.appendChild(this.container);
 
     editorState.subscribe((state) => {
       this.container.classList.toggle("is-open", state.enabled);

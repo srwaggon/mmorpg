@@ -114,20 +114,6 @@ const network = new GameNetwork(
       },
     });
 
-inventoryDrawer = new InventoryDrawer(sprites, {
-  isJoined: () => playerActorId !== null,
-  onUseOrEquipSlot: (inventorySlotIndex, slotItem) => {
-    if (slotItem?.equipmentSlot) {
-      network.sendEquipItem(inventorySlotIndex);
-    } else {
-      network.sendUseItem(inventorySlotIndex);
-    }
-  },
-  onUnequipSlot: (slot) => network.sendUnequipItem(slot),
-  onDropSlot: (inventorySlotIndex, quantity) => network.sendDropItem(inventorySlotIndex, quantity),
-});
-
-
 const editorState = new EditorState();
 const presetStorage = new PresetStorage();
 
@@ -141,9 +127,20 @@ const editor = new MapEditor(canvas, editorState, {
   onSetTileWarp: (tileX, tileY, warpTarget) => network.sendSetTileWarp(tileX, tileY, warpTarget)
 });
 
-
 const paletteDrawer = new SpritePaletteDrawer(sprites, editorState, presetStorage);
 
+inventoryDrawer = new InventoryDrawer(sprites, {
+  isJoined: () => playerActorId !== null && !chat.isTyping,
+  onUseOrEquipSlot: (inventorySlotIndex, slotItem) => {
+    if (slotItem?.equipmentSlot) {
+      network.sendEquipItem(inventorySlotIndex);
+    } else {
+      network.sendUseItem(inventorySlotIndex);
+    }
+  },
+  onUnequipSlot: (slot) => network.sendUnequipItem(slot),
+  onDropSlot: (inventorySlotIndex, quantity) => network.sendDropItem(inventorySlotIndex, quantity),
+});
 
 new InputController(canvas, {
   getActors: () => interpolator.sample().actors,
