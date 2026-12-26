@@ -1,10 +1,27 @@
 package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
+import com.github.srwaggon.mmorpg.item.EquipmentSlot;
+import com.github.srwaggon.mmorpg.item.SavedItemStack;
 import com.github.srwaggon.mmorpg.persistence.Identifiable;
 import com.github.srwaggon.mmorpg.simulation.movement.MovementStyle;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
+
 public class PlayerProfile implements Identifiable<String> {
+
+  public static final int DEFAULT_SIZE = 32;
+  public static final String DEFAULT_SPRITE_ID = "rabbit";
+  public static final String DEFAULT_SPAWN_MAP = "starter-arena";
+  public static final float DEFAULT_SPAWN_X = 380f;
+  public static final float DEFAULT_SPAWN_Y = 280f;
+  public static final int DEFAULT_MAX_HP = 100;
+  public static final long DEFAULT_RESPAWN_DELAY_MS = 5000L;
+  private static final String[] COLORS = {"#4ade80", "#60a5fa", "#f87171", "#fbbf24", "#c084fc"};
 
   private String id;
   private String name;
@@ -21,47 +38,50 @@ public class PlayerProfile implements Identifiable<String> {
   private String spawnMapId;
   private float spawnX;
   private float spawnY;
+  private long respawnDelayMs;
   private int hitPoints;
   private int hitPointsMaximum;
   private FactionMembership factions;
+  public float moveSpeed = Actor.DEFAULT_MOVE_SPEED;
+  private MovementStyle movementStyle = MovementStyle.WalkingMovement.INSTANCE;
+  private List<SavedItemStack> inventorySlots = new ArrayList<>();
+  private Map<EquipmentSlot, String> equippedItemIds = new EnumMap<>(EquipmentSlot.class);
 
   public PlayerProfile() {}
 
-  public static PlayerProfile fromActor(Actor actor) {
+  static PlayerProfile createDefaultProfile() {
     PlayerProfile profile = new PlayerProfile();
-    profile.id = actor.id;
-    profile.name = actor.name;
-    profile.color = actor.color;
-    profile.mapId = actor.mapId;
-    profile.x = actor.x;
-    profile.y = actor.y;
-    profile.width = actor.width;
-    profile.height = actor.height;
-    profile.spriteId = actor.spriteId;
-    profile.renderWidth = actor.renderWidth;
-    profile.renderHeight = actor.renderHeight;
-    profile.spriteAnchor = actor.spriteAnchor;
-    profile.spawnMapId = actor.spawnMapId;
-    profile.spawnX = actor.spawnX;
-    profile.spawnY = actor.spawnY;
-    profile.hitPoints = actor.hitPoints;
-    profile.hitPointsMaximum = actor.hitPointsMaximum;
-    profile.factions = actor.factions;
-    profile.moveSpeed = actor.moveSpeed;
-    profile.movementStyle = actor.movementStyle;
+    profile.setId(null);
+    profile.setName(null);
+    profile.setFactions(FactionMembership.of("player"));
 
-    if (actor.isAlive()) {
-      profile.mapId = actor.mapId;
-      profile.x = actor.x;
-      profile.y = actor.y;
-      profile.hitPoints = actor.hitPoints;
-    } else {
-      profile.mapId = actor.spawnMapId;
-      profile.x = actor.spawnX;
-      profile.y = actor.spawnY;
-      profile.hitPoints = actor.hitPointsMaximum;
-    }
+    profile.setMapId(DEFAULT_SPAWN_MAP);
+    profile.setX(DEFAULT_SPAWN_X);
+    profile.setY(DEFAULT_SPAWN_Y);
+    profile.setWidth(DEFAULT_SIZE);
+    profile.setHeight(DEFAULT_SIZE);
+
+    profile.setSpawnMapId(DEFAULT_SPAWN_MAP);
+    profile.setSpawnX(DEFAULT_SPAWN_X);
+    profile.setSpawnY(DEFAULT_SPAWN_Y);
+    profile.setRespawnDelayMs(DEFAULT_RESPAWN_DELAY_MS);
+
+    profile.setHitPoints(DEFAULT_MAX_HP);
+    profile.setHitPointsMaximum(DEFAULT_MAX_HP);
+
+    profile.setMoveSpeed(Actor.DEFAULT_MOVE_SPEED);
+    profile.setMovementStyle(MovementStyle.WalkingMovement.INSTANCE);
+
+    profile.setSpriteId(DEFAULT_SPRITE_ID);
+    profile.setColor(randomColor());
+    profile.setRenderHeight(DEFAULT_SIZE);
+    profile.setRenderWidth(DEFAULT_SIZE);
+
     return profile;
+  }
+
+  private static String randomColor() {
+    return COLORS[ThreadLocalRandom.current().nextInt(COLORS.length)];
   }
 
   @Override
@@ -154,6 +174,14 @@ public class PlayerProfile implements Identifiable<String> {
     this.spawnY = spawnY;
   }
 
+  public long getRespawnDelayMs() {
+    return respawnDelayMs;
+  }
+
+  public void setRespawnDelayMs(long respawnDelayMs) {
+    this.respawnDelayMs = respawnDelayMs;
+  }
+
   public int getHitPoints() {
     return hitPoints;
   }
@@ -210,7 +238,6 @@ public class PlayerProfile implements Identifiable<String> {
     this.factions = factions;
   }
 
-  public float moveSpeed = Actor.DEFAULT_MOVE_SPEED;
 
   public float getMoveSpeed() {
     return moveSpeed;
@@ -219,12 +246,11 @@ public class PlayerProfile implements Identifiable<String> {
   public void setMoveSpeed(float moveSpeed) {
     this.moveSpeed = moveSpeed;
   }
+
   public PlayerProfile withMoveSpeed(float moveSpeed) {
     this.moveSpeed = moveSpeed;
     return this;
   }
-  private MovementStyle movementStyle = MovementStyle.WalkingMovement.INSTANCE;
-
 
   public MovementStyle getMovementStyle() {
     return movementStyle;
@@ -237,5 +263,20 @@ public class PlayerProfile implements Identifiable<String> {
   public PlayerProfile withMovementStyle(MovementStyle movementStyle) {
     this.movementStyle = movementStyle != null ? movementStyle : MovementStyle.WalkingMovement.INSTANCE;
     return this;
+  }
+  public List<SavedItemStack> getInventorySlots() {
+    return inventorySlots;
+  }
+
+  public void setInventorySlots(List<SavedItemStack> inventorySlots) {
+    this.inventorySlots = inventorySlots;
+  }
+
+  public Map<EquipmentSlot, String> getEquippedItemIds() {
+    return equippedItemIds;
+  }
+
+  public void setEquippedItemIds(Map<EquipmentSlot, String> equippedItemIds) {
+    this.equippedItemIds = equippedItemIds;
   }
 }

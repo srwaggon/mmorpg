@@ -2,6 +2,8 @@ package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.actor.controller.ActorController;
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
+import com.github.srwaggon.mmorpg.item.EquipmentLoadout;
+import com.github.srwaggon.mmorpg.item.Inventory;
 import com.github.srwaggon.mmorpg.simulation.movement.MovementStyle;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.SizedMovable;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
@@ -11,6 +13,7 @@ public class Actor implements SizedMovable {
 
   public static final float DEFAULT_MELEE_RANGE = 40f;
   private static final float DEFAULT_SIZE = 24f;
+  public static final int DEFAULT_INVENTORY_CAPACITY = 20;
 
   public String id;
   public String name;
@@ -49,6 +52,9 @@ public class Actor implements SizedMovable {
 
   public String targetActorId;
   private String lastWarpTileKey;
+
+  public Inventory inventory = new Inventory(DEFAULT_INVENTORY_CAPACITY);
+  public EquipmentLoadout equipment = new EquipmentLoadout();
 
   public Actor() {}
 
@@ -458,5 +464,27 @@ public class Actor implements SizedMovable {
     return isAlive()
         && !(movementStyle instanceof MovementStyle.StationaryMovement)
         && (velocityX != 0f || velocityY != 0f);
+  }
+
+  public Inventory getInventory() {
+    return inventory;
+  }
+
+  public Actor withInventory(Inventory inventory) {
+    if (inventory != null) {
+      this.inventory = inventory;
+    }
+    return this;
+  }
+
+  public EquipmentLoadout getEquipment() {
+    return equipment;
+  }
+
+  public Actor withEquipment(EquipmentLoadout equipment) {
+    if (equipment != null) {
+      this.equipment = equipment;
+    }
+    return this;
   }
 }

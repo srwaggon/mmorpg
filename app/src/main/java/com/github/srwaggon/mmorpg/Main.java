@@ -5,10 +5,15 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.github.srwaggon.mmorpg.actor.ActorFactory;
 import com.github.srwaggon.mmorpg.actor.ActorTemplate;
 import com.github.srwaggon.mmorpg.actor.PlayerProfile;
+import com.github.srwaggon.mmorpg.actor.PlayerProfileSerializer;
 import com.github.srwaggon.mmorpg.actor.PlayerService;
 import com.github.srwaggon.mmorpg.actor.PlayerSessionManager;
 import com.github.srwaggon.mmorpg.actor.RespawnSystem;
 import com.github.srwaggon.mmorpg.assets.SpriteManifestService;
+import com.github.srwaggon.mmorpg.combat.AttackCooldownResolver;
+import com.github.srwaggon.mmorpg.combat.AttackDamageResolver;
+import com.github.srwaggon.mmorpg.combat.AttackDamageTypeResolver;
+import com.github.srwaggon.mmorpg.combat.AttackRangeResolver;
 import com.github.srwaggon.mmorpg.combat.MeleeResolver;
 import com.github.srwaggon.mmorpg.combat.ProjectileSystem;
 import com.github.srwaggon.mmorpg.combat.TargetingPolicy;
@@ -19,6 +24,10 @@ import com.github.srwaggon.mmorpg.commands.TeleportMapCommand;
 import com.github.srwaggon.mmorpg.commands.TeleportSpawnCommand;
 import com.github.srwaggon.mmorpg.faction.Faction;
 import com.github.srwaggon.mmorpg.faction.FactionRegistry;
+import com.github.srwaggon.mmorpg.item.EquipmentSerializer;
+import com.github.srwaggon.mmorpg.item.InventorySerializer;
+import com.github.srwaggon.mmorpg.item.ItemDefinition;
+import com.github.srwaggon.mmorpg.item.ItemRegistry;
 import com.github.srwaggon.mmorpg.net.GameWebSocketHandler;
 import com.github.srwaggon.mmorpg.net.PacketCodec;
 import com.github.srwaggon.mmorpg.persistence.ClasspathSeedLoader;
@@ -26,13 +35,15 @@ import com.github.srwaggon.mmorpg.persistence.JsonRepository;
 import com.github.srwaggon.mmorpg.persistence.Repository;
 import com.github.srwaggon.mmorpg.simulation.Broadcaster;
 import com.github.srwaggon.mmorpg.simulation.GameLoop;
-import com.github.srwaggon.mmorpg.simulation.movement.Movement;
 import com.github.srwaggon.mmorpg.simulation.PeriodicTask;
 import com.github.srwaggon.mmorpg.simulation.SnapshotBroadcastTask;
 import com.github.srwaggon.mmorpg.simulation.TeleportService;
+import com.github.srwaggon.mmorpg.simulation.movement.Movement;
 import com.github.srwaggon.mmorpg.social.ChatChannel;
 import com.github.srwaggon.mmorpg.social.ChatService;
 import com.github.srwaggon.mmorpg.world.GameState;
+import com.github.srwaggon.mmorpg.world.WarpTileSystem;
+import com.github.srwaggon.mmorpg.world.WorldAtlas;
 import com.github.srwaggon.mmorpg.world.map.MapData;
 import com.github.srwaggon.mmorpg.world.map.MapEditorService;
 import com.github.srwaggon.mmorpg.world.map.MapGenerator;
@@ -42,8 +53,6 @@ import com.github.srwaggon.mmorpg.world.map.MapTransitionSystem;
 import com.github.srwaggon.mmorpg.world.map.MapUnloader;
 import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
 import com.github.srwaggon.mmorpg.world.map.tile.TileTemplate;
-import com.github.srwaggon.mmorpg.world.WarpTileSystem;
-import com.github.srwaggon.mmorpg.world.WorldAtlas;
 
 import java.nio.file.Path;
 import java.time.Clock;
@@ -65,10 +74,13 @@ public class Main {
 
     Movement movement = new Movement();
 
-
     PacketCodec packetCodec = new PacketCodec();
     ObjectMapper objectMapper = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
     ClasspathSeedLoader seedLoader = new ClasspathSeedLoader(objectMapper);
+
+    Repository<ItemDefinition, String> itemRepository = new JsonRepository<>(objectMapper, dataDirectory, ItemDefinition.class);
+    seedLoader.seedIfEmpty(itemRepository, ItemDefinition.class, "/seed/items");
+    ItemRegistry itemRegistry = new ItemRegistry(itemRepository.findAll());
 
     SpriteManifestService spriteManifestService = new SpriteManifestService(objectMapper, config.isDev());
     spriteManifestService.getManifest(false);
@@ -81,9 +93,13 @@ public class Main {
     FactionRegistry factionRegistry = new FactionRegistry(factionRepository);
 
     TargetingPolicy targetingPolicy = new TargetingPolicy(factionRegistry);
-    MeleeResolver meleeResolver = new MeleeResolver(targetingPolicy);
+    AttackRangeResolver attackRangeResolver = new AttackRangeResolver();
+    AttackDamageResolver attackDamageResolver = new AttackDamageResolver();
+    AttackDamageTypeResolver attackDamageTypeResolver = new AttackDamageTypeResolver();
+    AttackCooldownResolver attackCooldownResolver = new AttackCooldownResolver();
+    MeleeResolver meleeResolver = new MeleeResolver(targetingPolicy, attackCooldownResolver, attackDamageTypeResolver, attackDamageResolver, attackRangeResolver);
     ProjectileSystem projectileSystem = new ProjectileSystem(targetingPolicy);
-    var actorFactory = new ActorFactory(meleeResolver, targetingPolicy);
+    ActorFactory actorFactory = new ActorFactory(attackRangeResolver, targetingPolicy, meleeResolver);
 
     Repository<TileTemplate, String> tileTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, TileTemplate.class);
     seedLoader.seedIfEmpty(tileTemplateRepository, TileTemplate.class, "/seed/tiles");
@@ -114,7 +130,10 @@ public class Main {
     ));
 
     Repository<PlayerProfile, String> playerProfileRepository = new JsonRepository<>(objectMapper, dataDirectory, PlayerProfile.class);
-    PlayerService playerService = new PlayerService(playerProfileRepository);
+    EquipmentSerializer equipmentSerializer = new EquipmentSerializer(itemRegistry);
+    InventorySerializer inventorySerializer = new InventorySerializer(itemRegistry);
+    PlayerProfileSerializer playerProfileSerializer = new PlayerProfileSerializer(equipmentSerializer, inventorySerializer);
+    PlayerService playerService = new PlayerService(playerProfileRepository, playerProfileSerializer);
     PlayerSessionManager playerSessionManager = new PlayerSessionManager(gameState, playerService, meleeResolver, mapEditorService, commandChain, chatService, clock);
     GameWebSocketHandler gameWebSocketHandler = new GameWebSocketHandler(gameState, playerSessionManager, packetCodec, actorTemplateRepository);
     Broadcaster broadcaster = gameWebSocketHandler;

@@ -1,6 +1,7 @@
 package com.github.srwaggon.mmorpg.actor.controller;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
+import com.github.srwaggon.mmorpg.combat.AttackRangeResolver;
 import com.github.srwaggon.mmorpg.combat.MeleeResolver;
 import com.github.srwaggon.mmorpg.combat.TargetingPolicy;
 import com.github.srwaggon.mmorpg.utilities.Distance;
@@ -20,17 +21,20 @@ public class ActorAiController implements ActorController {
   private final float aggroRange = 180f;
   private final float leashRange = 260f;
 
-  private final MeleeResolver meleeResolver;
+  private final AttackRangeResolver attackRangeResolver;
   private final TargetingPolicy targetingPolicy;
+  private final MeleeResolver meleeResolver;
 
   public long nextWanderMs = 0L;
 
   public ActorAiController(
-      MeleeResolver meleeResolver,
-      TargetingPolicy targetingPolicy
+      AttackRangeResolver attackRangeResolver,
+      TargetingPolicy targetingPolicy,
+      MeleeResolver meleeResolver
   ) {
-    this.meleeResolver = meleeResolver;
+    this.attackRangeResolver = attackRangeResolver;
     this.targetingPolicy = targetingPolicy;
+    this.meleeResolver = meleeResolver;
   }
 
   @Override
@@ -54,22 +58,16 @@ public class ActorAiController implements ActorController {
     float dx = target.centerX() - actor.centerX();
     float dy = target.centerY() - actor.centerY();
 
-    float dist = Distance.between(dx, dy);
+    float distance = Distance.between(dx, dy);
+    float attackRange = attackRangeResolver.effectiveMeleeRange(actor);
 
-    if (dist <= actor.getAttackRangeMelee()) {
+    if (distance <= attackRange) {
       actor.velocityX = 0;
       actor.velocityY = 0;
       actor.facing = CardinalDirection.fromVector(dx, dy, actor.facing);
-      trySwing(gameState, actor, nowMs);
+      meleeResolver.meleeAttack(gameState, actor, actor.facing, nowMs);
     } else {
       steerToward(actor, target.centerX(), target.centerY(), MOVEMENT_SPEED);
-    }
-  }
-
-  private void trySwing(GameState gameState, Actor actor, long nowMs) {
-    if (nowMs - actor.lastAttackTimeMs >= actor.getAttackCooldownMs()) {
-      actor.lastAttackTimeMs = nowMs;
-      meleeResolver.meleeAttack(gameState, actor, actor.facing, actor.getAttackDamageMelee(), nowMs);
     }
   }
 

@@ -1,21 +1,25 @@
 package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.actor.controller.ActorAiController;
+import com.github.srwaggon.mmorpg.combat.AttackRangeResolver;
 import com.github.srwaggon.mmorpg.combat.MeleeResolver;
 import com.github.srwaggon.mmorpg.combat.TargetingPolicy;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
 
 public class ActorFactory {
 
-  private final MeleeResolver meleeResolver;
+  private final AttackRangeResolver attackRangeResolver;
   private final TargetingPolicy targetingPolicy;
+  private final MeleeResolver meleeResolver;
 
   public ActorFactory(
-      MeleeResolver meleeResolver,
-      TargetingPolicy targetingPolicy
+      AttackRangeResolver attackRangeResolver,
+      TargetingPolicy targetingPolicy,
+      MeleeResolver meleeResolver
   ) {
     this.meleeResolver = meleeResolver;
     this.targetingPolicy = targetingPolicy;
+    this.attackRangeResolver = attackRangeResolver;
   }
 
   public Actor createFromTemplate(ActorTemplate template, ActorSpawn actorSpawn, String mapId) {
@@ -23,9 +27,11 @@ public class ActorFactory {
     float spawnPixelY = actorSpawn.tileY() * TileMap.TILE_SIZE + (TileMap.TILE_SIZE - template.getHeight()) / 2f;
     String resolvedName = resolveActorName(template, actorSpawn);
 
+
     var aiController = new ActorAiController(
-        meleeResolver,
-        targetingPolicy
+        attackRangeResolver,
+        targetingPolicy,
+        meleeResolver
     );
 
     return new Actor()

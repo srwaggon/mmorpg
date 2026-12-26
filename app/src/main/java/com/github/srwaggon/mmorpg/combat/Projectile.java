@@ -1,6 +1,7 @@
 package com.github.srwaggon.mmorpg.combat;
 
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
+import com.github.srwaggon.mmorpg.item.DamageType;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.SizedMovable;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 
@@ -18,6 +19,7 @@ public class Projectile implements SizedMovable {
   public final float velocityY;
   public final int damage;
   public final long expiresAtMs;
+  public final DamageType damageType = DamageType.PHYSICAL;
 
   public String mapId;
   public float x;

@@ -25,9 +25,6 @@ import static com.github.srwaggon.mmorpg.net.Packet.SetTileWarpInputPacket;
 
 public class SocketInputController implements ActorController {
 
-  private static final long ATTACK_COOLDOWN_MS = 400L;
-  private static final int SLASH_DAMAGE = 25;
-
   private final Queue<Packet> incomingPackets = new ConcurrentLinkedQueue<>();
   private final MeleeResolver meleeResolver;
   private final MapEditorService mapEditorService;
@@ -61,23 +58,20 @@ public class SocketInputController implements ActorController {
 
   private void applyPacket(GameState gameState, Actor actor, Packet packet, long nowMs) {
     switch (packet) {
-      case MoveInputPacket(float dx, float dy) ->
-          handleMove(actor, dx, dy);
+      case MoveInputPacket(float dx, float dy) -> handleMove(actor, dx, dy);
       case AttackInputPacket(CardinalDirection direction) ->
           handleMeleeAttack(gameState, actor, nowMs, direction);
       case RangedAttackInputPacket(CardinalDirection direction) ->
           handleRangedAttack(gameState, actor, nowMs, direction);
-      case ChatInputPacket(String rawText) ->
-          handleChat(gameState, actor, rawText);
+      case ChatInputPacket(String rawText) -> handleChat(gameState, actor, rawText);
       case SelectTargetInputPacket(String targetActorId) ->
-        handleSelectTargetPacket(actor, targetActorId);
-      case SetTileWarpInputPacket warpPacket ->
-          handleSetTileWarp(gameState, actor, warpPacket);
+          handleSelectTargetPacket(actor, targetActorId);
+      case SetTileWarpInputPacket warpPacket -> handleSetTileWarp(gameState, actor, warpPacket);
       case SetTilePropertyInputPacket setTilePropertyInputPacket ->
-        handlePacketUpdate(gameState, actor, setTilePropertyInputPacket);
-      case SetTileSpawnInputPacket spawnPacket ->
-          handleSetTileSpawn(gameState, actor, spawnPacket);
-      default -> {}
+          handlePacketUpdate(gameState, actor, setTilePropertyInputPacket);
+      case SetTileSpawnInputPacket spawnPacket -> handleSetTileSpawn(gameState, actor, spawnPacket);
+      default -> {
+      }
     }
   }
 
@@ -89,12 +83,7 @@ public class SocketInputController implements ActorController {
   }
 
   private void handleMeleeAttack(GameState gameState, Actor actor, long nowMs, CardinalDirection direction) {
-    if (actor.isAlive()) {
-      if (nowMs - actor.lastAttackTimeMs >= ATTACK_COOLDOWN_MS) {
-        actor.lastAttackTimeMs = nowMs;
-        meleeResolver.meleeAttack(gameState, actor, direction, SLASH_DAMAGE, nowMs);
-      }
-    }
+    meleeResolver.meleeAttack(gameState, actor, direction, nowMs);
   }
 
   private void handleChat(GameState gameState, Actor actor, String rawText) {

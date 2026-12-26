@@ -1,6 +1,7 @@
 package com.github.srwaggon.mmorpg.combat;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
+import com.github.srwaggon.mmorpg.item.DamageType;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.Collision;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
@@ -64,7 +65,8 @@ public class ProjectileSystem {
       if (struckTarget.isPresent()) {
         Actor target = struckTarget.get();
         gameState.findActor(projectile.ownerId).ifPresent(owner -> owner.setTargetActorId(target.id));
-        CombatHit.apply(gameState, target, projectile.facing, projectile.damage, nowMs);
+        DamageType damageType = projectile.damageType;
+        CombatHit.apply(gameState, target, projectile.facing, projectile.damage, damageType, nowMs);
         return true;
       }
     }
