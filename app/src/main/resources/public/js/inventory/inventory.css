@@ -128,6 +128,15 @@
     color: #facc15;
 }
 
+.inventory-slot.is-dragging {
+    opacity: 0.45;
+}
+
+.inventory-slot.is-drag-over {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.22);
+}
+
 .inventory-floating-tooltip {
     position: fixed;
     display: none;

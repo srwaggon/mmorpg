@@ -87,4 +87,15 @@ public class InventoryActionService {
     gameState.addGroundItem(dropped);
     actor.inventoryDirty = true;
   }
+
+  public void moveSlot(Actor actor, int fromSlotIndex, int toSlotIndex) {
+    if (actor == null || !actor.isAlive()) {
+      return;
+    }
+    if (actor.inventory.moveOrMergeSlot(fromSlotIndex, toSlotIndex)) {
+      actor.equipment.onInventorySlotsSwapped(fromSlotIndex, toSlotIndex);
+      actor.inventoryDirty = true;
+    }
+  }
+
 }

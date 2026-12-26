@@ -1,5 +1,6 @@
 package com.github.srwaggon.mmorpg.item.equipment;
 
+import com.github.srwaggon.mmorpg.item.ItemDefinition;
 import com.github.srwaggon.mmorpg.item.inventory.Inventory;
 import com.github.srwaggon.mmorpg.item.stack.ItemStack;
 
@@ -14,7 +15,7 @@ public interface EquipmentLoadout {
   default Optional<WeaponProfile> equippedWeapon() {
     return itemInSlot(EquipmentSlot.HAND_MAIN)
         .map(ItemStack::item)
-        .map(item -> item.weaponProfile());
+        .map(ItemDefinition::weaponProfile);
   }
 
   boolean equipFromInventory(Inventory inventory, int inventorySlotIndex);
@@ -32,4 +33,7 @@ public interface EquipmentLoadout {
   }
 
   Map<EquipmentSlot, ItemStack> snapshot();
+
+  default void onInventorySlotsSwapped(int firstSlotIndex, int secondSlotIndex) {}
+
 }

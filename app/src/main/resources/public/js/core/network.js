@@ -60,6 +60,10 @@ export class GameNetwork {
     this.#send({type: "MOVE", dx, dy});
   }
 
+  sendMoveInventoryItem(fromSlotIndex, toSlotIndex) {
+    this.#send({type: "MOVE_INVENTORY_ITEM", fromSlotIndex, toSlotIndex});
+  }
+
   sendPickupItem(groundItemId = null) {
     this.#send({type: "PICKUP_ITEM", groundItemId});
   }

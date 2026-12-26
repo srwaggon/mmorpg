@@ -19,6 +19,7 @@ import com.github.srwaggon.mmorpg.world.map.MapEditorService;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
+import static com.github.srwaggon.mmorpg.net.Packet.*;
 import static com.github.srwaggon.mmorpg.net.Packet.AttackInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.ChatInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.DropItemInputPacket;
@@ -79,6 +80,8 @@ public class SocketInputController implements ActorController {
       case EquipItemInputPacket(int inventorySlotIndex) ->
           handleEquipItemPacket(actor, inventorySlotIndex);
       case MoveInputPacket(float dx, float dy) -> handleMove(actor, dx, dy);
+      case MoveInventoryItemInputPacket(int fromSlotIndex, int toSlotIndex) ->
+          inventoryActionService.moveSlot(actor, fromSlotIndex, toSlotIndex);
       case PickupItemInputPacket(String groundItemId) ->
           handleGroundPickup(gameState, actor, groundItemId);
       case RangedAttackInputPacket(CardinalDirection direction) ->

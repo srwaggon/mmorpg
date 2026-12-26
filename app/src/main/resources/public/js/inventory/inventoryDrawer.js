@@ -21,17 +21,19 @@ function ensureStylesheetLoaded() {
 export class InventoryDrawer {
   constructor(spriteRegistry, {
     isJoined,
-    onUseOrEquipSlot,
-    onUnequipSlot,
     onDropSlot,
+    onMoveSlot,
+    onUnequipSlot,
+    onUseOrEquipSlot,
   }) {
     ensureStylesheetLoaded();
 
     this.sprites = spriteRegistry;
     this.isJoined = isJoined;
-    this.onUseOrEquipSlot = onUseOrEquipSlot;
-    this.onUnequipSlot = onUnequipSlot;
     this.onDropSlot = onDropSlot;
+    this.onUnequipSlot = onUnequipSlot;
+    this.onMoveSlot = onMoveSlot;
+    this.onUseOrEquipSlot = onUseOrEquipSlot;
 
     this.enabled = false;
     this.capacity = 20;
@@ -183,6 +185,7 @@ export class InventoryDrawer {
       const bagItem = this.slotsByIndex.get(index) ?? null;
       const cell = this.#createSlotCell(bagItem, "", {
         isEquippedSlot: false,
+        bagSlotIndex: index,
         onLeftClick: () => {
           if (bagItem) {
             this.onUseOrEquipSlot(index, bagItem);
@@ -198,9 +201,37 @@ export class InventoryDrawer {
     }
   }
 
-  #createSlotCell(item, placeholderText, {isEquippedSlot, onLeftClick, onRightClick}) {
+  #createSlotCell(item, placeholderText, {
+    bagSlotIndex,
+    isEquippedSlot,
+    onLeftClick,
+    onRightClick
+  }) {
     const cell = document.createElement("div");
     cell.className = "inventory-slot";
+
+    if (bagSlotIndex !== null) {
+      cell.addEventListener("dragover", (event) => {
+        if (this.draggedSlotIndex !== null && this.draggedSlotIndex !== bagSlotIndex) {
+          event.preventDefault();
+          cell.classList.add("is-drag-over");
+        }
+      });
+
+      cell.addEventListener("dragleave", () => {
+        cell.classList.remove("is-drag-over");
+      });
+
+      cell.addEventListener("drop", (event) => {
+        event.preventDefault();
+        cell.classList.remove("is-drag-over");
+        const fromSlotIndex = this.draggedSlotIndex;
+        this.draggedSlotIndex = null;
+        if (fromSlotIndex !== null && fromSlotIndex !== bagSlotIndex) {
+          this.onMoveSlot?.(fromSlotIndex, bagSlotIndex);
+        }
+      });
+    }
 
     if (!item) {
       if (placeholderText) {
@@ -210,6 +241,24 @@ export class InventoryDrawer {
         cell.appendChild(placeholder);
       }
       return cell;
+    }
+
+    if (bagSlotIndex !== null) {
+      cell.draggable = true;
+      cell.addEventListener("dragstart", (event) => {
+        this.draggedSlotIndex = bagSlotIndex;
+        this.#hideTooltip();
+        cell.classList.add("is-dragging");
+        if (event.dataTransfer) {
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData("text/plain", String(bagSlotIndex));
+        }
+      });
+
+      cell.addEventListener("dragend", () => {
+        this.draggedSlotIndex = null;
+        cell.classList.remove("is-dragging");
+      });
     }
 
     cell.classList.add("has-item");

@@ -136,4 +136,42 @@ public class Inventory {
       throw new IndexOutOfBoundsException("slotIndex out of bounds: " + slotIndex);
     }
   }
+
+  public boolean moveOrMergeSlot(int fromIndex, int toIndex) {
+    if (fromIndex < 0 || fromIndex >= slots.size()
+        || toIndex < 0 || toIndex >= slots.size()
+        || fromIndex == toIndex) {
+      return false;
+    }
+
+    ItemStack sourceStack = slots.get(fromIndex);
+    if (sourceStack == null) {
+      return false;
+    }
+
+    ItemStack destinationStack = slots.get(toIndex);
+    if (destinationStack == null) {
+      slots.set(toIndex, sourceStack);
+      slots.set(fromIndex, null);
+      return true;
+    }
+
+    ItemDefinition sourceItem = sourceStack.item();
+    if (sourceItem.isStackable()
+        && sourceItem.getId().equals(destinationStack.item().getId())
+        && destinationStack.quantity() < sourceItem.getMaximumStackSize()) {
+      int availableSpace = sourceItem.getMaximumStackSize() - destinationStack.quantity();
+      int transferAmount = Math.min(availableSpace, sourceStack.quantity());
+      slots.set(toIndex, destinationStack.withQuantity(destinationStack.quantity() + transferAmount));
+
+      int remainingSource = sourceStack.quantity() - transferAmount;
+      slots.set(fromIndex, remainingSource > 0 ? sourceStack.withQuantity(remainingSource) : null);
+      return true;
+    }
+
+    slots.set(toIndex, sourceStack);
+    slots.set(fromIndex, destinationStack);
+    return true;
+  }
+
 }

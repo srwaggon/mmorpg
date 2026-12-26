@@ -87,4 +87,18 @@ public class InPlaceEquipmentLoadout implements EquipmentLoadout {
     );
     return Collections.unmodifiableMap(result);
   }
+
+  @Override
+  public void onInventorySlotsSwapped(int firstSlotIndex, int secondSlotIndex) {
+    bagSlotByEquipmentSlot.replaceAll((slot, currentIndex) -> {
+      if (currentIndex == firstSlotIndex) {
+        return secondSlotIndex;
+      }
+      if (currentIndex == secondSlotIndex) {
+        return firstSlotIndex;
+      }
+      return currentIndex;
+    });
+  }
+
 }

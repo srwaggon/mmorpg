@@ -40,6 +40,7 @@ import jakarta.annotation.Nullable;
     @JsonSubTypes.Type(value = Packet.EquipItemInputPacket.class, name = "EQUIP_ITEM"),
     @JsonSubTypes.Type(value = Packet.JoinErrorPacket.class, name = "JOIN_ERROR"),
     @JsonSubTypes.Type(value = Packet.MoveInputPacket.class, name = "MOVE"),
+    @JsonSubTypes.Type(value = Packet.MoveInventoryItemInputPacket.class, name = "MOVE_INVENTORY_ITEM"),
     @JsonSubTypes.Type(value = Packet.PickupItemInputPacket.class, name = "PICKUP_ITEM"),
     @JsonSubTypes.Type(value = Packet.RangedAttackInputPacket.class, name = "RANGED_ATTACK"),
     @JsonSubTypes.Type(value = Packet.SelectTargetInputPacket.class, name = "SELECT_TARGET"),
@@ -319,6 +320,7 @@ public sealed interface Packet {
   record EquipItemInputPacket(int inventorySlotIndex) implements Packet {}
   record JoinErrorPacket(String reason) implements Packet {}
   record MoveInputPacket(float dx, float dy) implements Packet {}
+  record MoveInventoryItemInputPacket(int fromSlotIndex, int toSlotIndex) implements Packet {}
   record PickupItemInputPacket(String groundItemId) implements Packet {}
   record RangedAttackInputPacket(CardinalDirection direction) implements Packet {}
   record SelectTargetInputPacket(String targetActorId) implements Packet {}
