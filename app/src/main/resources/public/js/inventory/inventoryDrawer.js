@@ -132,7 +132,7 @@ export class InventoryDrawer {
 
     const hint = document.createElement("div");
     hint.className = "inventory-hint";
-    hint.textContent = "LMB: Equip/Use | RMB: Drop";
+    hint.textContent = "LMB: Equip/Use | Drag: Move or Drop";
 
     this.container.append(
         header,
@@ -250,7 +250,7 @@ export class InventoryDrawer {
         this.#hideTooltip();
         cell.classList.add("is-dragging");
         if (event.dataTransfer) {
-          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.effectAllowed = "copyMove";
           event.dataTransfer.setData("text/plain", String(bagSlotIndex));
         }
       });
@@ -339,12 +339,12 @@ export class InventoryDrawer {
     actionHint.textContent = isEquippedSlot
         ? "Right-click to unequip"
         : item.equipped
-            ? "Click to unequip • Right-click to drop"
+            ? "Click to unequip • Drag outside or Right-click to drop"
             : item.equipmentSlot
-                ? "Click to equip • Right-click to drop"
+                ? "Click to equip • Drag outside or Right-click to drop"
                 : item.type === "CONSUMABLE"
-                    ? "Click to use • Right-click to drop"
-                    : "Right-click to drop";
+                    ? "Click to use • Drag outside or Right-click to drop"
+                    : "Drag outside or Right-click to drop";
 
     this.floatingTooltip.appendChild(actionHint);
 
@@ -375,4 +375,17 @@ export class InventoryDrawer {
     this.floatingTooltip.classList.remove("is-visible");
   }
 
+  isDraggingItem() {
+    return this.draggedSlotIndex !== null;
+  }
+
+  consumeDraggedSlot() {
+    const slotIndex = this.draggedSlotIndex;
+    this.draggedSlotIndex = null;
+    if (slotIndex === null) {
+      return null;
+    }
+    const item = this.slotsByIndex.get(slotIndex) ?? null;
+    return item ? {slotIndex, item} : null;
+  }
 }

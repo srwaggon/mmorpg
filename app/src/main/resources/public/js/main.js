@@ -143,6 +143,29 @@ inventoryDrawer = new InventoryDrawer(sprites, {
   },
 });
 
+canvas.addEventListener("dragover", (event) => {
+  if (inventoryDrawer.isDraggingItem()) {
+    event.preventDefault();
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = event.shiftKey ? "copy" : "move";
+    }
+  }
+});
+
+canvas.addEventListener("drop", (event) => {
+  if (!inventoryDrawer.isDraggingItem()) {
+    return;
+  }
+  event.preventDefault();
+  const dragged = inventoryDrawer.consumeDraggedSlot();
+  if (!dragged) {
+    return;
+  }
+  const dropQuantity = event.shiftKey ? 1 : dragged.item.quantity;
+  network.sendDropItem(dragged.slotIndex, dropQuantity);
+});
+
+
 new InputController(canvas, {
   getActors: () => interpolator.sample().actors,
   getMyPlayer: () => findActor(playerActorId, interpolator.sample().actors),

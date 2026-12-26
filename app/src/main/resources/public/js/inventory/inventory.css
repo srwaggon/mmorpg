@@ -77,6 +77,10 @@
     padding: 2px;
 }
 
+.inventory-slot > * {
+    pointer-events: none;
+}
+
 .inventory-slot.has-item {
     cursor: pointer;
     border-color: rgba(56, 189, 248, 0.4);
