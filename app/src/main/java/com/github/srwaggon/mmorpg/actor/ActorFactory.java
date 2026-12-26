@@ -30,7 +30,6 @@ public class ActorFactory {
 
 
     var aiController = new ActorAiController(
-        attackRangeResolver,
         targetingPolicy,
         meleeResolver
     );

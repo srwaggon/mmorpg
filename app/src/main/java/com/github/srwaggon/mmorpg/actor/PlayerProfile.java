@@ -14,13 +14,14 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class PlayerProfile implements Identifiable<String> {
 
-  public static final int DEFAULT_SIZE = 32;
+  public static final int DEFAULT_SIZE = 24;
+  public static final int DEFAULT_RENDER_SIZE = 32;
   public static final String DEFAULT_SPRITE_ID = "rabbit";
   public static final String DEFAULT_SPAWN_MAP = "starter-arena";
   public static final float DEFAULT_SPAWN_X = 380f;
   public static final float DEFAULT_SPAWN_Y = 280f;
-  public static final int DEFAULT_MAX_HP = 100;
-  public static final long DEFAULT_RESPAWN_DELAY_MS = 5000L;
+  public static final int DEFAULT_MAX_HP = 10;
+  public static final long DEFAULT_RESPAWN_DELAY_MS = 10000L;
   private static final String[] COLORS = {"#4ade80", "#60a5fa", "#f87171", "#fbbf24", "#c084fc"};
 
   private String id;
@@ -75,8 +76,8 @@ public class PlayerProfile implements Identifiable<String> {
 
     profile.setSpriteId(DEFAULT_SPRITE_ID);
     profile.setColor(randomColor());
-    profile.setRenderHeight(DEFAULT_SIZE);
-    profile.setRenderWidth(DEFAULT_SIZE);
+    profile.setRenderHeight(DEFAULT_RENDER_SIZE);
+    profile.setRenderWidth(DEFAULT_RENDER_SIZE);
 
     return profile;
   }

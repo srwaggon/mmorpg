@@ -9,9 +9,9 @@
   "renderHeight": 32.0,
   "spriteAnchor": "BOTTOM_CENTER",
   "factions": ["monster", "bandit"],
-  "hitPointsMaximum": 90,
-  "respawnDelayMs": 5000,
-  "attackDamageMelee": 10,
-"attackRangeMelee": 40.0,
-  "attackCooldownMs": 1000
+  "hitPointsMaximum": 10,
+  "respawnDelayMs": 10000,
+  "attackDamageMelee": 2,
+  "attackRangeMelee": 40.0,
+  "attackCooldownMs": 2000
 }

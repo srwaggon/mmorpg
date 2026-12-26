@@ -9,9 +9,11 @@
   "renderHeight": 32.0,
   "spriteAnchor": "BOTTOM_CENTER",
   "factions": ["monster"],
-  "hitPointsMaximum": 90,
+  "hitPointsMaximum": 20,
   "respawnDelayMs": 5000,
-  "attackDamageMelee": 10,
-"attackRangeMelee": 40.0,
-  "attackCooldownMs": 1000
+  "attackDamageMelee": 2,
+  "attackRangeMelee": 32.0,
+  "attackCooldownMs": 3000,
+  "moveSpeed": 12,
+  "movementStyle": "WALKING"
 }

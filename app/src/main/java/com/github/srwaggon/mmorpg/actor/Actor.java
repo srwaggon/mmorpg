@@ -16,6 +16,7 @@ public class Actor implements SizedMovable {
   public static final float DEFAULT_MELEE_RANGE = 40f;
   private static final float DEFAULT_SIZE = 24f;
   public static final int DEFAULT_INVENTORY_CAPACITY = 20;
+  public static final float DEFAULT_MOVE_SPEED = 140f;
 
   public String id;
   public String name;
@@ -28,6 +29,9 @@ public class Actor implements SizedMovable {
   public float velocityX;
   public float velocityY;
   public CardinalDirection facing = CardinalDirection.DOWN;
+
+  public float moveSpeed = DEFAULT_MOVE_SPEED;
+  public MovementStyle movementStyle = MovementStyle.WalkingMovement.INSTANCE;
 
   public float width = DEFAULT_SIZE;
   public float height = DEFAULT_SIZE;
@@ -48,7 +52,7 @@ public class Actor implements SizedMovable {
   public int hitPointsMaximum;
 
   public float attackCooldownMs = 1000;
-  public int attackDamageMelee = 10;
+  public int attackDamageMelee = 1;
   public float attackRangeMelee = DEFAULT_MELEE_RANGE;
   public long lastAttackTimeMs;
 
@@ -426,10 +430,6 @@ public class Actor implements SizedMovable {
     return this;
   }
 
-  public static final float DEFAULT_MOVE_SPEED = 140f;
-
-  public float moveSpeed = DEFAULT_MOVE_SPEED;
-
   public float getMoveSpeed() {
     return moveSpeed;
   }
@@ -439,8 +439,6 @@ public class Actor implements SizedMovable {
     return this;
   }
 
-  public MovementStyle movementStyle = MovementStyle.WalkingMovement.INSTANCE;
-
   public MovementStyle getMovementStyle() {
     return movementStyle;
   }
@@ -449,7 +447,6 @@ public class Actor implements SizedMovable {
     this.movementStyle = movementStyle != null ? movementStyle : MovementStyle.WalkingMovement.INSTANCE;
     return this;
   }
-
 
   public void setLastWarpTileKey(String lastWarpTileKey) {
     this.lastWarpTileKey = lastWarpTileKey;
