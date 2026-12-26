@@ -23,30 +23,31 @@ public class CombatPacketHandlers {
             meleeResolver.meleeAttack(invocation.gameState(), invocation.actor(), invocation.packet().direction(), invocation.nowMs()))
         .register(RangedAttackInputPacket.class, invocation -> {
           Actor actor = invocation.actor();
-          CardinalDirection direction = invocation.packet().direction();
-          if (actor.isAlive()) {
-            String projectileId = Identities.newUnique("projectile-", "");
-            long lifetime = 1500;
-            Projectile projectile = new Projectile(
-                projectileId,
-                actor.id,
-                actor.factions,
-                actor.mapId,
-                "arrow",
-                direction,
-                32,
-                32,
-                actor.centerX(),
-                actor.centerY(),
-                direction.isHorizontal() ? 1f : 4f,
-                direction.isHorizontal() ? 4f : 1f,
-                direction.stepX * 420f,
-                direction.stepY * 420f,
-                18,
-                invocation.nowMs() + lifetime
-            );
-            invocation.gameState().addProjectile(projectile);
+          if (!actor.isAlive()) {
+            return;
           }
+          CardinalDirection direction = invocation.packet().direction();
+          String projectileId = Identities.newUnique("projectile-", "");
+          long lifetime = 1500;
+          Projectile projectile = new Projectile(
+              projectileId,
+              actor.id,
+              actor.factions,
+              actor.mapId,
+              "arrow",
+              direction,
+              32,
+              32,
+              actor.centerX(),
+              actor.centerY(),
+              direction.isHorizontal() ? 1f : 4f,
+              direction.isHorizontal() ? 4f : 1f,
+              direction.stepX * 420f,
+              direction.stepY * 420f,
+              18,
+              invocation.nowMs() + lifetime
+          );
+          invocation.gameState().addProjectile(projectile);
         })
         .register(Packet.SelectTargetInputPacket.class, invocation -> {
           invocation.actor().targetActorId = invocation.packet().targetActorId();

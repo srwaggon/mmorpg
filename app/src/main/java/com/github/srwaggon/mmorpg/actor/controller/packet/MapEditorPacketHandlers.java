@@ -15,7 +15,6 @@ public final class MapEditorPacketHandlers {
       MapEditorService mapEditorService
   ) {
     builder
-
         .register(SetTilePropertyInputPacket.class, invocation -> {
           mapEditorService.setTileProperties(
               invocation.gameState(),

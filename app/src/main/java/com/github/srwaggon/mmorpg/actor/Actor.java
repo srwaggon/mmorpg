@@ -72,9 +72,7 @@ public class Actor implements SizedMovable {
   }
 
   public void updateController(GameState gameState, long nowMs) {
-    if (isAlive()) {
-      controller.update(gameState, this, nowMs);
-    }
+    controller.update(gameState, this, nowMs);
   }
 
   @Override
