@@ -132,7 +132,7 @@ const paletteDrawer = new SpritePaletteDrawer(sprites, editorState, presetStorag
 inventoryDrawer = new InventoryDrawer(sprites, {
   isJoined: () => playerActorId !== null && !chat.isTyping,
   onDropSlot: (inventorySlotIndex, quantity) => network.sendDropItem(inventorySlotIndex, quantity),
-  onMoveSlot: (fromSlotIndex, toSlotIndex) => network.sendMoveInventoryItem(fromSlotIndex, toSlotIndex),
+  onMoveSlot: (fromSlotIndex, toSlotIndex, quantity = null) => network.sendMoveInventoryItem(fromSlotIndex, toSlotIndex, quantity),
   onUnequipSlot: (slot) => network.sendUnequipItem(slot),
   onUseOrEquipSlot: (inventorySlotIndex, slotItem) => {
     if (slotItem?.equipmentSlot) {

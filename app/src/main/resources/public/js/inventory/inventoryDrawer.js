@@ -214,6 +214,9 @@ export class InventoryDrawer {
       cell.addEventListener("dragover", (event) => {
         if (this.draggedSlotIndex !== null && this.draggedSlotIndex !== bagSlotIndex) {
           event.preventDefault();
+          if (event.dataTransfer) {
+            event.dataTransfer.dropEffect = event.shiftKey ? "copy" : "move";
+          }
           cell.classList.add("is-drag-over");
         }
       });
@@ -227,10 +230,16 @@ export class InventoryDrawer {
         cell.classList.remove("is-drag-over");
         const fromSlotIndex = this.draggedSlotIndex;
         this.draggedSlotIndex = null;
-        if (fromSlotIndex !== null && fromSlotIndex !== bagSlotIndex) {
-          this.onMoveSlot?.(fromSlotIndex, bagSlotIndex);
+        if (fromSlotIndex === null || fromSlotIndex === bagSlotIndex) {
+          return;
         }
+        const sourceItem = this.slotsByIndex.get(fromSlotIndex) ?? null;
+        const splitQuantity = (event.shiftKey && sourceItem && sourceItem.quantity > 1)
+            ? Math.floor(sourceItem.quantity / 2)
+            : null;
+        this.onMoveSlot?.(fromSlotIndex, bagSlotIndex, splitQuantity);
       });
+
     }
 
     if (!item) {

@@ -320,7 +320,7 @@ public sealed interface Packet {
   record EquipItemInputPacket(int inventorySlotIndex) implements Packet {}
   record JoinErrorPacket(String reason) implements Packet {}
   record MoveInputPacket(float dx, float dy) implements Packet {}
-  record MoveInventoryItemInputPacket(int fromSlotIndex, int toSlotIndex) implements Packet {}
+  record MoveInventoryItemInputPacket(int fromSlotIndex, int toSlotIndex, @Nullable Integer quantity) implements Packet {}
   record PickupItemInputPacket(String groundItemId) implements Packet {}
   record RangedAttackInputPacket(CardinalDirection direction) implements Packet {}
   record SelectTargetInputPacket(String targetActorId) implements Packet {}

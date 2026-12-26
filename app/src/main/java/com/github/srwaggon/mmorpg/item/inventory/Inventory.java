@@ -138,6 +138,10 @@ public class Inventory {
   }
 
   public boolean moveOrMergeSlot(int fromIndex, int toIndex) {
+    return moveOrMergeSlot(fromIndex, toIndex, null);
+  }
+
+  public boolean moveOrMergeSlot(int fromIndex, int toIndex, Integer requestedQuantity) {
     if (fromIndex < 0 || fromIndex >= slots.size()
         || toIndex < 0 || toIndex >= slots.size()
         || fromIndex == toIndex) {
@@ -149,10 +153,17 @@ public class Inventory {
       return false;
     }
 
+    int moveQuantity = requestedQuantity == null
+        ? sourceStack.quantity()
+        : Math.clamp(requestedQuantity, 1, sourceStack.quantity());
+    boolean isPartialMove = moveQuantity < sourceStack.quantity();
+
     ItemStack destinationStack = slots.get(toIndex);
     if (destinationStack == null) {
-      slots.set(toIndex, sourceStack);
-      slots.set(fromIndex, null);
+      slots.set(toIndex, sourceStack.withQuantity(moveQuantity));
+      slots.set(fromIndex, isPartialMove
+          ? sourceStack.withQuantity(sourceStack.quantity() - moveQuantity)
+          : null);
       return true;
     }
 
@@ -161,7 +172,7 @@ public class Inventory {
         && sourceItem.getId().equals(destinationStack.item().getId())
         && destinationStack.quantity() < sourceItem.getMaximumStackSize()) {
       int availableSpace = sourceItem.getMaximumStackSize() - destinationStack.quantity();
-      int transferAmount = Math.min(availableSpace, sourceStack.quantity());
+      int transferAmount = Math.min(availableSpace, moveQuantity);
       slots.set(toIndex, destinationStack.withQuantity(destinationStack.quantity() + transferAmount));
 
       int remainingSource = sourceStack.quantity() - transferAmount;
@@ -169,9 +180,14 @@ public class Inventory {
       return true;
     }
 
+    if (isPartialMove) {
+      return false;
+    }
+
     slots.set(toIndex, sourceStack);
     slots.set(fromIndex, destinationStack);
     return true;
   }
+
 
 }

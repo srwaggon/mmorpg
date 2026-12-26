@@ -39,7 +39,8 @@ public final class InventoryPacketHandlers {
             inventoryActionService.moveSlot(
                 invocation.actor(),
                 invocation.packet().fromSlotIndex(),
-                invocation.packet().toSlotIndex()
+                invocation.packet().toSlotIndex(),
+                invocation.packet().quantity()
             ));
   }
 }

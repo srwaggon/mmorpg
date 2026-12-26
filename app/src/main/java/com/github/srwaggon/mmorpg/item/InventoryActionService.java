@@ -57,6 +57,23 @@ public class InventoryActionService {
     }
   }
 
+  public void moveSlot(Actor actor, int fromSlotIndex, int toSlotIndex, Integer quantity) {
+    if (actor == null || !actor.isAlive()) {
+      return;
+    }
+    int sourceQuantityBefore = actor.inventory.itemAt(fromSlotIndex)
+        .map(ItemStack::quantity)
+        .orElse(0);
+    boolean isFullStackMove = quantity == null || quantity >= sourceQuantityBefore;
+
+    if (actor.inventory.moveOrMergeSlot(fromSlotIndex, toSlotIndex, quantity)) {
+      if (isFullStackMove) {
+        actor.equipment.onInventorySlotsSwapped(fromSlotIndex, toSlotIndex);
+      }
+      actor.inventoryDirty = true;
+    }
+  }
+
   public void dropFromSlot(GameState gameState, Actor actor, int slotIndex, int requestedQuantity, long nowMs) {
     if (actor == null || !actor.isAlive() || actor.mapId == null) {
       return;
