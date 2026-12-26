@@ -1,0 +1,90 @@
+package com.github.srwaggon.mmorpg.item.equipment;
+
+import com.github.srwaggon.mmorpg.item.inventory.Inventory;
+import com.github.srwaggon.mmorpg.item.stack.ItemStack;
+
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+
+public class InPlaceEquipmentLoadout implements EquipmentLoadout {
+
+  private final Inventory inventory;
+  private final EnumMap<EquipmentSlot, Integer> bagSlotByEquipmentSlot = new EnumMap<>(EquipmentSlot.class);
+
+  public InPlaceEquipmentLoadout(Inventory inventory) {
+    this.inventory = Objects.requireNonNull(inventory, "inventory must not be null");
+  }
+
+  @Override
+  public Optional<ItemStack> itemInSlot(EquipmentSlot slot) {
+    Objects.requireNonNull(slot, "slot must not be null");
+    Integer bagSlotIndex = bagSlotByEquipmentSlot.get(slot);
+    if (bagSlotIndex == null) {
+      return Optional.empty();
+    }
+    return inventory.itemAt(bagSlotIndex);
+  }
+
+  @Override
+  public boolean equipFromInventory(Inventory targetInventory, int inventorySlotIndex) {
+    Optional<ItemStack> candidateOptional = inventory.itemAt(inventorySlotIndex);
+    if (candidateOptional.isEmpty()) {
+      return false;
+    }
+
+    ItemStack candidateStack = candidateOptional.get();
+    EquipmentSlot targetSlot = candidateStack.item().getEquipmentSlot();
+    if (targetSlot == null) {
+      return false;
+    }
+
+    Integer currentBagSlot = bagSlotByEquipmentSlot.get(targetSlot);
+    if (currentBagSlot != null && currentBagSlot == inventorySlotIndex) {
+      bagSlotByEquipmentSlot.remove(targetSlot);
+      return true;
+    }
+
+    bagSlotByEquipmentSlot.put(targetSlot, inventorySlotIndex);
+    return true;
+  }
+
+  @Override
+  public boolean unequipToInventory(EquipmentSlot slot, Inventory targetInventory) {
+    Objects.requireNonNull(slot, "slot must not be null");
+    return bagSlotByEquipmentSlot.remove(slot) != null;
+  }
+
+  @Override
+  public void onInventorySlotCleared(int inventorySlotIndex) {
+    bagSlotByEquipmentSlot.values().removeIf(slotIndex -> slotIndex == inventorySlotIndex);
+  }
+
+  @Override
+  public Set<Integer> equippedBagSlotIndices() {
+    return Set.copyOf(bagSlotByEquipmentSlot.values());
+  }
+
+  public Map<EquipmentSlot, Integer> bagSlotSnapshot() {
+    return Collections.unmodifiableMap(new EnumMap<>(bagSlotByEquipmentSlot));
+  }
+
+  public void setEquippedBagSlot(EquipmentSlot slot, int bagSlotIndex) {
+    Objects.requireNonNull(slot, "slot must not be null");
+    if (inventory.itemAt(bagSlotIndex).isPresent()) {
+      bagSlotByEquipmentSlot.put(slot, bagSlotIndex);
+    }
+  }
+
+  @Override
+  public Map<EquipmentSlot, ItemStack> snapshot() {
+    EnumMap<EquipmentSlot, ItemStack> result = new EnumMap<>(EquipmentSlot.class);
+    bagSlotByEquipmentSlot.forEach((slot, bagIndex) ->
+        inventory.itemAt(bagIndex).ifPresent(stack -> result.put(slot, stack))
+    );
+    return Collections.unmodifiableMap(result);
+  }
+}

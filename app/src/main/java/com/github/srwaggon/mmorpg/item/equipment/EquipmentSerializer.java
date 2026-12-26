@@ -1,41 +1,31 @@
 package com.github.srwaggon.mmorpg.item.equipment;
 
-import com.github.srwaggon.mmorpg.item.ItemRegistry;
-import com.github.srwaggon.mmorpg.item.stack.ItemStack;
+import com.github.srwaggon.mmorpg.item.inventory.Inventory;
 
 import java.util.EnumMap;
 import java.util.Map;
 
 public class EquipmentSerializer {
 
-  private final ItemRegistry itemRegistry;
-
-  public EquipmentSerializer(
-      ItemRegistry itemRegistry
-  ) {
-    this.itemRegistry = itemRegistry;
-  }
-
-  public Map<EquipmentSlot, String> serialize(EquipmentLoadout equipment) {
-    Map<EquipmentSlot, String> savedEquipment = new EnumMap<>(EquipmentSlot.class);
-    if (equipment == null) {
-      return savedEquipment;
+  public Map<EquipmentSlot, Integer> serialize(EquipmentLoadout equipment) {
+    Map<EquipmentSlot, Integer> savedSlots = new EnumMap<>(EquipmentSlot.class);
+    if (equipment instanceof InPlaceEquipmentLoadout inPlace) {
+      savedSlots.putAll(inPlace.bagSlotSnapshot());
     }
-
-    equipment.snapshot().forEach((slot, stack) ->
-        savedEquipment.put(slot, stack.item().getId())
-    );
-    return savedEquipment;
+    return savedSlots;
   }
 
-  public EquipmentLoadout hydrate(Map<EquipmentSlot, String> equippedItemIds) {
-    EquipmentLoadout equipment = new EquipmentLoadout();
-    if (equippedItemIds != null) {
-      equippedItemIds.forEach((slot, itemId) ->
-          itemRegistry.findById(itemId).ifPresent(definition ->
-              equipment.setEquipped(slot, new ItemStack(definition, 1))
-          )
-      );
+  public EquipmentLoadout hydrate(
+      Map<EquipmentSlot, Integer> equippedBagSlots,
+      Inventory inventory
+  ) {
+    InPlaceEquipmentLoadout equipment = new InPlaceEquipmentLoadout(inventory);
+    if (equippedBagSlots != null) {
+      equippedBagSlots.forEach((slot, bagSlotIndex) -> {
+        if (bagSlotIndex != null && bagSlotIndex >= 0 && bagSlotIndex < inventory.capacity()) {
+          equipment.setEquippedBagSlot(slot, bagSlotIndex);
+        }
+      });
     }
     return equipment;
   }

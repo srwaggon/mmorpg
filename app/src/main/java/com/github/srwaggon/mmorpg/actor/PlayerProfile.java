@@ -46,6 +46,7 @@ public class PlayerProfile implements Identifiable<String> {
   private MovementStyle movementStyle = MovementStyle.WalkingMovement.INSTANCE;
   private List<SavedItemStack> inventorySlots = new ArrayList<>();
   private Map<EquipmentSlot, String> equippedItemIds = new EnumMap<>(EquipmentSlot.class);
+  private Map<EquipmentSlot, Integer> equippedBagSlots = new EnumMap<>(EquipmentSlot.class);
 
   public PlayerProfile() {}
 
@@ -278,5 +279,13 @@ public class PlayerProfile implements Identifiable<String> {
 
   public void setEquippedItemIds(Map<EquipmentSlot, String> equippedItemIds) {
     this.equippedItemIds = equippedItemIds;
+  }
+
+  public Map<EquipmentSlot, Integer> getEquippedBagSlots() {
+    return equippedBagSlots;
+  }
+
+  public void setEquippedBagSlots(Map<EquipmentSlot, Integer> equippedBagSlots) {
+    this.equippedBagSlots = equippedBagSlots;
   }
 }

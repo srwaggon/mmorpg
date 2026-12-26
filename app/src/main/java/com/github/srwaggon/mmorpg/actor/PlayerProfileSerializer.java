@@ -1,6 +1,8 @@
 package com.github.srwaggon.mmorpg.actor;
 
+import com.github.srwaggon.mmorpg.item.equipment.EquipmentLoadout;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentSerializer;
+import com.github.srwaggon.mmorpg.item.inventory.Inventory;
 import com.github.srwaggon.mmorpg.item.inventory.InventorySerializer;
 
 import static com.github.srwaggon.mmorpg.actor.Actor.DEFAULT_INVENTORY_CAPACITY;
@@ -41,7 +43,8 @@ public class PlayerProfileSerializer {
     profile.setMoveSpeed(actor.moveSpeed);
     profile.setMovementStyle(actor.movementStyle);
     profile.setInventorySlots(inventorySerializer.serialize(actor.inventory));
-    profile.setEquippedItemIds(equipmentSerializer.serialize(actor.equipment));
+//    profile.setEquippedItemIds(equipmentSerializer.serialize(actor.equipment));
+    profile.setEquippedBagSlots(equipmentSerializer.serialize(actor.equipment));
     profile.setMapId(actor.isAlive() ? actor.mapId : actor.spawnMapId);
     profile.setX(actor.isAlive() ? actor.x : actor.spawnX);
     profile.setY(actor.isAlive() ? actor.y : actor.spawnY);
@@ -52,6 +55,8 @@ public class PlayerProfileSerializer {
   public Actor hydrate(
       PlayerProfile profile
   ) {
+    Inventory inventory = inventorySerializer.hydrate(profile.getInventorySlots(), DEFAULT_INVENTORY_CAPACITY);
+    EquipmentLoadout equipmentLoadout = equipmentSerializer.hydrate(profile.getEquippedBagSlots(), inventory);
     return new Actor()
         .withId(profile.getId())
         .withColor(profile.getColor())
@@ -74,8 +79,9 @@ public class PlayerProfileSerializer {
         .withMapId(profile.getMapId())
         .withX(profile.getX())
         .withY(profile.getY())
-        .withEquipment(equipmentSerializer.hydrate(profile.getEquippedItemIds()))
-        .withInventory(inventorySerializer.hydrate(profile.getInventorySlots(), DEFAULT_INVENTORY_CAPACITY));
+        .withInventory(inventory)
+        .withEquipment(equipmentLoadout)
+        ;
   }
 
 }

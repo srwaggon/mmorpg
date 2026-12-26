@@ -70,6 +70,7 @@ public class InventoryActionService {
     int dropQuantity = Math.clamp(requestedQuantity, 1, stack.quantity());
     if (dropQuantity == stack.quantity()) {
       actor.inventory.removeSlot(slotIndex);
+      actor.equipment.onInventorySlotCleared(slotIndex);
     } else {
       actor.inventory.setSlot(slotIndex, stack.withQuantity(stack.quantity() - dropQuantity));
     }

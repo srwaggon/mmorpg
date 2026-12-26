@@ -141,7 +141,7 @@ public class Main {
     ));
 
     Repository<PlayerProfile, String> playerProfileRepository = new JsonRepository<>(objectMapper, dataDirectory, PlayerProfile.class);
-    EquipmentSerializer equipmentSerializer = new EquipmentSerializer(itemRegistry);
+    EquipmentSerializer equipmentSerializer = new EquipmentSerializer();
     InventorySerializer inventorySerializer = new InventorySerializer(itemRegistry);
     PlayerProfileSerializer playerProfileSerializer = new PlayerProfileSerializer(equipmentSerializer, inventorySerializer);
     PlayerService playerService = new PlayerService(playerProfileRepository, playerProfileSerializer);

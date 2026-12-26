@@ -229,10 +229,16 @@ export class InventoryDrawer {
       cell.appendChild(qty);
     }
 
+    if (item.equipped) {
+      cell.classList.add("is-equipped");
+      const badge = document.createElement("span");
+      badge.className = "inventory-slot-equipped-badge";
+      badge.textContent = "E";
+      cell.appendChild(badge);
+    }
+
     cell.addEventListener("mouseenter", () => {
       this.#showTooltipForSlot(cell, item, isEquippedSlot);
-      // const slotHint = item.equipmentSlot ? ` [${item.equipmentSlot}]` : "";
-      // this.tooltip.textContent = `${item.displayName} (${item.type})${slotHint}`;
     });
 
     cell.addEventListener("mouseleave", () => {
@@ -283,11 +289,14 @@ export class InventoryDrawer {
     actionHint.className = "inventory-tooltip-action";
     actionHint.textContent = isEquippedSlot
         ? "Right-click to unequip"
-        : item.equipmentSlot
-            ? "Click to equip • Right-click to drop"
-            : item.type === "CONSUMABLE"
-                ? "Click to use • Right-click to drop"
-                : "Right-click to drop";
+        : item.equipped
+            ? "Click to unequip • Right-click to drop"
+            : item.equipmentSlot
+                ? "Click to equip • Right-click to drop"
+                : item.type === "CONSUMABLE"
+                    ? "Click to use • Right-click to drop"
+                    : "Right-click to drop";
+
     this.floatingTooltip.appendChild(actionHint);
 
     this.floatingTooltip.classList.add("is-visible");

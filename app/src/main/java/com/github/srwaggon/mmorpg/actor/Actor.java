@@ -4,6 +4,7 @@ import com.github.srwaggon.mmorpg.actor.controller.ActorController;
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
 import com.github.srwaggon.mmorpg.item.LootTable;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentLoadout;
+import com.github.srwaggon.mmorpg.item.equipment.InPlaceEquipmentLoadout;
 import com.github.srwaggon.mmorpg.item.inventory.Inventory;
 import com.github.srwaggon.mmorpg.simulation.movement.MovementStyle;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.SizedMovable;
@@ -56,7 +57,7 @@ public class Actor implements SizedMovable {
 
   public boolean inventoryDirty = true;
   public Inventory inventory = new Inventory(DEFAULT_INVENTORY_CAPACITY);
-  public EquipmentLoadout equipment = new EquipmentLoadout();
+  public EquipmentLoadout equipment = new InPlaceEquipmentLoadout(inventory);
 
   public LootTable lootTable = LootTable.EMPTY;
 

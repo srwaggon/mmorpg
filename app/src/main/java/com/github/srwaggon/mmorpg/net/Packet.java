@@ -133,9 +133,14 @@ public sealed interface Packet {
       String spriteId,
       int quantity,
       @Nullable EquipmentSlot equipmentSlot,
-      @Nullable WeaponProfile weaponProfile
+      @Nullable WeaponProfile weaponProfile,
+      boolean equipped
       ) {
-    public static InventorySlotStatePacket from(int slotIndex, ItemStack stack) {
+    public static InventorySlotStatePacket from(
+        int slotIndex,
+        ItemStack stack,
+        boolean equipped
+    ) {
       ItemDefinition item = stack.item();
       return new InventorySlotStatePacket(
           slotIndex,
@@ -145,7 +150,8 @@ public sealed interface Packet {
           item.getSpriteId(),
           stack.quantity(),
           item.getEquipmentSlot(),
-          item.weaponProfile()
+          item.weaponProfile(),
+          equipped
       );
     }
   }
@@ -161,13 +167,14 @@ public sealed interface Packet {
       for (int index = 0; index < rawSlots.size(); index++) {
         ItemStack stack = rawSlots.get(index);
         if (stack != null) {
-          slotPackets.add(InventorySlotStatePacket.from(index, stack));
+          boolean isEquipped = actor.equipment.isInventorySlotEquipped(index);
+          slotPackets.add(InventorySlotStatePacket.from(index, stack, isEquipped));
         }
       }
 
       Map<EquipmentSlot, InventorySlotStatePacket> equippedPackets = new EnumMap<>(EquipmentSlot.class);
       actor.equipment.snapshot().forEach((slot, stack) ->
-          equippedPackets.put(slot, InventorySlotStatePacket.from(-1, stack))
+          equippedPackets.put(slot, InventorySlotStatePacket.from(-1, stack, true))
       );
 
       return new InventoryStatePacket(actor.inventory.capacity(), slotPackets, equippedPackets);
