@@ -13,7 +13,7 @@ import com.github.srwaggon.mmorpg.world.GameState;
 
 public class Actor implements SizedMovable {
 
-  public static final float DEFAULT_MELEE_RANGE = 40f;
+  public static final float DEFAULT_MELEE_RANGE = 16f;
   private static final float DEFAULT_SIZE = 24f;
   public static final int DEFAULT_INVENTORY_CAPACITY = 20;
   public static final float DEFAULT_MOVE_SPEED = 140f;

@@ -12,6 +12,6 @@
   "hitPointsMaximum": 10,
   "respawnDelayMs": 10000,
   "attackDamageMelee": 1,
-  "attackRangeMelee": 40.0,
+  "attackRangeMelee": 16.0,
   "attackCooldownMs": 2000
 }

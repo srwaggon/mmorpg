@@ -116,7 +116,7 @@ public class Main {
     AttackCooldownResolver attackCooldownResolver = new AttackCooldownResolver();
     MeleeResolver meleeResolver = new MeleeResolver(targetingPolicy, attackCooldownResolver, attackDamageTypeResolver, attackDamageResolver, attackRangeResolver, combatHit);
     ProjectileSystem projectileSystem = new ProjectileSystem(targetingPolicy, combatHit);
-    ActorFactory actorFactory = new ActorFactory(attackRangeResolver, targetingPolicy, meleeResolver);
+    ActorFactory actorFactory = new ActorFactory(targetingPolicy, meleeResolver);
 
     Repository<TileTemplate, String> tileTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, TileTemplate.class);
     seedLoader.seedIfEmpty(tileTemplateRepository, TileTemplate.class, "/seed/tiles");

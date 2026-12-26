@@ -2,25 +2,21 @@ package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.actor.controller.ActorAiController;
 import com.github.srwaggon.mmorpg.item.LootTable;
-import com.github.srwaggon.mmorpg.simulation.combat.AttackRangeResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.MeleeResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.TargetingPolicy;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
 
 public class ActorFactory {
 
-  private final AttackRangeResolver attackRangeResolver;
   private final TargetingPolicy targetingPolicy;
   private final MeleeResolver meleeResolver;
 
   public ActorFactory(
-      AttackRangeResolver attackRangeResolver,
       TargetingPolicy targetingPolicy,
       MeleeResolver meleeResolver
   ) {
     this.meleeResolver = meleeResolver;
     this.targetingPolicy = targetingPolicy;
-    this.attackRangeResolver = attackRangeResolver;
   }
 
   public Actor createFromTemplate(ActorTemplate template, ActorSpawn actorSpawn, String mapId) {
