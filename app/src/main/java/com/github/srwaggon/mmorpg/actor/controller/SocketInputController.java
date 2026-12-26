@@ -1,13 +1,13 @@
 package com.github.srwaggon.mmorpg.actor.controller;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
-import com.github.srwaggon.mmorpg.combat.MeleeResolver;
-import com.github.srwaggon.mmorpg.combat.Projectile;
-import com.github.srwaggon.mmorpg.commands.CommandChain;
+import com.github.srwaggon.mmorpg.simulation.combat.MeleeResolver;
+import com.github.srwaggon.mmorpg.simulation.combat.Projectile;
+import com.github.srwaggon.mmorpg.command.CommandChain;
 import com.github.srwaggon.mmorpg.net.Packet;
 import com.github.srwaggon.mmorpg.net.Packet.SetTileSpawnInputPacket;
 import com.github.srwaggon.mmorpg.social.ChatService;
-import com.github.srwaggon.mmorpg.utilities.Identities;
+import com.github.srwaggon.mmorpg.utility.Identities;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.map.MapEditorService;

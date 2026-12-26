@@ -1,7 +1,7 @@
 package com.github.srwaggon.mmorpg.world;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
-import com.github.srwaggon.mmorpg.combat.Projectile;
+import com.github.srwaggon.mmorpg.simulation.combat.Projectile;
 import com.github.srwaggon.mmorpg.net.Packet;
 import com.github.srwaggon.mmorpg.social.ChatDeliveredEvent;
 import com.github.srwaggon.mmorpg.world.map.PlayerMapChangedEvent;

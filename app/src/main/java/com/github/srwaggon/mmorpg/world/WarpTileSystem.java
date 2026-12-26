@@ -1,8 +1,8 @@
 package com.github.srwaggon.mmorpg.world;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
-import com.github.srwaggon.mmorpg.simulation.TeleportDestination;
-import com.github.srwaggon.mmorpg.simulation.TeleportService;
+import com.github.srwaggon.mmorpg.simulation.movement.TeleportDestination;
+import com.github.srwaggon.mmorpg.simulation.movement.TeleportService;
 import com.github.srwaggon.mmorpg.world.map.tile.Tile;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
 

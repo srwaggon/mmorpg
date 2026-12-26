@@ -1,9 +1,9 @@
 package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.actor.controller.ActorAiController;
-import com.github.srwaggon.mmorpg.combat.AttackRangeResolver;
-import com.github.srwaggon.mmorpg.combat.MeleeResolver;
-import com.github.srwaggon.mmorpg.combat.TargetingPolicy;
+import com.github.srwaggon.mmorpg.simulation.combat.AttackRangeResolver;
+import com.github.srwaggon.mmorpg.simulation.combat.MeleeResolver;
+import com.github.srwaggon.mmorpg.simulation.combat.TargetingPolicy;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
 
 public class ActorFactory {

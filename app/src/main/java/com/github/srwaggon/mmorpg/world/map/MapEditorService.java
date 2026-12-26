@@ -6,7 +6,7 @@ import com.github.srwaggon.mmorpg.actor.ActorSpawn;
 import com.github.srwaggon.mmorpg.actor.ActorTemplate;
 import com.github.srwaggon.mmorpg.net.Packet;
 import com.github.srwaggon.mmorpg.persistence.Repository;
-import com.github.srwaggon.mmorpg.utilities.Identities;
+import com.github.srwaggon.mmorpg.utility.Identities;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.WarpTarget;
 import com.github.srwaggon.mmorpg.world.WorldCoordinate;

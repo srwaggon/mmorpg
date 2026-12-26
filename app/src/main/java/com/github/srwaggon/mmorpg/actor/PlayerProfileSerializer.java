@@ -1,7 +1,7 @@
 package com.github.srwaggon.mmorpg.actor;
 
-import com.github.srwaggon.mmorpg.item.EquipmentSerializer;
-import com.github.srwaggon.mmorpg.item.InventorySerializer;
+import com.github.srwaggon.mmorpg.item.equipment.EquipmentSerializer;
+import com.github.srwaggon.mmorpg.item.inventory.InventorySerializer;
 
 import static com.github.srwaggon.mmorpg.actor.Actor.DEFAULT_INVENTORY_CAPACITY;
 

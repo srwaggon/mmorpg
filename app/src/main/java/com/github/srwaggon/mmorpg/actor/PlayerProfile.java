@@ -1,8 +1,8 @@
 package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
-import com.github.srwaggon.mmorpg.item.EquipmentSlot;
-import com.github.srwaggon.mmorpg.item.SavedItemStack;
+import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
+import com.github.srwaggon.mmorpg.item.stack.SavedItemStack;
 import com.github.srwaggon.mmorpg.persistence.Identifiable;
 import com.github.srwaggon.mmorpg.simulation.movement.MovementStyle;
 

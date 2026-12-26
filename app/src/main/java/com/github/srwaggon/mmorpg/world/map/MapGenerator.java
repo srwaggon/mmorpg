@@ -1,7 +1,7 @@
 package com.github.srwaggon.mmorpg.world.map;
 
 import com.github.srwaggon.mmorpg.persistence.Repository;
-import com.github.srwaggon.mmorpg.utilities.Identities;
+import com.github.srwaggon.mmorpg.utility.Identities;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.WorldAtlas;

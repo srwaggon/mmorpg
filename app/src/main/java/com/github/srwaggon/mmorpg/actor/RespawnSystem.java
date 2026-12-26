@@ -1,7 +1,7 @@
 package com.github.srwaggon.mmorpg.actor;
 
-import com.github.srwaggon.mmorpg.simulation.TeleportDestination;
-import com.github.srwaggon.mmorpg.simulation.TeleportService;
+import com.github.srwaggon.mmorpg.simulation.movement.TeleportDestination;
+import com.github.srwaggon.mmorpg.simulation.movement.TeleportService;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
 

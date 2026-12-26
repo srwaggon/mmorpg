@@ -1,6 +1,9 @@
 package com.github.srwaggon.mmorpg.item;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.github.srwaggon.mmorpg.item.equipment.ArmorProfile;
+import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
+import com.github.srwaggon.mmorpg.item.equipment.WeaponProfile;
 import com.github.srwaggon.mmorpg.persistence.Identifiable;
 
 import java.util.Objects;

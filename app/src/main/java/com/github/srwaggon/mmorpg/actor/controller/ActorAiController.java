@@ -1,10 +1,10 @@
 package com.github.srwaggon.mmorpg.actor.controller;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
-import com.github.srwaggon.mmorpg.combat.AttackRangeResolver;
-import com.github.srwaggon.mmorpg.combat.MeleeResolver;
-import com.github.srwaggon.mmorpg.combat.TargetingPolicy;
-import com.github.srwaggon.mmorpg.utilities.Distance;
+import com.github.srwaggon.mmorpg.simulation.combat.AttackRangeResolver;
+import com.github.srwaggon.mmorpg.simulation.combat.MeleeResolver;
+import com.github.srwaggon.mmorpg.simulation.combat.TargetingPolicy;
+import com.github.srwaggon.mmorpg.utility.Distance;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
 
