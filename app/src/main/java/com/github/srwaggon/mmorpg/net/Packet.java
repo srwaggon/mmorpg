@@ -9,6 +9,7 @@ import com.github.srwaggon.mmorpg.actor.SpriteAnchor;
 import com.github.srwaggon.mmorpg.item.GroundItem;
 import com.github.srwaggon.mmorpg.item.ItemDefinition;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
+import com.github.srwaggon.mmorpg.item.equipment.WeaponProfile;
 import com.github.srwaggon.mmorpg.item.stack.ItemStack;
 import com.github.srwaggon.mmorpg.simulation.combat.Projectile;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
@@ -131,8 +132,9 @@ public sealed interface Packet {
       String type,
       String spriteId,
       int quantity,
-      @Nullable EquipmentSlot equipmentSlot
-  ) {
+      @Nullable EquipmentSlot equipmentSlot,
+      @Nullable WeaponProfile weaponProfile
+      ) {
     public static InventorySlotStatePacket from(int slotIndex, ItemStack stack) {
       ItemDefinition item = stack.item();
       return new InventorySlotStatePacket(
@@ -142,7 +144,8 @@ public sealed interface Packet {
           item.getType().name(),
           item.getSpriteId(),
           stack.quantity(),
-          item.getEquipmentSlot()
+          item.getEquipmentSlot(),
+          item.weaponProfile()
       );
     }
   }

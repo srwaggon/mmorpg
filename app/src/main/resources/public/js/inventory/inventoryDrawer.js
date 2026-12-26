@@ -49,6 +49,8 @@ export class InventoryDrawer {
     this.container.classList.toggle("is-open", this.enabled);
     if (this.enabled) {
       this.render();
+    } else {
+      this.#hideTooltip();
     }
   }
 
@@ -85,6 +87,7 @@ export class InventoryDrawer {
   }
 
   render() {
+    this.#hideTooltip();
     this.animatedThumbs = [];
     this.#renderEquipmentSlots();
     this.#renderBagSlots();
@@ -122,9 +125,8 @@ export class InventoryDrawer {
     this.bagGrid = document.createElement("div");
     this.bagGrid.className = "inventory-bag-grid";
 
-    this.tooltip = document.createElement("div");
-    this.tooltip.className = "inventory-tooltip";
-    this.tooltip.textContent = "Hover an item for details.";
+    this.floatingTooltip = document.createElement("div");
+    this.floatingTooltip.className = "inventory-floating-tooltip";
 
     const hint = document.createElement("div");
     hint.className = "inventory-hint";
@@ -136,9 +138,9 @@ export class InventoryDrawer {
         this.equipmentGrid,
         bagLabel,
         this.bagGrid,
-        this.tooltip,
         hint
     );
+    document.body.append(this.floatingTooltip);
     const mountTarget = document.getElementById("rightDock") ?? document.body;
     mountTarget.appendChild(this.container);
   }
@@ -163,12 +165,13 @@ export class InventoryDrawer {
     for (const {slot, label} of EQUIPMENT_SLOT_DEFS) {
       const equippedItem = this.equippedBySlot.get(slot) ?? null;
       const cell = this.#createSlotCell(equippedItem, label, {
-        onLeftClick: () => {
+        isEquippedSlot: true,
+        onLeftClick: null,
+        onRightClick: () => {
           if (equippedItem) {
             this.onUnequipSlot(slot);
           }
         },
-        onRightClick: null,
       });
       this.equipmentGrid.appendChild(cell);
     }
@@ -179,6 +182,7 @@ export class InventoryDrawer {
     for (let index = 0; index < this.capacity; index++) {
       const bagItem = this.slotsByIndex.get(index) ?? null;
       const cell = this.#createSlotCell(bagItem, "", {
+        isEquippedSlot: false,
         onLeftClick: () => {
           if (bagItem) {
             this.onUseOrEquipSlot(index, bagItem);
@@ -194,7 +198,7 @@ export class InventoryDrawer {
     }
   }
 
-  #createSlotCell(item, placeholderText, {onLeftClick, onRightClick}) {
+  #createSlotCell(item, placeholderText, {isEquippedSlot, onLeftClick, onRightClick}) {
     const cell = document.createElement("div");
     cell.className = "inventory-slot";
 
@@ -226,8 +230,13 @@ export class InventoryDrawer {
     }
 
     cell.addEventListener("mouseenter", () => {
-      const slotHint = item.equipmentSlot ? ` [${item.equipmentSlot}]` : "";
-      this.tooltip.textContent = `${item.displayName} (${item.type})${slotHint}`;
+      this.#showTooltipForSlot(cell, item, isEquippedSlot);
+      // const slotHint = item.equipmentSlot ? ` [${item.equipmentSlot}]` : "";
+      // this.tooltip.textContent = `${item.displayName} (${item.type})${slotHint}`;
+    });
+
+    cell.addEventListener("mouseleave", () => {
+      this.#hideTooltip();
     });
 
     cell.addEventListener("click", () => onLeftClick?.());
@@ -238,4 +247,74 @@ export class InventoryDrawer {
 
     return cell;
   }
+
+  #showTooltipForSlot(cell, item, isEquippedSlot) {
+    this.floatingTooltip.innerHTML = "";
+
+    const title = document.createElement("div");
+    title.className = "inventory-tooltip-title";
+    title.textContent =
+        item.quantity > 1 ? `${item.displayName} (x${item.quantity})` : item.displayName;
+
+    const meta = document.createElement("div");
+    meta.className = "inventory-tooltip-meta";
+    const slotText = item.equipmentSlot ? ` • ${item.equipmentSlot}` : "";
+    meta.textContent = `${item.type}${slotText}`;
+
+    this.floatingTooltip.append(title, meta);
+
+    if (item.weaponProfile) {
+      const stats = document.createElement("div");
+      stats.className = "inventory-tooltip-stats";
+      const {baseDamage, damageType, range, cooldownMs, specificSkillId} = item.weaponProfile;
+      const cooldownSeconds = (cooldownMs / 1000).toFixed(2);
+      stats.textContent = `${baseDamage} ${damageType} • ${cooldownSeconds}s • Range ${range}px`;
+      this.floatingTooltip.appendChild(stats);
+
+      if (specificSkillId) {
+        const skillLine = document.createElement("div");
+        skillLine.className = "inventory-tooltip-meta";
+        skillLine.textContent = `Skill: ${specificSkillId}`;
+        this.floatingTooltip.appendChild(skillLine);
+      }
+    }
+
+    const actionHint = document.createElement("div");
+    actionHint.className = "inventory-tooltip-action";
+    actionHint.textContent = isEquippedSlot
+        ? "Right-click to unequip"
+        : item.equipmentSlot
+            ? "Click to equip • Right-click to drop"
+            : item.type === "CONSUMABLE"
+                ? "Click to use • Right-click to drop"
+                : "Right-click to drop";
+    this.floatingTooltip.appendChild(actionHint);
+
+    this.floatingTooltip.classList.add("is-visible");
+    this.#positionTooltipNearCell(cell);
+  }
+
+  #positionTooltipNearCell(cell) {
+    const slotRect = cell.getBoundingClientRect();
+    const tooltipRect = this.floatingTooltip.getBoundingClientRect();
+    const margin = 8;
+
+    let left = slotRect.left - tooltipRect.width - margin;
+    if (left < margin) {
+      left = Math.min(window.innerWidth - tooltipRect.width - margin, slotRect.right + margin);
+    }
+
+    const top = Math.max(
+        margin,
+        Math.min(slotRect.top, window.innerHeight - tooltipRect.height - margin)
+    );
+
+    this.floatingTooltip.style.left = `${Math.round(left)}px`;
+    this.floatingTooltip.style.top = `${Math.round(top)}px`;
+  }
+
+  #hideTooltip() {
+    this.floatingTooltip.classList.remove("is-visible");
+  }
+
 }
