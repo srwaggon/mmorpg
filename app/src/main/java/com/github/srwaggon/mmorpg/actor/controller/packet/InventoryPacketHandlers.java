@@ -1,0 +1,45 @@
+package com.github.srwaggon.mmorpg.actor.controller.packet;
+
+import com.github.srwaggon.mmorpg.item.GroundItemPickupService;
+import com.github.srwaggon.mmorpg.item.InventoryActionService;
+import com.github.srwaggon.mmorpg.net.Packet.DropItemInputPacket;
+import com.github.srwaggon.mmorpg.net.Packet.EquipItemInputPacket;
+import com.github.srwaggon.mmorpg.net.Packet.MoveInventoryItemInputPacket;
+import com.github.srwaggon.mmorpg.net.Packet.PickupItemInputPacket;
+import com.github.srwaggon.mmorpg.net.Packet.UnequipItemInputPacket;
+import com.github.srwaggon.mmorpg.net.Packet.UseItemInputPacket;
+
+public final class InventoryPacketHandlers {
+
+  private InventoryPacketHandlers() {}
+
+  public static void registerAll(
+      PacketDispatcher.Builder builder,
+      GroundItemPickupService pickupService,
+      InventoryActionService inventoryActionService
+  ) {
+    builder
+        .register(PickupItemInputPacket.class, invocation ->
+            pickupService.tryPickup(invocation.gameState(), invocation.actor(), invocation.packet().groundItemId()))
+        .register(EquipItemInputPacket.class, invocation ->
+            inventoryActionService.equipFromSlot(invocation.actor(), invocation.packet().inventorySlotIndex()))
+        .register(UnequipItemInputPacket.class, invocation ->
+            inventoryActionService.unequipSlot(invocation.actor(), invocation.packet().slot()))
+        .register(UseItemInputPacket.class, invocation ->
+            inventoryActionService.useSlot(invocation.actor(), invocation.packet().inventorySlotIndex()))
+        .register(DropItemInputPacket.class, invocation ->
+            inventoryActionService.dropFromSlot(
+                invocation.gameState(),
+                invocation.actor(),
+                invocation.packet().inventorySlotIndex(),
+                invocation.packet().quantity(),
+                invocation.nowMs()
+            ))
+        .register(MoveInventoryItemInputPacket.class, invocation ->
+            inventoryActionService.moveSlot(
+                invocation.actor(),
+                invocation.packet().fromSlotIndex(),
+                invocation.packet().toSlotIndex()
+            ));
+  }
+}

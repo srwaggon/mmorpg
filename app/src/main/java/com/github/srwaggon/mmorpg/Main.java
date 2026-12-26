@@ -9,6 +9,12 @@ import com.github.srwaggon.mmorpg.actor.PlayerProfileSerializer;
 import com.github.srwaggon.mmorpg.actor.PlayerService;
 import com.github.srwaggon.mmorpg.actor.PlayerSessionManager;
 import com.github.srwaggon.mmorpg.actor.RespawnSystem;
+import com.github.srwaggon.mmorpg.actor.controller.packet.ChatPacketHandlers;
+import com.github.srwaggon.mmorpg.actor.controller.packet.CombatPacketHandlers;
+import com.github.srwaggon.mmorpg.actor.controller.packet.InventoryPacketHandlers;
+import com.github.srwaggon.mmorpg.actor.controller.packet.MapEditorPacketHandlers;
+import com.github.srwaggon.mmorpg.actor.controller.packet.MovementPacketHandlers;
+import com.github.srwaggon.mmorpg.actor.controller.packet.PacketDispatcher;
 import com.github.srwaggon.mmorpg.asset.SpriteManifestService;
 import com.github.srwaggon.mmorpg.command.CommandChain;
 import com.github.srwaggon.mmorpg.command.SummonCommand;
@@ -145,7 +151,16 @@ public class Main {
     InventorySerializer inventorySerializer = new InventorySerializer(itemRegistry);
     PlayerProfileSerializer playerProfileSerializer = new PlayerProfileSerializer(equipmentSerializer, inventorySerializer);
     PlayerService playerService = new PlayerService(playerProfileRepository, playerProfileSerializer);
-    PlayerSessionManager playerSessionManager = new PlayerSessionManager(gameState, playerService, meleeResolver, mapEditorService, commandChain, chatService, groundItemPickupService, inventoryActionService, clock);
+
+    PacketDispatcher.Builder packetDispatcherBuilder = PacketDispatcher.builder();
+    ChatPacketHandlers.registerAll(packetDispatcherBuilder, commandChain, chatService);
+    CombatPacketHandlers.registerAll(packetDispatcherBuilder, meleeResolver);
+    InventoryPacketHandlers.registerAll(packetDispatcherBuilder, groundItemPickupService, inventoryActionService);
+    MapEditorPacketHandlers.registerAll(packetDispatcherBuilder, mapEditorService);
+    MovementPacketHandlers.registerAll(packetDispatcherBuilder);
+    PacketDispatcher packetDispatcher = packetDispatcherBuilder.build();
+
+    PlayerSessionManager playerSessionManager = new PlayerSessionManager(gameState, playerService, chatService, packetDispatcher, clock);
     GameWebSocketHandler gameWebSocketHandler = new GameWebSocketHandler(gameState, playerSessionManager, packetCodec, actorTemplateRepository);
     Broadcaster broadcaster = gameWebSocketHandler;
 
