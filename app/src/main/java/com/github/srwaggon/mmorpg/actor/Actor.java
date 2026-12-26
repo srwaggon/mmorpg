@@ -2,6 +2,7 @@ package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.actor.controller.ActorController;
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
+import com.github.srwaggon.mmorpg.item.LootTable;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentLoadout;
 import com.github.srwaggon.mmorpg.item.inventory.Inventory;
 import com.github.srwaggon.mmorpg.simulation.movement.MovementStyle;
@@ -53,8 +54,11 @@ public class Actor implements SizedMovable {
   public String targetActorId;
   private String lastWarpTileKey;
 
+  public boolean inventoryDirty = true;
   public Inventory inventory = new Inventory(DEFAULT_INVENTORY_CAPACITY);
   public EquipmentLoadout equipment = new EquipmentLoadout();
+
+  public LootTable lootTable = LootTable.EMPTY;
 
   public Actor() {}
 
@@ -486,5 +490,18 @@ public class Actor implements SizedMovable {
       this.equipment = equipment;
     }
     return this;
+  }
+
+  public LootTable getLootTable() {
+    return lootTable;
+  }
+
+  public Actor withLootTable(LootTable lootTable) {
+    this.lootTable = lootTable;
+    return this;
+  }
+
+  public boolean hasDirtyInventory() {
+    return inventoryDirty;
   }
 }

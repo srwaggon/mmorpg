@@ -1,0 +1,89 @@
+package com.github.srwaggon.mmorpg.item;
+
+import com.github.srwaggon.mmorpg.actor.Actor;
+import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
+import com.github.srwaggon.mmorpg.item.stack.ItemStack;
+import com.github.srwaggon.mmorpg.utility.Identities;
+import com.github.srwaggon.mmorpg.world.GameState;
+
+import java.util.Optional;
+
+public class InventoryActionService {
+
+  private static final int DEFAULT_SALVE_HEAL_AMOUNT = 25;
+
+  public void equipFromSlot(Actor actor, int slotIndex) {
+    if (actor == null || !actor.isAlive()) {
+      return;
+    }
+    if (actor.equipment.equipFromInventory(actor.inventory, slotIndex)) {
+      actor.inventoryDirty = true;
+    }
+  }
+
+  public void unequipSlot(Actor actor, EquipmentSlot slot) {
+    if (actor == null || !actor.isAlive() || slot == null) {
+      return;
+    }
+    if (actor.equipment.unequipToInventory(slot, actor.inventory)) {
+      actor.inventoryDirty = true;
+    }
+  }
+
+  public void useSlot(Actor actor, int slotIndex) {
+    if (actor == null || !actor.isAlive()) {
+      return;
+    }
+    Optional<ItemStack> stackOptional = actor.inventory.itemAt(slotIndex);
+    if (stackOptional.isEmpty()) {
+      return;
+    }
+
+    ItemStack stack = stackOptional.get();
+    ItemDefinition definition = stack.item();
+    if (definition.isEquippable()) {
+      equipFromSlot(actor, slotIndex);
+      return;
+    }
+
+    if (definition.getType() == ItemType.CONSUMABLE && actor.hitPoints < actor.hitPointsMaximum) {
+      actor.hitPoints = Math.min(actor.hitPointsMaximum, actor.hitPoints + DEFAULT_SALVE_HEAL_AMOUNT);
+      if (stack.quantity() <= 1) {
+        actor.inventory.removeSlot(slotIndex);
+      } else {
+        actor.inventory.setSlot(slotIndex, stack.withQuantity(stack.quantity() - 1));
+      }
+      actor.inventoryDirty = true;
+    }
+  }
+
+  public void dropFromSlot(GameState gameState, Actor actor, int slotIndex, int requestedQuantity, long nowMs) {
+    if (actor == null || !actor.isAlive() || actor.mapId == null) {
+      return;
+    }
+    Optional<ItemStack> stackOptional = actor.inventory.itemAt(slotIndex);
+    if (stackOptional.isEmpty()) {
+      return;
+    }
+
+    ItemStack stack = stackOptional.get();
+    int dropQuantity = Math.clamp(requestedQuantity, 1, stack.quantity());
+    if (dropQuantity == stack.quantity()) {
+      actor.inventory.removeSlot(slotIndex);
+    } else {
+      actor.inventory.setSlot(slotIndex, stack.withQuantity(stack.quantity() - dropQuantity));
+    }
+
+    GroundItem dropped = new GroundItem(
+        Identities.newUnique("ground-item-", ""),
+        actor.mapId,
+        actor.centerX(),
+        actor.centerY(),
+        new ItemStack(stack.item(), dropQuantity),
+        nowMs,
+        nowMs + GroundItem.DEFAULT_DESPAWN_MS
+    );
+    gameState.addGroundItem(dropped);
+    actor.inventoryDirty = true;
+  }
+}

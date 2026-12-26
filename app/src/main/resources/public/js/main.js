@@ -1,16 +1,17 @@
-import {GameNetwork} from "./core/network.js";
-import {SnapshotInterpolator} from "./core/interpolator.js";
-import {EffectManager} from "./core/effects.js";
-import {InputController} from "./core/input.js";
-import {CanvasRenderer} from "./rendering/canvasRenderer.js";
 import {Camera} from "./core/camera.js";
-import {SpriteRegistry} from "./rendering/spriteRegistry.js";
-import {MapEditor} from "./editor/mapEditor.js";
+import {CanvasRenderer} from "./rendering/canvasRenderer.js";
 import {ChatController} from "./chat/chat.js";
+import {EditorState} from "./editor/editorState.js";
+import {EffectManager} from "./core/effects.js";
+import {GameNetwork} from "./core/network.js";
+import {InputController} from "./core/input.js";
+import {InventoryDrawer} from "./inventory/inventoryDrawer.js";
+import {MapEditor} from "./editor/mapEditor.js";
+import {PresetStorage} from "./editor/presetStorage.js";
+import {SnapshotInterpolator} from "./core/interpolator.js";
 import {SpeechBubbleStore} from "./chat/speechBubbles.js";
 import {SpritePaletteDrawer} from "./editor/spritePaletteDrawer.js";
-import {EditorState} from "./editor/editorState.js";
-import {PresetStorage} from "./editor/presetStorage.js";
+import {SpriteRegistry} from "./rendering/spriteRegistry.js";
 
 const STORAGE_KEY_PLAYER_NAME = "mini_mmorpg_player_name";
 
@@ -29,12 +30,16 @@ const renderer = new CanvasRenderer(canvas, sprites);
 const camera = new Camera(canvas.width, canvas.height);
 const speechBubbles = new SpeechBubbleStore();
 const chat = new ChatController({
-  isJoined: () => playerActorId !== null, onSendChat: (rawText) => network.sendChat(rawText)
+  isJoined: () => playerActorId !== null,
+  onSendChat: (rawText) => network.sendChat(rawText)
 });
 
 let playerActorId = null;
 let currentMap = null;
 let pendingMap = null;
+let groundItems = [];
+
+let inventoryDrawer;
 
 const savedName = localStorage.getItem(STORAGE_KEY_PLAYER_NAME);
 if (savedName) {
@@ -46,16 +51,14 @@ function findActor(actorId, actors) {
   return actors.find(actor => actor.id === actorId);
 }
 
-
 const network = new GameNetwork(
     {
-      onWelcome: (welcomeMessage) => {
-        playerActorId = welcomeMessage.id;
-        editorState.setActorTemplates(welcomeMessage.actorTemplates);
-        loginError.textContent = "";
-        loginOverlay.style.display = "none";
-        canvas.focus();
-        chat.show();
+      onChatMessage: (message) => {
+        chat.appendMessage(message);
+        speechBubbles.upsertFromChatPacket(message);
+      },
+      onInventoryState: (inventoryPacket) => {
+        inventoryDrawer.setState(inventoryPacket);
       },
       onJoinError: (message) => {
         loginError.textContent = message.reason;
@@ -63,6 +66,7 @@ const network = new GameNetwork(
       onMapData: (mapData) => {
         if (!currentMap) {
           currentMap = mapData;
+          groundItems = [];
           interpolator.clear();
         } else {
           pendingMap = mapData;
@@ -76,6 +80,7 @@ const network = new GameNetwork(
         const now = performance.now();
         const incomingActors = stateMessage.actors || [];
         const incomingProjectiles = stateMessage.projectiles || [];
+        groundItems = stateMessage.groundItems || [];
         const incomingEvents = stateMessage.events || [];
 
         if (pendingMap && stateMessage.mapId === pendingMap.mapId) {
@@ -96,16 +101,31 @@ const network = new GameNetwork(
           if (gameEvent.kind === "MAP_SPAWNS_UPDATED" && currentMap && gameEvent.mapId === currentMap.mapId) {
             currentMap.spawns = gameEvent.spawns;
           }
-
         }
-
         effects.ingest(stateMessage.events || [], now);
       },
-      onChatMessage: (message) => {
-        chat.appendMessage(message);
-        speechBubbles.upsertFromChatPacket(message);
+      onWelcome: (welcomeMessage) => {
+        playerActorId = welcomeMessage.id;
+        editorState.setActorTemplates(welcomeMessage.actorTemplates);
+        loginError.textContent = "";
+        loginOverlay.style.display = "none";
+        canvas.focus();
+        chat.show();
       },
     });
+
+inventoryDrawer = new InventoryDrawer(sprites, {
+  isJoined: () => playerActorId !== null,
+  onUseOrEquipSlot: (inventorySlotIndex, slotItem) => {
+    if (slotItem?.equipmentSlot) {
+      network.sendEquipItem(inventorySlotIndex);
+    } else {
+      network.sendUseItem(inventorySlotIndex);
+    }
+  },
+  onUnequipSlot: (slot) => network.sendUnequipItem(slot),
+  onDropSlot: (inventorySlotIndex, quantity) => network.sendDropItem(inventorySlotIndex, quantity),
+});
 
 
 const editorState = new EditorState();
@@ -116,12 +136,9 @@ const editor = new MapEditor(canvas, editorState, {
   isJoined: () => playerActorId !== null && !chat.isTyping,
   screenToWorld: (screenX, screenY) => camera.screenToWorld(screenX, screenY),
   getCurrentMap: () => currentMap,
-  onSetTileWarp: (tileX, tileY, warpTarget) =>
-      network.sendSetTileWarp(tileX, tileY, warpTarget),
-  onSetTileProperties: (tileX, tileY, properties) =>
-      network.sendSetTileProperties(tileX, tileY, properties),
-  onSetTileSpawn: (tileX, tileY, spawnConfig) =>
-      network.sendSetTileSpawn(tileX, tileY, spawnConfig)
+  onSetTileProperties: (tileX, tileY, properties) => network.sendSetTileProperties(tileX, tileY, properties),
+  onSetTileSpawn: (tileX, tileY, spawnConfig) => network.sendSetTileSpawn(tileX, tileY, spawnConfig),
+  onSetTileWarp: (tileX, tileY, warpTarget) => network.sendSetTileWarp(tileX, tileY, warpTarget)
 });
 
 
@@ -131,10 +148,12 @@ const paletteDrawer = new SpritePaletteDrawer(sprites, editorState, presetStorag
 new InputController(canvas, {
   getActors: () => interpolator.sample().actors,
   getMyPlayer: () => findActor(playerActorId, interpolator.sample().actors),
+  getGroundItems: () => groundItems,
   isEnabled: () => playerActorId !== null && !chat.isTyping,
   isEditorActive: () => editor.enabled,
   onAttack: (direction) => network.sendAttack(direction),
   onMove: (dx, dy) => network.sendMove(dx, dy),
+  onPickupItem: (groundItemId = null) => network.sendPickupItem(groundItemId),
   onRangedAttack: (direction) => network.sendRangedAttack(direction),
   onSelectTarget: (targetActorId) => network.sendSelectTarget(targetActorId),
   onToggleInterpolation: () => interpolator.toggle(),
@@ -167,6 +186,8 @@ function renderFrame(nowMs) {
 
   camera.follow(playerActor, currentMap);
 
+  inventoryDrawer.renderAnimations(nowMs);
+
   paletteDrawer.renderAnimations(nowMs);
 
   renderer.render(
@@ -175,8 +196,9 @@ function renderFrame(nowMs) {
         camera,
         editor,
         effects,
+        groundItems,
         projectiles,
-        map: currentMap,
+        currentMap,
         nowMs,
         playerActorId,
         speechBubbles,

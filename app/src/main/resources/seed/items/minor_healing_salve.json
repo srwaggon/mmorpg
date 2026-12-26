@@ -2,6 +2,6 @@
   "id": "minor_healing_salve",
   "displayName": "Minor Healing Salve",
   "type": "CONSUMABLE",
-  "spriteId": "minor_healing_salve",
+  "spriteId": "apple",
   "maximumStackSize": 20
 }

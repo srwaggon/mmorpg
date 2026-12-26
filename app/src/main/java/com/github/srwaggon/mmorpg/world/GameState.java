@@ -1,8 +1,9 @@
 package com.github.srwaggon.mmorpg.world;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
-import com.github.srwaggon.mmorpg.simulation.combat.Projectile;
+import com.github.srwaggon.mmorpg.item.GroundItem;
 import com.github.srwaggon.mmorpg.net.Packet;
+import com.github.srwaggon.mmorpg.simulation.combat.Projectile;
 import com.github.srwaggon.mmorpg.social.ChatDeliveredEvent;
 import com.github.srwaggon.mmorpg.world.map.PlayerMapChangedEvent;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
@@ -22,13 +23,16 @@ import static com.github.srwaggon.mmorpg.net.Packet.GameEvent;
 
 public class GameState {
 
-  private final Map<String, TileMap> maps = new ConcurrentHashMap<>();
   private final Map<WorldCoordinate, TileMap> mapsByCoordinate = new ConcurrentHashMap<>();
+  private final Map<String, TileMap> maps = new ConcurrentHashMap<>();
   private final Map<String, Actor> actors = new ConcurrentHashMap<>();
   private final Map<String, Projectile> projectiles = new ConcurrentHashMap<>();
+  private final Map<String, GroundItem> groundItems = new ConcurrentHashMap<>();
+
   private final List<GameEvent> pendingEvents = new ArrayList<>();
   private final List<ChatDeliveredEvent> pendingChatEvents = new ArrayList<>();
   private final List<PlayerMapChangedEvent> pendingPlayerMapChangedEvents = new ArrayList<>();
+
   private Function<String, Optional<TileMap>> mapFaultHandler;
 
   public GameState() {
@@ -114,6 +118,35 @@ public class GameState {
 
   public Collection<Projectile> projectiles() {
     return projectiles.values();
+  }
+
+  public void addGroundItem(GroundItem groundItem) {
+    groundItems.put(groundItem.id, groundItem);
+  }
+
+  public Optional<GroundItem> findGroundItem(String groundItemId) {
+    return Optional.ofNullable(groundItems.get(groundItemId));
+  }
+
+  public Optional<GroundItem> removeGroundItem(String groundItemId) {
+    return Optional.ofNullable(groundItems.remove(groundItemId));
+  }
+
+  public Collection<GroundItem> groundItems() {
+    return groundItems.values();
+  }
+
+  public List<GroundItem> groundItemsOnMap(String mapId) {
+    return groundItems.values().stream()
+        .filter(groundItem -> groundItem.mapId.equals(mapId))
+        .toList();
+  }
+
+  public Map<String, List<Packet.GroundItemStatePacket>> groundItemsByMap() {
+    return groundItems().stream()
+        .collect(Collectors.groupingBy(
+            groundItem -> groundItem.mapId,
+            Collectors.mapping(Packet.GroundItemStatePacket::from, Collectors.toList())));
   }
 
   public void emit(GameEvent event) {

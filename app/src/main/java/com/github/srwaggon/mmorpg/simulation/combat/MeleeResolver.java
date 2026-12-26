@@ -12,19 +12,22 @@ public class MeleeResolver {
   private final AttackDamageTypeResolver attackDamageTypeResolver;
   private final AttackDamageResolver attackDamageResolver;
   private final AttackRangeResolver attackRangeResolver;
+  private final CombatHit combatHit;
 
   public MeleeResolver(
       TargetingPolicy targetingPolicy,
       AttackCooldownResolver attackCooldownResolver,
       AttackDamageTypeResolver attackDamageTypeResolver,
       AttackDamageResolver attackDamageResolver,
-      AttackRangeResolver attackRangeResolver
+      AttackRangeResolver attackRangeResolver,
+      CombatHit combatHit
   ) {
     this.targetingPolicy = targetingPolicy;
     this.attackCooldownResolver = attackCooldownResolver;
     this.attackDamageTypeResolver = attackDamageTypeResolver;
     this.attackDamageResolver = attackDamageResolver;
     this.attackRangeResolver = attackRangeResolver;
+    this.combatHit = combatHit;
   }
 
   private static final float SLASH_HALF_ARC = (float) Math.toRadians(55);
@@ -63,7 +66,7 @@ public class MeleeResolver {
       }
       if (isHit(attacker, direction, target, attackRangeMelee)) {
         attacker.targetActorId = target.id;
-        CombatHit.apply(gameState, target, direction, damage, damageType, nowMs);
+        combatHit.apply(gameState, target, direction, damage, damageType, nowMs);
       }
     }
   }

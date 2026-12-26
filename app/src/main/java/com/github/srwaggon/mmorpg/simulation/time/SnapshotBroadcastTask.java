@@ -1,5 +1,8 @@
 package com.github.srwaggon.mmorpg.simulation.time;
 
+import com.github.srwaggon.mmorpg.actor.Actor;
+import com.github.srwaggon.mmorpg.net.Packet;
+import com.github.srwaggon.mmorpg.net.Packet.GroundItemStatePacket;
 import com.github.srwaggon.mmorpg.world.GameState;
 
 import java.util.HashMap;
@@ -29,11 +32,23 @@ public class SnapshotBroadcastTask implements TickTask {
 
     broadcaster.broadcastByMap(buildSnapshotByMap(gameState));
     broadcaster.deliverChat(gameState.drainChatEvents());
+
+    flushDirtyInventories(gameState);
+  }
+
+  private void flushDirtyInventories(GameState gameState) {
+    for (Actor actor : gameState.actors()) {
+      if (actor.isPlayerActor() && actor.inventoryDirty) {
+        actor.inventoryDirty = false;
+        broadcaster.sendInventoryState(actor.id, Packet.InventoryStatePacket.from(actor));
+      }
+    }
   }
 
   private Map<String, WorldStatePacket> buildSnapshotByMap(GameState gameState) {
     Map<String, List<ActorStatePacket>> actorsByMap = gameState.actorsByMap();
     Map<String, List<ProjectileStatePacket>> projectilesByMap = gameState.projectilesByMap();
+    Map<String, List<GroundItemStatePacket>> groundItemsByMap = gameState.groundItemsByMap();
     Map<String, List<GameEvent>> eventsByMap = gameState.eventsByMap();
 
     Map<String, WorldStatePacket> snapshots = new HashMap<>();
@@ -45,6 +60,7 @@ public class SnapshotBroadcastTask implements TickTask {
               mapId,
               actorsByMap.getOrDefault(mapId, List.of()),
               projectilesByMap.getOrDefault(mapId, List.of()),
+              groundItemsByMap.getOrDefault(mapId, List.of()),
               eventsByMap.getOrDefault(mapId, List.of())
           ));
     }

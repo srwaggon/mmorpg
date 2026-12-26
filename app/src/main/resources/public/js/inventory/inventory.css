@@ -1,0 +1,128 @@
+.inventory-drawer {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    width: 268px;
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 6px;
+    color: #f8fafc;
+    font-family: monospace;
+    font-size: 12px;
+    z-index: 19;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    user-select: none;
+}
+
+.inventory-drawer.is-open {
+    display: flex;
+}
+
+.inventory-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #38bdf8;
+    font-weight: bold;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    padding-bottom: 4px;
+}
+
+.inventory-close-btn {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-family: monospace;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 0 3px;
+}
+
+.inventory-close-btn:hover {
+    color: #f8fafc;
+}
+
+.inventory-section-label {
+    font-size: 10px;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.inventory-equipment-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.inventory-bag-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+}
+
+.inventory-slot {
+    position: relative;
+    height: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 4px;
+    cursor: default;
+    padding: 2px;
+}
+
+.inventory-slot.has-item {
+    cursor: pointer;
+    border-color: rgba(56, 189, 248, 0.4);
+}
+
+.inventory-slot.has-item:hover {
+    border-color: #38bdf8;
+    background: rgba(51, 65, 85, 0.95);
+}
+
+.inventory-slot-placeholder {
+    font-size: 9px;
+    color: #64748b;
+    text-align: center;
+}
+
+.inventory-slot-thumb {
+    width: 24px;
+    height: 24px;
+    image-rendering: pixelated;
+}
+
+.inventory-slot-qty {
+    position: absolute;
+    right: 3px;
+    bottom: 1px;
+    font-size: 10px;
+    font-weight: bold;
+    color: #fef08a;
+    text-shadow: 0 1px 2px #0f172a;
+}
+
+.inventory-tooltip {
+    min-height: 28px;
+    padding: 5px 6px;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 4px;
+    font-size: 11px;
+    color: #cbd5e1;
+}
+
+.inventory-hint {
+    font-size: 10px;
+    color: #94a3b8;
+    text-align: center;
+}

@@ -8,12 +8,40 @@
   "renderWidth": 32.0,
   "renderHeight": 32.0,
   "spriteAnchor": "BOTTOM_CENTER",
-  "factions": ["monster"],
+  "factions": [
+    "monster"
+  ],
   "hitPointsMaximum": 60,
   "respawnDelayMs": 5000,
   "attackDamageMelee": 10,
   "attackRangeMelee": 40.0,
   "attackCooldownMs": 1000,
   "moveSpeed": 100,
-  "movementStyle": "WALKING"
+  "movementStyle": "WALKING",
+  "lootTable": [
+    {
+      "itemId": "rusty_dagger",
+      "dropChance": 1.0,
+      "minimumQuantity": 1,
+      "maximumQuantity": 1
+    },
+    {
+      "itemId": "minor_healing_salve",
+      "dropChance": 0.5,
+      "minimumQuantity": 0,
+      "maximumQuantity": 1
+    },
+    {
+      "itemId": "minor_healing_salve",
+      "dropChance": 0.5,
+      "minimumQuantity": 0,
+      "maximumQuantity": 1
+    },
+    {
+      "itemId": "minor_healing_salve",
+      "dropChance": 0.5,
+      "minimumQuantity": 0,
+      "maximumQuantity": 1
+    }
+  ]
 }

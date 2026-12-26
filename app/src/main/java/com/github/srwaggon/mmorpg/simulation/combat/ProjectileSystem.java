@@ -16,9 +16,14 @@ public class ProjectileSystem {
   private static final float MAX_STEP_PIXELS = 8f;
 
   private final TargetingPolicy targetingPolicy;
+  private final CombatHit combatHit;
 
-  public ProjectileSystem(TargetingPolicy targetingPolicy) {
+  public ProjectileSystem(
+      TargetingPolicy targetingPolicy,
+      CombatHit combatHit
+  ) {
     this.targetingPolicy = targetingPolicy;
+    this.combatHit = combatHit;
   }
 
   public void update(GameState gameState, float deltaSeconds, long nowMs) {
@@ -65,7 +70,7 @@ public class ProjectileSystem {
         Actor target = struckTarget.get();
         gameState.findActor(projectile.ownerId).ifPresent(owner -> owner.setTargetActorId(target.id));
         DamageType damageType = projectile.damageType;
-        CombatHit.apply(gameState, target, projectile.facing, projectile.damage, damageType, nowMs);
+        combatHit.apply(gameState, target, projectile.facing, projectile.damage, damageType, nowMs);
         return true;
       }
     }

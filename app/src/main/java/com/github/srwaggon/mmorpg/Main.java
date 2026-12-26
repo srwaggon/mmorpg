@@ -10,13 +10,6 @@ import com.github.srwaggon.mmorpg.actor.PlayerService;
 import com.github.srwaggon.mmorpg.actor.PlayerSessionManager;
 import com.github.srwaggon.mmorpg.actor.RespawnSystem;
 import com.github.srwaggon.mmorpg.asset.SpriteManifestService;
-import com.github.srwaggon.mmorpg.simulation.combat.AttackCooldownResolver;
-import com.github.srwaggon.mmorpg.simulation.combat.AttackDamageResolver;
-import com.github.srwaggon.mmorpg.simulation.combat.AttackDamageTypeResolver;
-import com.github.srwaggon.mmorpg.simulation.combat.AttackRangeResolver;
-import com.github.srwaggon.mmorpg.simulation.combat.MeleeResolver;
-import com.github.srwaggon.mmorpg.simulation.combat.ProjectileSystem;
-import com.github.srwaggon.mmorpg.simulation.combat.TargetingPolicy;
 import com.github.srwaggon.mmorpg.command.CommandChain;
 import com.github.srwaggon.mmorpg.command.SummonCommand;
 import com.github.srwaggon.mmorpg.command.TeleportCoordinateCommand;
@@ -24,21 +17,34 @@ import com.github.srwaggon.mmorpg.command.TeleportMapCommand;
 import com.github.srwaggon.mmorpg.command.TeleportSpawnCommand;
 import com.github.srwaggon.mmorpg.faction.Faction;
 import com.github.srwaggon.mmorpg.faction.FactionRegistry;
-import com.github.srwaggon.mmorpg.item.equipment.EquipmentSerializer;
-import com.github.srwaggon.mmorpg.item.inventory.InventorySerializer;
+import com.github.srwaggon.mmorpg.item.GroundItemCleanupSystem;
+import com.github.srwaggon.mmorpg.item.GroundItemPickupService;
+import com.github.srwaggon.mmorpg.item.InventoryActionService;
 import com.github.srwaggon.mmorpg.item.ItemDefinition;
 import com.github.srwaggon.mmorpg.item.ItemRegistry;
+import com.github.srwaggon.mmorpg.item.LootDropSpawner;
+import com.github.srwaggon.mmorpg.item.equipment.EquipmentSerializer;
+import com.github.srwaggon.mmorpg.item.inventory.InventorySerializer;
 import com.github.srwaggon.mmorpg.net.GameWebSocketHandler;
 import com.github.srwaggon.mmorpg.net.PacketCodec;
 import com.github.srwaggon.mmorpg.persistence.ClasspathSeedLoader;
 import com.github.srwaggon.mmorpg.persistence.JsonRepository;
 import com.github.srwaggon.mmorpg.persistence.Repository;
+import com.github.srwaggon.mmorpg.simulation.combat.AttackCooldownResolver;
+import com.github.srwaggon.mmorpg.simulation.combat.AttackDamageResolver;
+import com.github.srwaggon.mmorpg.simulation.combat.AttackDamageTypeResolver;
+import com.github.srwaggon.mmorpg.simulation.combat.AttackRangeResolver;
+import com.github.srwaggon.mmorpg.simulation.combat.CombatDefeatResolver;
+import com.github.srwaggon.mmorpg.simulation.combat.CombatHit;
+import com.github.srwaggon.mmorpg.simulation.combat.MeleeResolver;
+import com.github.srwaggon.mmorpg.simulation.combat.ProjectileSystem;
+import com.github.srwaggon.mmorpg.simulation.combat.TargetingPolicy;
+import com.github.srwaggon.mmorpg.simulation.movement.Movement;
+import com.github.srwaggon.mmorpg.simulation.movement.TeleportService;
 import com.github.srwaggon.mmorpg.simulation.time.Broadcaster;
 import com.github.srwaggon.mmorpg.simulation.time.GameLoop;
 import com.github.srwaggon.mmorpg.simulation.time.PeriodicTask;
 import com.github.srwaggon.mmorpg.simulation.time.SnapshotBroadcastTask;
-import com.github.srwaggon.mmorpg.simulation.movement.TeleportService;
-import com.github.srwaggon.mmorpg.simulation.movement.Movement;
 import com.github.srwaggon.mmorpg.social.ChatChannel;
 import com.github.srwaggon.mmorpg.social.ChatService;
 import com.github.srwaggon.mmorpg.world.GameState;
@@ -81,6 +87,8 @@ public class Main {
     Repository<ItemDefinition, String> itemRepository = new JsonRepository<>(objectMapper, dataDirectory, ItemDefinition.class);
     seedLoader.seedIfEmpty(itemRepository, ItemDefinition.class, "/seed/items");
     ItemRegistry itemRegistry = new ItemRegistry(itemRepository.findAll());
+    GroundItemPickupService groundItemPickupService = new GroundItemPickupService();
+    InventoryActionService inventoryActionService = new InventoryActionService();
 
     SpriteManifestService spriteManifestService = new SpriteManifestService(objectMapper, config.isDev());
     spriteManifestService.getManifest(false);
@@ -92,13 +100,16 @@ public class Main {
     seedLoader.seedIfEmpty(factionRepository, Faction.class, "/seed/factions");
     FactionRegistry factionRegistry = new FactionRegistry(factionRepository);
 
+    LootDropSpawner lootDropSpawner = new LootDropSpawner(itemRegistry);
+    CombatDefeatResolver combatDefeatResolver = new CombatDefeatResolver(lootDropSpawner);
+    CombatHit combatHit = new CombatHit(combatDefeatResolver);
     TargetingPolicy targetingPolicy = new TargetingPolicy(factionRegistry);
     AttackRangeResolver attackRangeResolver = new AttackRangeResolver();
     AttackDamageResolver attackDamageResolver = new AttackDamageResolver();
     AttackDamageTypeResolver attackDamageTypeResolver = new AttackDamageTypeResolver();
     AttackCooldownResolver attackCooldownResolver = new AttackCooldownResolver();
-    MeleeResolver meleeResolver = new MeleeResolver(targetingPolicy, attackCooldownResolver, attackDamageTypeResolver, attackDamageResolver, attackRangeResolver);
-    ProjectileSystem projectileSystem = new ProjectileSystem(targetingPolicy);
+    MeleeResolver meleeResolver = new MeleeResolver(targetingPolicy, attackCooldownResolver, attackDamageTypeResolver, attackDamageResolver, attackRangeResolver, combatHit);
+    ProjectileSystem projectileSystem = new ProjectileSystem(targetingPolicy, combatHit);
     ActorFactory actorFactory = new ActorFactory(attackRangeResolver, targetingPolicy, meleeResolver);
 
     Repository<TileTemplate, String> tileTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, TileTemplate.class);
@@ -134,7 +145,7 @@ public class Main {
     InventorySerializer inventorySerializer = new InventorySerializer(itemRegistry);
     PlayerProfileSerializer playerProfileSerializer = new PlayerProfileSerializer(equipmentSerializer, inventorySerializer);
     PlayerService playerService = new PlayerService(playerProfileRepository, playerProfileSerializer);
-    PlayerSessionManager playerSessionManager = new PlayerSessionManager(gameState, playerService, meleeResolver, mapEditorService, commandChain, chatService, clock);
+    PlayerSessionManager playerSessionManager = new PlayerSessionManager(gameState, playerService, meleeResolver, mapEditorService, commandChain, chatService, groundItemPickupService, inventoryActionService, clock);
     GameWebSocketHandler gameWebSocketHandler = new GameWebSocketHandler(gameState, playerSessionManager, packetCodec, actorTemplateRepository);
     Broadcaster broadcaster = gameWebSocketHandler;
 
@@ -156,6 +167,7 @@ public class Main {
         .addTask((state, deltaSeconds, nowMs) -> warpTileSystem.update(state))
         .addTask(new PeriodicTask(30_000L, clock.millis(), (state, delta, nowMs) -> playerService.saveAll(gameState)))
         .addTask(new PeriodicTask(10_000L, clock.millis(), (state, delta, nowMs) -> mapUnloader.unloadIdleMaps(state, nowMs)))
+        .addTask(new GroundItemCleanupSystem())
         .addTask(new SnapshotBroadcastTask(broadcaster));
 
     startWebServer(config, gameWebSocketHandler, spriteManifestService);

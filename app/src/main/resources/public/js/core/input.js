@@ -41,12 +41,14 @@ export class InputController {
   constructor(canvas, {
     getActors,
     getMyPlayer,
+    getGroundItems,
     isEnabled,
     isEditorActive,
     onAttack,
     onMove,
-    onSelectTarget,
+    onPickupItem = () => {},
     onRangedAttack,
+    onSelectTarget,
     onToggleHitboxes,
     onToggleInterpolation,
     screenToWorld,
@@ -55,9 +57,15 @@ export class InputController {
     this.lastDx = 0;
     this.lastDy = 0;
     this.facingDirection = "DOWN";
+    this.getGroundItems = getGroundItems;
 
     window.addEventListener("keydown", (keyboardEvent) => {
       if (!isEnabled()) {
+        return;
+      }
+
+      if (keyboardEvent.code === "KeyF") {
+        onPickupItem(null);
         return;
       }
 
@@ -93,9 +101,19 @@ export class InputController {
       if (!isEnabled() || isEditorActive() || mouseEvent.button !== 0) {
         return;
       }
+
       const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
+
       const hitActor = findActorAtWorldPoint(getActors?.(), worldX, worldY);
-      onSelectTarget?.(hitActor ? hitActor.id : null);
+      if (hitActor) {
+        onSelectTarget?.(hitActor ? hitActor.id : null);
+        return;
+      }
+
+      const clickedGroundItem = this.#findGroundItemAt(worldX, worldY);
+      if (clickedGroundItem) {
+        onPickupItem(clickedGroundItem.id);
+      }
     });
 
     canvas.addEventListener("contextmenu", (mouseEvent) => {
@@ -112,7 +130,17 @@ export class InputController {
       const direction = angleToCardinal(rawAngle);
       onRangedAttack(direction);
     });
+  }
 
+  #findGroundItemAt(worldX, worldY) {
+    const groundItems = this.getGroundItems();
+    for (let index = groundItems.length - 1; index >= 0; index--) {
+      const groundItem = groundItems[index];
+      if (Math.hypot(worldX - groundItem.x, worldY - groundItem.y) <= 14) {
+        return groundItem;
+      }
+    }
+    return null;
   }
 
   #emitMovement(onMove) {

@@ -53,7 +53,7 @@ public final class ItemDefinition implements Identifiable<String> {
   }
 
   @JsonIgnore
-  public boolean isEquipable() {
+  public boolean isEquippable() {
     return equipmentSlot != null;
   }
 

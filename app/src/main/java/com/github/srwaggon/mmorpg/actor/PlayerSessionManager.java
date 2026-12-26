@@ -1,6 +1,8 @@
 package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.actor.controller.SocketInputController;
+import com.github.srwaggon.mmorpg.item.GroundItemPickupService;
+import com.github.srwaggon.mmorpg.item.InventoryActionService;
 import com.github.srwaggon.mmorpg.simulation.combat.MeleeResolver;
 import com.github.srwaggon.mmorpg.command.CommandChain;
 import com.github.srwaggon.mmorpg.net.Packet;
@@ -13,11 +15,6 @@ import java.time.Clock;
 import java.util.Optional;
 
 public class PlayerSessionManager {
-  public sealed interface JoinResult {
-    record Success(Actor player, TileMap initialMap) implements JoinResult {}
-
-    record Failure(String reason) implements JoinResult {}
-  }
 
   private final GameState gameState;
   private final PlayerService playerService;
@@ -25,7 +22,16 @@ public class PlayerSessionManager {
   private final MapEditorService mapEditorService;
   private final CommandChain commandChain;
   private final ChatService chatService;
+  private final GroundItemPickupService groundItemPickupService;
   private final Clock clock;
+  private final InventoryActionService inventoryActionService;
+
+  public sealed interface JoinResult {
+
+    record Success(Actor player, TileMap initialMap) implements JoinResult {}
+    record Failure(String reason) implements JoinResult {}
+
+  }
 
   public PlayerSessionManager(
       GameState gameState,
@@ -34,6 +40,8 @@ public class PlayerSessionManager {
       MapEditorService mapEditorService,
       CommandChain commandChain,
       ChatService chatService,
+      GroundItemPickupService groundItemPickupService,
+      InventoryActionService inventoryActionService,
       Clock clock
   ) {
     this.gameState = gameState;
@@ -42,7 +50,9 @@ public class PlayerSessionManager {
     this.mapEditorService = mapEditorService;
     this.commandChain = commandChain;
     this.chatService = chatService;
+    this.groundItemPickupService = groundItemPickupService;
     this.clock = clock;
+    this.inventoryActionService = inventoryActionService;
   }
 
   public JoinResult join(String rawName) {
@@ -56,7 +66,7 @@ public class PlayerSessionManager {
       return new JoinResult.Failure("That character is already online.");
     }
 
-    var controller = new SocketInputController(meleeResolver, mapEditorService, commandChain, chatService);
+    SocketInputController controller = new SocketInputController(meleeResolver, mapEditorService, commandChain, chatService, groundItemPickupService, inventoryActionService);
     Actor player = playerService.loadOrCreatePlayer(gameState, playerId, cleanName, controller);
 
     TileMap targetMap = gameState.getOrLoadMap(player.mapId)

@@ -1,8 +1,9 @@
-import {TileMapRenderer} from "./tileMapRenderer.js";
 import {ActorRenderer} from "./actorRenderer.js";
-import {EffectsRenderer} from "./effectsRenderer.js";
-import {SpeechBubbleRenderer} from "./speechBubbleRenderer.js";
 import {EditorHudRenderer} from "./editorHudRenderer.js";
+import {EffectsRenderer} from "./effectsRenderer.js";
+import {GroundItemRenderer} from "./groundItemRenderer.js";
+import {SpeechBubbleRenderer} from "./speechBubbleRenderer.js";
+import {TileMapRenderer} from "./tileMapRenderer.js";
 
 export class CanvasRenderer {
   constructor(canvas, spriteRegistry) {
@@ -11,11 +12,12 @@ export class CanvasRenderer {
     this.context.imageSmoothingEnabled = false;
     this.showHitboxes = false;
 
-    this.tileMapRenderer = new TileMapRenderer(this.context, spriteRegistry);
     this.actorRenderer = new ActorRenderer(this.context, spriteRegistry);
-    this.effectsRenderer = new EffectsRenderer(this.context, spriteRegistry);
-    this.speechBubbleRenderer = new SpeechBubbleRenderer(this.context);
     this.editorHudRenderer = new EditorHudRenderer(this.context, spriteRegistry);
+    this.effectsRenderer = new EffectsRenderer(this.context, spriteRegistry);
+    this.groundItemRenderer = new GroundItemRenderer(this.context, spriteRegistry);
+    this.speechBubbleRenderer = new SpeechBubbleRenderer(this.context);
+    this.tileMapRenderer = new TileMapRenderer(this.context, spriteRegistry);
   }
 
   render({
@@ -23,7 +25,8 @@ export class CanvasRenderer {
     camera,
     editor,
     effects,
-    map,
+    groundItems = [],
+    currentMap,
     nowMs,
     playerActorId,
     projectiles,
@@ -38,16 +41,17 @@ export class CanvasRenderer {
 
     const playerActor = actors.find(actor => actor.id === playerActorId) ?? null;
 
-    this.tileMapRenderer.renderGround(map, camera, canvas.width, canvas.height, nowMs);
+    this.tileMapRenderer.renderGround(currentMap, camera, canvas.width, canvas.height, nowMs);
+    this.groundItemRenderer.render(groundItems, playerActor, nowMs);
     const actorBoundsById = this.actorRenderer.render(
         actors, playerActorId, targetActorId, this.showHitboxes, nowMs
     );
     this.effectsRenderer.renderProjectiles(projectiles, nowMs);
     this.effectsRenderer.renderSlashes(effects.slashes, nowMs);
-    this.tileMapRenderer.renderForeground(map, camera, canvas.width, canvas.height, nowMs);
-    this.tileMapRenderer.renderOverlays(map, camera, canvas.width, canvas.height, editor.enabled,
+    this.tileMapRenderer.renderForeground(currentMap, camera, canvas.width, canvas.height, nowMs);
+    this.tileMapRenderer.renderOverlays(currentMap, camera, canvas.width, canvas.height, editor.enabled,
         nowMs);
-    this.editorHudRenderer.renderWorldCursor(map, editor);
+    this.editorHudRenderer.renderWorldCursor(currentMap, editor);
     this.effectsRenderer.renderFloatingTexts(effects.floatingTexts);
     this.speechBubbleRenderer.render(
         actors, actorBoundsById, speechBubbles, camera, canvas.width, nowMs
@@ -56,7 +60,7 @@ export class CanvasRenderer {
     context.restore();
 
     this.editorHudRenderer.renderScreenOverlay(
-        editor, map, playerActor, canvas.width, canvas.height
+        editor, currentMap, playerActor, canvas.width, canvas.height
     );
   }
 

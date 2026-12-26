@@ -44,6 +44,9 @@ public class MapUnloader {
     gameState.projectiles().stream()
         .filter(projectile -> projectile.isOnMap(mapId))
         .forEach(projectile -> gameState.removeProjectile(projectile.id));
+
+    gameState.groundItemsOnMap(mapId)
+        .forEach(groundItem -> gameState.removeGroundItem(groundItem.id));
   }
 
   private static boolean hasPlayersOnMap(GameState gameState, String mapId) {

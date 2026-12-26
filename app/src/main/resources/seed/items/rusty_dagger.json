@@ -2,13 +2,13 @@
   "id": "rusty_dagger",
   "displayName": "Rusty Dagger",
   "type": "WEAPON",
-  "spriteId": "rusty_dagger",
+  "spriteId": "dagger",
   "maximumStackSize": 1,
   "equipmentSlot": "HAND_MAIN",
   "weaponProfile": {
     "damageType": "PHYSICAL",
     "baseDamage": 4,
-    "range": 40.0,
+    "range": 80.0,
     "cooldownMilliseconds": 350,
     "broadSkillId": "MELEE",
     "specificSkillId": "DAGGERS"

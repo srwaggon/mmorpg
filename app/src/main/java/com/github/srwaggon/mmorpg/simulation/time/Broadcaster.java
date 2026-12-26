@@ -10,6 +10,8 @@ import java.util.Map;
 public interface Broadcaster {
   void sendMapData(String actorId, TileMap tileMap);
 
+  void sendInventoryState(String actorId, Packet.InventoryStatePacket inventoryState);
+
   void broadcastByMap(Map<String, Packet.WorldStatePacket> worldStatesByMap);
 
   void deliverChat(List<ChatDeliveredEvent> chatEvents);

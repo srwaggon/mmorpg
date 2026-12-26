@@ -1,10 +1,11 @@
 export class GameNetwork {
   constructor({
-    onWelcome,
+    onChatMessage,
+    onInventoryState,
     onJoinError,
     onMapData,
     onState,
-    onChatMessage,
+    onWelcome,
   }) {
     const protocol = window.location.protocol === "https" ? "wss" : "ws";
     this.socket = new WebSocket(`${protocol}://${window.location.host}/ws`);
@@ -13,8 +14,11 @@ export class GameNetwork {
       const message = JSON.parse(event.data);
 
       switch (message.type) {
-        case "WELCOME":
-          onWelcome(message);
+        case "CHAT_MESSAGE":
+          onChatMessage(message);
+          break;
+        case "INVENTORY_STATE":
+          onInventoryState(message)
           break;
         case "JOIN_ERROR":
           onJoinError(message);
@@ -25,11 +29,27 @@ export class GameNetwork {
         case "STATE":
           onState(message);
           break;
-        case "CHAT_MESSAGE":
-          onChatMessage(message);
+        case "WELCOME":
+          onWelcome(message);
           break;
       }
     };
+  }
+
+  sendAttack(direction) {
+    this.#send({type: "ATTACK", direction});
+  }
+
+  sendChat(rawText) {
+    this.#send({type: "CHAT", rawText});
+  }
+
+  sendDropItem(inventorySlotIndex, quantity = 1) {
+    this.#send({type: "DROP_ITEM", inventorySlotIndex, quantity});
+  }
+
+  sendEquipItem(inventorySlotIndex) {
+    this.#send({type: "EQUIP_ITEM", inventorySlotIndex});
   }
 
   sendJoin(playerName) {
@@ -40,16 +60,12 @@ export class GameNetwork {
     this.#send({type: "MOVE", dx, dy});
   }
 
-  sendAttack(direction) {
-    this.#send({type: "ATTACK", direction});
+  sendPickupItem(groundItemId = null) {
+    this.#send({type: "PICKUP_ITEM", groundItemId});
   }
 
   sendRangedAttack(direction) {
     this.#send({type: "RANGED_ATTACK", direction});
-  }
-
-  sendChat(rawText) {
-    this.#send({type: "CHAT", rawText});
   }
 
   sendSelectTarget(targetActorId) {
@@ -74,6 +90,16 @@ export class GameNetwork {
     });
   }
 
+  sendSetTileSpawn(tileX, tileY, spawnConfig = null) {
+    this.#send({
+      type: "SET_TILE_SPAWN",
+      tileX,
+      tileY,
+      templateId: spawnConfig?.templateId ?? null,
+      nameOverride: spawnConfig?.nameOverride ?? null,
+    });
+  }
+
   sendSetTileWarp(tileX, tileY, warpTarget = null) {
     this.#send({
       type: "SET_TILE_WARP",
@@ -86,14 +112,12 @@ export class GameNetwork {
     });
   }
 
-  sendSetTileSpawn(tileX, tileY, spawnConfig = null) {
-    this.#send({
-      type: "SET_TILE_SPAWN",
-      tileX,
-      tileY,
-      templateId: spawnConfig?.templateId ?? null,
-      nameOverride: spawnConfig?.nameOverride ?? null,
-    });
+  sendUnequipItem(slot) {
+    this.#send({type: "UNEQUIP_ITEM", slot});
+  }
+
+  sendUseItem(inventorySlotIndex) {
+    this.#send({type: "USE_ITEM", inventorySlotIndex});
   }
 
   #send(payload) {

@@ -88,6 +88,8 @@ public class GameWebSocketHandler implements Broadcaster {
             .toList();
         sendPacket(context, new WelcomePacket(player.id, templates));
         sendMapData(context, initialMap);
+        player.inventoryDirty = false;
+        sendPacket(context, InventoryStatePacket.from(player));
       }
       case PlayerSessionManager.JoinResult.Failure(String reason) -> {
         sendPacket(context, new JoinErrorPacket(reason));
@@ -113,6 +115,14 @@ public class GameWebSocketHandler implements Broadcaster {
     WsContext session = sessionsByPlayerId.get(actorId);
     if (session != null && tileMap != null) {
       sendMapData(session, tileMap);
+    }
+  }
+
+  @Override
+  public void sendInventoryState(String actorId, InventoryStatePacket inventoryState) {
+    WsContext session = sessionsByPlayerId.get(actorId);
+    if (session != null && inventoryState != null) {
+      sendPacket(session, inventoryState);
     }
   }
 

@@ -1,6 +1,7 @@
 package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.actor.controller.ActorAiController;
+import com.github.srwaggon.mmorpg.item.LootTable;
 import com.github.srwaggon.mmorpg.simulation.combat.AttackRangeResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.MeleeResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.TargetingPolicy;
@@ -65,6 +66,8 @@ public class ActorFactory {
 
         .withMoveSpeed(template.getMoveSpeed() > 0f ? template.getMoveSpeed() : Actor.DEFAULT_MOVE_SPEED)
         .withMovementStyle(template.getMovementStyle())
+
+        .withLootTable(new LootTable(template.getLootTable()))
         ;
   }
 

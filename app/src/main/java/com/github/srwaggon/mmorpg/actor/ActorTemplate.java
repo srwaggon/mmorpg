@@ -1,8 +1,11 @@
 package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
+import com.github.srwaggon.mmorpg.item.LootDropEntry;
 import com.github.srwaggon.mmorpg.persistence.Identifiable;
 import com.github.srwaggon.mmorpg.simulation.movement.MovementStyle;
+
+import java.util.List;
 
 public class ActorTemplate implements Identifiable<String> {
   private String id;
@@ -24,6 +27,8 @@ public class ActorTemplate implements Identifiable<String> {
   private long attackCooldownMs;
   private int attackDamageMelee;
   private float attackRangeMelee;
+
+  private List<LootDropEntry> lootTable = List.of();
 
   public ActorTemplate() {}
 
@@ -172,4 +177,12 @@ public class ActorTemplate implements Identifiable<String> {
     return this;
   }
 
+  public List<LootDropEntry> getLootTable() {
+    return lootTable;
+  }
+
+  public ActorTemplate withLootTable(List<LootDropEntry> lootTable) {
+    this.lootTable = lootTable;
+    return this;
+  }
 }

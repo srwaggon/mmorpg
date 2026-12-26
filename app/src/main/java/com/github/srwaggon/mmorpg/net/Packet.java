@@ -6,54 +6,51 @@ import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.actor.ActorSpawn;
 import com.github.srwaggon.mmorpg.actor.ActorTemplate;
 import com.github.srwaggon.mmorpg.actor.SpriteAnchor;
+import com.github.srwaggon.mmorpg.item.GroundItem;
+import com.github.srwaggon.mmorpg.item.ItemDefinition;
+import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
+import com.github.srwaggon.mmorpg.item.stack.ItemStack;
 import com.github.srwaggon.mmorpg.simulation.combat.Projectile;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.WorldCoordinate;
 import com.github.srwaggon.mmorpg.world.map.tile.Tile;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import jakarta.annotation.Nullable;
 
-
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 @JsonSubTypes({
     // Server --> Client
-    @JsonSubTypes.Type(value = Packet.JoinInputPacket.class, name = "JOIN"),
-    @JsonSubTypes.Type(value = Packet.WelcomePacket.class, name = "WELCOME"),
-    @JsonSubTypes.Type(value = Packet.MapDataPacket.class, name = "MAP_DATA"),
-    @JsonSubTypes.Type(value = Packet.WorldStatePacket.class, name = "STATE"),
     @JsonSubTypes.Type(value = Packet.ChatMessagePacket.class, name = "CHAT_MESSAGE"),
+    @JsonSubTypes.Type(value = Packet.InventoryStatePacket.class, name = "INVENTORY_STATE"),
+    @JsonSubTypes.Type(value = Packet.JoinInputPacket.class, name = "JOIN"),
+    @JsonSubTypes.Type(value = Packet.MapDataPacket.class, name = "MAP_DATA"),
+    @JsonSubTypes.Type(value = Packet.WelcomePacket.class, name = "WELCOME"),
+    @JsonSubTypes.Type(value = Packet.WorldStatePacket.class, name = "STATE"),
     // Client --> Server
+    @JsonSubTypes.Type(value = Packet.AttackInputPacket.class, name = "ATTACK"),
+    @JsonSubTypes.Type(value = Packet.ChatInputPacket.class, name = "CHAT"),
+    @JsonSubTypes.Type(value = Packet.DropItemInputPacket.class, name = "DROP_ITEM"),
+    @JsonSubTypes.Type(value = Packet.EquipItemInputPacket.class, name = "EQUIP_ITEM"),
     @JsonSubTypes.Type(value = Packet.JoinErrorPacket.class, name = "JOIN_ERROR"),
     @JsonSubTypes.Type(value = Packet.MoveInputPacket.class, name = "MOVE"),
-    @JsonSubTypes.Type(value = Packet.AttackInputPacket.class, name = "ATTACK"),
+    @JsonSubTypes.Type(value = Packet.PickupItemInputPacket.class, name = "PICKUP_ITEM"),
     @JsonSubTypes.Type(value = Packet.RangedAttackInputPacket.class, name = "RANGED_ATTACK"),
-    @JsonSubTypes.Type(value = Packet.ChatInputPacket.class, name = "CHAT"),
     @JsonSubTypes.Type(value = Packet.SelectTargetInputPacket.class, name = "SELECT_TARGET"),
-    @JsonSubTypes.Type(value = Packet.SetTileWarpInputPacket.class, name = "SET_TILE_WARP"),
     @JsonSubTypes.Type(value = Packet.SetTilePropertyInputPacket.class, name = "SET_TILE_PROPERTIES"),
     @JsonSubTypes.Type(value = Packet.SetTileSpawnInputPacket.class, name = "SET_TILE_SPAWN"),
+    @JsonSubTypes.Type(value = Packet.SetTileWarpInputPacket.class, name = "SET_TILE_WARP"),
+    @JsonSubTypes.Type(value = Packet.UnequipItemInputPacket.class, name = "UNEQUIP_ITEM"),
+    @JsonSubTypes.Type(value = Packet.UseItemInputPacket.class, name = "USE_ITEM"),
 })
 public sealed interface Packet {
 
   // Server --> Client
-  record JoinInputPacket(String playerName) implements Packet {}
-
-  record WelcomePacket(
-      String id,
-      List<ActorTemplateSummaryPacket> actorTemplates
-  ) implements Packet {}
-
-  record MapDataPacket(
-      String mapId,
-      int tileSize,
-      WorldCoordinate worldCoordinate,
-      Tile[][] tiles,
-      List<ActorSpawn> spawns
-  ) implements Packet {}
-
   record ActorStatePacket(
       String id,
       String name,
@@ -127,6 +124,53 @@ public sealed interface Packet {
     }
   }
 
+  record InventorySlotStatePacket(
+      int slotIndex,
+      String itemId,
+      String displayName,
+      String type,
+      String spriteId,
+      int quantity,
+      @Nullable EquipmentSlot equipmentSlot
+  ) {
+    public static InventorySlotStatePacket from(int slotIndex, ItemStack stack) {
+      ItemDefinition item = stack.item();
+      return new InventorySlotStatePacket(
+          slotIndex,
+          item.getId(),
+          item.getDisplayName(),
+          item.getType().name(),
+          item.getSpriteId(),
+          stack.quantity(),
+          item.getEquipmentSlot()
+      );
+    }
+  }
+
+  record InventoryStatePacket(
+      int capacity,
+      List<InventorySlotStatePacket> slots,
+      Map<EquipmentSlot, InventorySlotStatePacket> equipped
+  ) implements Packet {
+    public static InventoryStatePacket from(Actor actor) {
+      List<InventorySlotStatePacket> slotPackets = new ArrayList<>();
+      List<ItemStack> rawSlots = actor.inventory.slotsSnapshot();
+      for (int index = 0; index < rawSlots.size(); index++) {
+        ItemStack stack = rawSlots.get(index);
+        if (stack != null) {
+          slotPackets.add(InventorySlotStatePacket.from(index, stack));
+        }
+      }
+
+      Map<EquipmentSlot, InventorySlotStatePacket> equippedPackets = new EnumMap<>(EquipmentSlot.class);
+      actor.equipment.snapshot().forEach((slot, stack) ->
+          equippedPackets.put(slot, InventorySlotStatePacket.from(-1, stack))
+      );
+
+      return new InventoryStatePacket(actor.inventory.capacity(), slotPackets, equippedPackets);
+    }
+  }
+
   record ProjectileStatePacket(
       String id,
       String spriteId,
@@ -153,10 +197,48 @@ public sealed interface Packet {
     }
   }
 
+  record GroundItemStatePacket(
+      String id,
+      String itemId,
+      String displayName,
+      String spriteId,
+      int quantity,
+      int x,
+      int y
+  ) {
+    public static GroundItemStatePacket from(GroundItem groundItem) {
+      return new GroundItemStatePacket(
+          groundItem.id,
+          groundItem.stack.item().getId(),
+          groundItem.stack.item().getDisplayName(),
+          groundItem.stack.item().getSpriteId(),
+          groundItem.stack.quantity(),
+          Math.round(groundItem.x),
+          Math.round(groundItem.y)
+      );
+    }
+  }
+
+  record JoinInputPacket(String playerName) implements Packet {}
+
+  record MapDataPacket(
+      String mapId,
+      int tileSize,
+      WorldCoordinate worldCoordinate,
+      Tile[][] tiles,
+      List<ActorSpawn> spawns
+  ) implements Packet {}
+
+  record WelcomePacket(
+      String id,
+      List<ActorTemplateSummaryPacket> actorTemplates
+  ) implements Packet {}
+
   record WorldStatePacket(
       String mapId,
       List<ActorStatePacket> actors,
       List<ProjectileStatePacket> projectiles,
+      List<GroundItemStatePacket> groundItems,
       List<GameEvent> events
   ) implements Packet {}
 
@@ -221,26 +303,15 @@ public sealed interface Packet {
   ) implements GameEvent {}
 
   // Client --> Server
-  record JoinErrorPacket(String reason) implements Packet {}
-
-  record MoveInputPacket(float dx, float dy) implements Packet {}
-
   record AttackInputPacket(CardinalDirection direction) implements Packet {}
-
-  record RangedAttackInputPacket(CardinalDirection direction) implements Packet {}
-
   record ChatInputPacket(String rawText) implements Packet {}
-
+  record DropItemInputPacket(int inventorySlotIndex, int quantity) implements Packet {}
+  record EquipItemInputPacket(int inventorySlotIndex) implements Packet {}
+  record JoinErrorPacket(String reason) implements Packet {}
+  record MoveInputPacket(float dx, float dy) implements Packet {}
+  record PickupItemInputPacket(String groundItemId) implements Packet {}
+  record RangedAttackInputPacket(CardinalDirection direction) implements Packet {}
   record SelectTargetInputPacket(String targetActorId) implements Packet {}
-
-  record SetTileWarpInputPacket(
-      int tileX,
-      int tileY,
-      String targetMapId,
-      @Nullable WorldCoordinate worldCoordinate,
-      int targetTileX,
-      int targetTileY
-  ) implements Packet {}
 
   record SetTilePropertyInputPacket(
       int tileX,
@@ -257,4 +328,16 @@ public sealed interface Packet {
       @Nullable String templateId,
       @Nullable String nameOverride
   ) implements Packet {}
+
+  record SetTileWarpInputPacket(
+      int tileX,
+      int tileY,
+      String targetMapId,
+      @Nullable WorldCoordinate worldCoordinate,
+      int targetTileX,
+      int targetTileY
+  ) implements Packet {}
+
+  record UnequipItemInputPacket(EquipmentSlot slot) implements Packet {}
+  record UseItemInputPacket(int inventorySlotIndex) implements Packet {}
 }
