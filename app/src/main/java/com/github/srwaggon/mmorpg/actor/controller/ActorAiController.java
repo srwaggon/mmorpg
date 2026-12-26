@@ -1,7 +1,6 @@
 package com.github.srwaggon.mmorpg.actor.controller;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
-import com.github.srwaggon.mmorpg.simulation.combat.AttackRangeResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.MeleeResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.TargetingPolicy;
 import com.github.srwaggon.mmorpg.utility.Distance;
@@ -21,18 +20,15 @@ public class ActorAiController implements ActorController {
   private final float aggroRange = 180f;
   private final float leashRange = 260f;
 
-  private final AttackRangeResolver attackRangeResolver;
   private final TargetingPolicy targetingPolicy;
   private final MeleeResolver meleeResolver;
 
   public long nextWanderMs = 0L;
 
   public ActorAiController(
-      AttackRangeResolver attackRangeResolver,
       TargetingPolicy targetingPolicy,
       MeleeResolver meleeResolver
   ) {
-    this.attackRangeResolver = attackRangeResolver;
     this.targetingPolicy = targetingPolicy;
     this.meleeResolver = meleeResolver;
   }
@@ -57,15 +53,13 @@ public class ActorAiController implements ActorController {
   public void engageTarget(GameState gameState, Actor actor, Actor target, long nowMs) {
     float dx = target.centerX() - actor.centerX();
     float dy = target.centerY() - actor.centerY();
+    CardinalDirection desiredFacing = CardinalDirection.fromVector(dx, dy, actor.facing);
 
-    float distance = Distance.between(dx, dy);
-    float attackRange = attackRangeResolver.effectiveMeleeRange(actor);
-
-    if (distance <= attackRange) {
+    if (meleeResolver.canHit(actor, desiredFacing, target)) {
       actor.velocityX = 0;
       actor.velocityY = 0;
       actor.facing = CardinalDirection.fromVector(dx, dy, actor.facing);
-      meleeResolver.meleeAttack(gameState, actor, actor.facing, nowMs);
+      meleeResolver.meleeAttack(gameState, actor, desiredFacing, nowMs);
     } else {
       steerToward(actor, target.centerX(), target.centerY(), MOVEMENT_SPEED);
     }
@@ -81,8 +75,8 @@ public class ActorAiController implements ActorController {
   }
 
   public static void steerToward(Actor actor, float destinationX, float destinationY, float speedFactor) {
-    float dx = destinationX - actor.x;
-    float dy = destinationY - actor.y;
+    float dx = destinationX - actor.centerX();
+    float dy = destinationY - actor.centerY();
     float distance = Distance.between(dx, dy);
     actor.velocityX = (dx / distance) * speedFactor;
     actor.velocityY = (dy / distance) * speedFactor;

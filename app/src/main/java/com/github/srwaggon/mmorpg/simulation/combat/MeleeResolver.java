@@ -71,13 +71,20 @@ public class MeleeResolver {
     }
   }
 
+  public boolean canHit(Actor attacker, CardinalDirection direction, Actor target) {
+    float attackRangeMelee = attackRangeResolver.effectiveMeleeRange(attacker);
+    return isHit(attacker, direction, target, attackRangeMelee);
+  }
+
   private boolean isHit(Actor attacker, CardinalDirection direction, Actor target, float attackRangeMelee) {
-    return ConeGeometry.isWithinCone(
+    return ConeGeometry.intersectsBox(
         attacker.centerX(),
         attacker.centerY(),
         direction.angleRadians,
-        target.centerX(),
-        target.centerY(),
+        target.x(),
+        target.y(),
+        target.width(),
+        target.height(),
         attackRangeMelee,
         SLASH_HALF_ARC
     );
