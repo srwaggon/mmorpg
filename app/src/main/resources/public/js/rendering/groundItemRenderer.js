@@ -52,6 +52,43 @@ export class GroundItemRenderer {
     }
   }
 
+  renderSingle(groundItem, playerCenterX, playerCenterY, nowMs) {
+    const {context} = this;
+    const bobOffsetY = Math.sin(nowMs / 240 + groundItem.x) * 1.5;
+    const drawX = Math.round(groundItem.x - ITEM_DRAW_SIZE / 2);
+    const drawY = Math.round(groundItem.y - ITEM_DRAW_SIZE / 2 + bobOffsetY);
+
+    this.#drawGroundShadow(groundItem.x, groundItem.y);
+
+    const drewSprite = groundItem.spriteId
+        ? this.sprites.draw(
+            context,
+            groundItem.spriteId,
+            drawX,
+            drawY,
+            ITEM_DRAW_SIZE,
+            ITEM_DRAW_SIZE,
+            {nowMs, isMoving: false}
+        )
+        : false;
+
+    if (!drewSprite) {
+      this.#drawFallbackLootBag(groundItem.x, groundItem.y + bobOffsetY);
+    }
+
+    if (groundItem.quantity > 1) {
+      this.#drawQuantityBadge(drawX + ITEM_DRAW_SIZE, drawY + ITEM_DRAW_SIZE, groundItem.quantity);
+    }
+
+    if (playerCenterX !== null && playerCenterY !== null) {
+      const distance = Math.hypot(playerCenterX - groundItem.x, playerCenterY - groundItem.y);
+      if (distance <= PICKUP_HINT_RADIUS_PX) {
+        this.#drawPickupLabel(groundItem.x, drawY - 6, groundItem.displayName, groundItem.quantity);
+      }
+    }
+  }
+
+
   #drawGroundShadow(centerX, centerY) {
     const {context} = this;
     context.save();

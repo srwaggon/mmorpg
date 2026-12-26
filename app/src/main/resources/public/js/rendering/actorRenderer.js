@@ -62,6 +62,57 @@ export class ActorRenderer {
     return actorBoundsById;
   }
 
+  renderSingle(actor, playerActorId, targetActorId, showHitboxes, nowMs, actorBoundsById) {
+    const {context} = this;
+    context.save();
+    context.font = "11px monospace";
+    context.textAlign = "center";
+
+    const footBounds = this.#computeFootBounds(actor);
+
+    if (actor.id === targetActorId) {
+      const ringColor = this.#resolveTargetColor(actor, playerActorId);
+      this.#drawTargetRing(footBounds, ringColor);
+    }
+
+    const {drewSprite, bounds} = this.sprites.drawAnchored(context, actor.spriteId, {
+      nowMs,
+      facing: actor.facing,
+      isMoving: actor.isMoving,
+      hitboxX: actor.x,
+      hitboxY: actor.y,
+      hitboxWidth: actor.width,
+      hitboxHeight: actor.height,
+      renderWidth: actor.renderWidth,
+      renderHeight: actor.renderHeight,
+      anchor: actor.anchor,
+    });
+    actorBoundsById.set(actor.id, bounds);
+
+    if (!drewSprite) {
+      context.fillStyle = actor.color;
+      context.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
+      this.#drawFacingIndicator(actor, bounds);
+      if (actor.id === playerActorId) {
+        context.strokeStyle = "#ffffff";
+        context.lineWidth = 2;
+        context.strokeRect(bounds.x, bounds.y, bounds.width, bounds.height);
+      }
+    }
+
+    this.#drawHealthBar(bounds.x, bounds.y, bounds.width, actor.hitPoints, actor.hitPointsMaximum);
+    this.#drawName(actor.factions, actor.name, actor.x, bounds.y);
+
+    if (showHitboxes) {
+      context.strokeStyle = "#38bdf8";
+      context.lineWidth = 1;
+      context.strokeRect(actor.x, actor.y, actor.width, actor.height);
+    }
+
+    context.restore();
+  }
+
+
   #computeFootBounds(actor) {
     const width = actor.renderWidth || actor.width || 24;
     const height = actor.renderHeight || actor.height || 24;

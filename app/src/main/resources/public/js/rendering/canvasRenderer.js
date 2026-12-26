@@ -42,9 +42,9 @@ export class CanvasRenderer {
     const playerActor = actors.find(actor => actor.id === playerActorId) ?? null;
 
     this.tileMapRenderer.renderGround(currentMap, camera, canvas.width, canvas.height, nowMs);
-    this.groundItemRenderer.render(groundItems, playerActor, nowMs);
-    const actorBoundsById = this.actorRenderer.render(
-        actors, playerActorId, targetActorId, this.showHitboxes, nowMs
+    this.tileMapRenderer.renderGround(currentMap, camera, canvas.width, canvas.height, nowMs);
+    const actorBoundsById = this.#renderDepthSortedEntities(
+        actors, groundItems, playerActor, playerActorId, targetActorId, nowMs
     );
     this.effectsRenderer.renderProjectiles(projectiles, nowMs);
     this.effectsRenderer.renderSlashes(effects.slashes, nowMs);
@@ -63,6 +63,48 @@ export class CanvasRenderer {
         editor, currentMap, playerActor, canvas.width, canvas.height
     );
   }
+
+  #renderDepthSortedEntities(
+      actors,
+      groundItems,
+      playerActor,
+      playerActorId,
+      targetActorId,
+      nowMs
+  ) {
+    const actorBoundsById = new Map();
+    const playerCenterX = playerActor ? playerActor.x + playerActor.width / 2 : null;
+    const playerCenterY = playerActor ? playerActor.y + playerActor.height / 2 : null;
+
+    const renderables = [];
+
+    for (const actor of actors) {
+      renderables.push({
+        sortY: actor.y + actor.height,
+        draw: () => this.actorRenderer.renderSingle(
+            actor, playerActorId, targetActorId, this.showHitboxes, nowMs, actorBoundsById
+        ),
+      });
+    }
+
+    for (const groundItem of groundItems) {
+      renderables.push({
+        sortY: groundItem.y + 7,
+        draw: () => this.groundItemRenderer.renderSingle(
+            groundItem, playerCenterX, playerCenterY, nowMs
+        ),
+      });
+    }
+
+    renderables.sort((first, second) => first.sortY - second.sortY);
+
+    for (const renderable of renderables) {
+      renderable.draw();
+    }
+
+    return actorBoundsById;
+  }
+
 
   toggleHitboxes() {
     this.showHitboxes = !this.showHitboxes;
