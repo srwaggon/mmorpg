@@ -1,6 +1,7 @@
 package com.github.srwaggon.mmorpg.command;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
+import com.github.srwaggon.mmorpg.social.ChatService;
 import com.github.srwaggon.mmorpg.world.GameState;
 
 import java.util.Arrays;
@@ -8,9 +9,11 @@ import java.util.List;
 
 public class CommandChain {
   private final List<ChatCommand> commands;
+  private final ChatService chatService;
 
-  public CommandChain(List<ChatCommand> commands) {
+  public CommandChain(List<ChatCommand> commands, ChatService chatService) {
     this.commands = List.copyOf(commands);
+    this.chatService = chatService;
   }
 
   public boolean tryDispatch(GameState gameState, Actor sender, String rawText) {
@@ -34,6 +37,7 @@ public class CommandChain {
         return true;
       }
     }
-    return false;
+    chatService.sendSystemToActor(gameState, sender, "Unknown command '/" + commandName + "'. Type /help for a list.");
+    return true;
   }
 }

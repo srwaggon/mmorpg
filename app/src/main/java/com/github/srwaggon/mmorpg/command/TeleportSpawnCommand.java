@@ -6,6 +6,13 @@ import com.github.srwaggon.mmorpg.simulation.movement.TeleportService;
 import com.github.srwaggon.mmorpg.social.ChatService;
 
 public class TeleportSpawnCommand implements ChatCommand {
+
+  private static final CommandMetadata METADATA = new CommandMetadata(
+      "spawn",
+      "Usage: /spawn",
+      "Teleport to your bind/spawn point."
+  );
+
   private final TeleportService teleportService;
   private final ChatService chatService;
 
@@ -15,8 +22,13 @@ public class TeleportSpawnCommand implements ChatCommand {
   }
 
   @Override
+  public CommandMetadata metadata() {
+    return METADATA;
+  }
+
+  @Override
   public boolean tryExecute(CommandInvocation invocation) {
-    if (!invocation.commandName().equals("spawn")) {
+    if (!METADATA.matches(invocation.commandName())) {
       return false;
     }
     Actor sender = invocation.sender();

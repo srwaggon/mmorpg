@@ -12,6 +12,12 @@ import java.util.List;
 
 public class TeleportCoordinateCommand implements ChatCommand {
 
+  private static final CommandMetadata METADATA = new CommandMetadata(
+      "tpcoord",
+      "Usage: /tpcoord [player] <worldX> <worldY>",
+      "Teleport yourself or another player to world grid coordinates."
+  );
+
   private static final String USAGE = "Usage: /tpcoord [player] <worldX> <worldY>";
 
   private final TeleportService teleportService;
@@ -23,8 +29,13 @@ public class TeleportCoordinateCommand implements ChatCommand {
   }
 
   @Override
+  public CommandMetadata metadata() {
+    return METADATA;
+  }
+
+  @Override
   public boolean tryExecute(CommandInvocation invocation) {
-    if (!invocation.commandName().equals("tpcoord")) {
+    if (!METADATA.matches(invocation.commandName())) {
       return false;
     }
 
@@ -36,7 +47,7 @@ public class TeleportCoordinateCommand implements ChatCommand {
     List<String> args = resolved.remainingArgs();
 
     if (args.size() != 2) {
-      chatService.sendSystemToActor(gameState, sender, USAGE);
+      chatService.sendSystemToActor(gameState, sender, METADATA.usage());
       return true;
     }
 

@@ -10,6 +10,12 @@ import java.util.Optional;
 
 public class SummonCommand implements ChatCommand {
 
+  private static final CommandMetadata METADATA = new CommandMetadata(
+      "summon",
+      "Usage: /summon <player>",
+      "Teleport an online player to your current location."
+  );
+
   private final TeleportService teleportService;
   private final ChatService chatService;
 
@@ -19,8 +25,13 @@ public class SummonCommand implements ChatCommand {
   }
 
   @Override
+  public CommandMetadata metadata() {
+    return METADATA;
+  }
+
+  @Override
   public boolean tryExecute(CommandInvocation invocation) {
-    if (!invocation.commandName().equals("summon")) {
+    if (!METADATA.matches(invocation.commandName())) {
       return false;
     }
 
@@ -28,7 +39,7 @@ public class SummonCommand implements ChatCommand {
     Actor sender = invocation.sender();
 
     if (invocation.arguments().size() != 1) {
-      chatService.sendSystemToActor(gameState, sender, "Usage: /summon <player>");
+      chatService.sendSystemToActor(gameState, sender, METADATA.usage());
       return true;
     }
 

@@ -12,8 +12,11 @@ import java.util.Optional;
 
 public class TeleportMapCommand implements ChatCommand {
 
-  private static final String USAGE =
-      "Usage: /tp [player] <mapId> | /tp [player] <tileX> <tileY> | /tp [player] <mapId> <tileX> <tileY>";
+  private static final CommandMetadata METADATA = new CommandMetadata(
+      "tp",
+      "Usage: /tp [player] <mapId> | /tp [player] <tileX> <tileY> | /tp [player] <mapId> <tileX> <tileY>",
+      "Teleport yourself or another player to a map, tile coordinates, or another player."
+  );
 
   private final TeleportService teleportService;
   private final ChatService chatService;
@@ -24,8 +27,13 @@ public class TeleportMapCommand implements ChatCommand {
   }
 
   @Override
+  public CommandMetadata metadata() {
+    return METADATA;
+  }
+
+  @Override
   public boolean tryExecute(CommandInvocation invocation) {
-    if (!invocation.commandName().equals("tp")) {
+    if (!METADATA.matches(invocation.commandName())) {
       return false;
     }
 
@@ -34,7 +42,7 @@ public class TeleportMapCommand implements ChatCommand {
     List<String> rawArguments = invocation.arguments();
 
     if (rawArguments.isEmpty()) {
-      chatService.sendSystemToActor(gameState, sender, USAGE);
+      chatService.sendSystemToActor(gameState, sender, METADATA.usage());
       return true;
     }
 
@@ -43,7 +51,7 @@ public class TeleportMapCommand implements ChatCommand {
     List<String> args = resolved.remainingArgs();
 
     if (args.isEmpty() || args.size() > 3) {
-      chatService.sendSystemToActor(gameState, sender, USAGE);
+      chatService.sendSystemToActor(gameState, sender, METADATA.usage());
       return true;
     }
 
@@ -74,7 +82,7 @@ public class TeleportMapCommand implements ChatCommand {
     }
 
     if (Float.isNaN(targetX) || Float.isNaN(targetY)) {
-      chatService.sendSystemToActor(gameState, sender, USAGE);
+      chatService.sendSystemToActor(gameState, sender, METADATA.usage());
       return true;
     }
 

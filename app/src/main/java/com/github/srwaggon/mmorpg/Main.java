@@ -17,7 +17,12 @@ import com.github.srwaggon.mmorpg.actor.controller.packet.MapEditorPacketHandler
 import com.github.srwaggon.mmorpg.actor.controller.packet.MovementPacketHandlers;
 import com.github.srwaggon.mmorpg.actor.controller.packet.PacketDispatcher;
 import com.github.srwaggon.mmorpg.asset.SpriteManifestService;
+import com.github.srwaggon.mmorpg.command.ChatCommand;
 import com.github.srwaggon.mmorpg.command.CommandChain;
+import com.github.srwaggon.mmorpg.command.GiveItemCommand;
+import com.github.srwaggon.mmorpg.command.HelpCommand;
+import com.github.srwaggon.mmorpg.command.ListItemsCommand;
+import com.github.srwaggon.mmorpg.command.SpawnItemCommand;
 import com.github.srwaggon.mmorpg.command.SummonCommand;
 import com.github.srwaggon.mmorpg.command.TeleportCoordinateCommand;
 import com.github.srwaggon.mmorpg.command.TeleportMapCommand;
@@ -58,19 +63,20 @@ import com.github.srwaggon.mmorpg.social.ChatService;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.WarpTileSystem;
 import com.github.srwaggon.mmorpg.world.WorldAtlas;
-import com.github.srwaggon.mmorpg.world.map.TileMapRecord;
 import com.github.srwaggon.mmorpg.world.map.MapEditorService;
 import com.github.srwaggon.mmorpg.world.map.MapGenerator;
 import com.github.srwaggon.mmorpg.world.map.MapLoader;
 import com.github.srwaggon.mmorpg.world.map.MapService;
 import com.github.srwaggon.mmorpg.world.map.MapTransitionSystem;
 import com.github.srwaggon.mmorpg.world.map.MapUnloader;
+import com.github.srwaggon.mmorpg.world.map.TileMapRecord;
 import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
 import com.github.srwaggon.mmorpg.world.map.tile.TileTemplate;
 
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -146,12 +152,18 @@ public class Main {
     JsonRepository<ChatChannel, String> chatChannelRepository = new JsonRepository<>(objectMapper, dataDirectory, ChatChannel.class, ChatChannel::id);
     seedLoader.seedIfEmpty(chatChannelRepository, ChatChannel.class, "/seed/chat");
     ChatService chatService = new ChatService(chatChannelRepository.findAll());
-    CommandChain commandChain = new CommandChain(List.of(
+    List<ChatCommand> registeredCommands = new ArrayList<>();
+    registeredCommands.addAll(List.of(
+        new HelpCommand(() -> registeredCommands, chatService),
+        new ListItemsCommand(itemRegistry, chatService),
         new SummonCommand(teleportService, chatService),
         new TeleportMapCommand(teleportService, chatService),
         new TeleportCoordinateCommand(teleportService, chatService),
-        new TeleportSpawnCommand(teleportService, chatService)
+        new TeleportSpawnCommand(teleportService, chatService),
+        new GiveItemCommand(itemRegistry, chatService, clock),
+        new SpawnItemCommand(itemRegistry, chatService, clock)
     ));
+    CommandChain commandChain = new CommandChain(registeredCommands, chatService);
 
     JsonRepository<PlayerProfileRecord, String> playerProfileRepository = new JsonRepository<>(objectMapper, dataDirectory, PlayerProfileRecord.class, PlayerProfileRecord::getId);
     EquipmentSerializer equipmentSerializer = new EquipmentSerializer();
