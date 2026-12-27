@@ -23,19 +23,18 @@ import com.github.srwaggon.mmorpg.command.TeleportMapCommand;
 import com.github.srwaggon.mmorpg.command.TeleportSpawnCommand;
 import com.github.srwaggon.mmorpg.faction.Faction;
 import com.github.srwaggon.mmorpg.faction.FactionRegistry;
+import com.github.srwaggon.mmorpg.item.ItemDefinition;
+import com.github.srwaggon.mmorpg.item.ItemRegistry;
+import com.github.srwaggon.mmorpg.item.equipment.EquipmentSerializer;
 import com.github.srwaggon.mmorpg.item.ground.GroundItemCleanupSystem;
 import com.github.srwaggon.mmorpg.item.ground.GroundItemPickupService;
 import com.github.srwaggon.mmorpg.item.inventory.InventoryActionService;
-import com.github.srwaggon.mmorpg.item.ItemDefinition;
-import com.github.srwaggon.mmorpg.item.ItemRegistry;
-import com.github.srwaggon.mmorpg.item.loot.LootDropSpawner;
-import com.github.srwaggon.mmorpg.item.equipment.EquipmentSerializer;
 import com.github.srwaggon.mmorpg.item.inventory.InventorySerializer;
+import com.github.srwaggon.mmorpg.item.loot.LootDropSpawner;
 import com.github.srwaggon.mmorpg.net.GameWebSocketHandler;
 import com.github.srwaggon.mmorpg.net.PacketCodec;
 import com.github.srwaggon.mmorpg.persistence.ClasspathSeedLoader;
 import com.github.srwaggon.mmorpg.persistence.JsonRepository;
-import com.github.srwaggon.mmorpg.persistence.Repository;
 import com.github.srwaggon.mmorpg.simulation.combat.AttackCooldownResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.AttackDamageResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.AttackDamageTypeResolver;
@@ -92,7 +91,7 @@ public class Main {
     ObjectMapper objectMapper = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
     ClasspathSeedLoader seedLoader = new ClasspathSeedLoader(objectMapper);
 
-    Repository<ItemDefinition, String> itemRepository = new JsonRepository<>(objectMapper, dataDirectory, ItemDefinition.class);
+    JsonRepository<ItemDefinition, String> itemRepository = new JsonRepository<>(objectMapper, dataDirectory, ItemDefinition.class, ItemDefinition::getId);
     seedLoader.seedIfEmpty(itemRepository, ItemDefinition.class, "/seed/items");
     ItemRegistry itemRegistry = new ItemRegistry(itemRepository.findAll());
     GroundItemPickupService groundItemPickupService = new GroundItemPickupService();
@@ -101,10 +100,10 @@ public class Main {
     SpriteManifestService spriteManifestService = new SpriteManifestService(objectMapper, config.isDev());
     spriteManifestService.getManifest(false);
 
-    Repository<ActorTemplate, String> actorTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, ActorTemplate.class);
+    JsonRepository<ActorTemplate, String> actorTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, ActorTemplate.class, ActorTemplate::getId);
     seedLoader.seedIfEmpty(actorTemplateRepository, ActorTemplate.class, "/seed/actors");
 
-    Repository<Faction, String> factionRepository = new JsonRepository<>(objectMapper, dataDirectory, Faction.class);
+    JsonRepository<Faction, String> factionRepository = new JsonRepository<>(objectMapper, dataDirectory, Faction.class, Faction::getId);
     seedLoader.seedIfEmpty(factionRepository, Faction.class, "/seed/factions");
     FactionRegistry factionRegistry = new FactionRegistry(factionRepository);
 
@@ -121,11 +120,11 @@ public class Main {
     ProjectileSystem projectileSystem = new ProjectileSystem(targetingPolicy, combatHit);
     ActorFactory actorFactory = new ActorFactory(targetingPolicy, meleeResolver);
 
-    Repository<TileTemplate, String> tileTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, TileTemplate.class);
+    JsonRepository<TileTemplate, String> tileTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, TileTemplate.class, TileTemplate::getId);
     seedLoader.seedIfEmpty(tileTemplateRepository, TileTemplate.class, "/seed/tiles");
     TilePalette tilePalette = new TilePalette(tileTemplateRepository.findAll());
 
-    Repository<MapData, String> mapRepository = new JsonRepository<>(objectMapper, dataDirectory, MapData.class);
+    JsonRepository<MapData, String> mapRepository = new JsonRepository<>(objectMapper, dataDirectory, MapData.class, MapData::getId);
     seedLoader.seedIfEmpty(mapRepository, MapData.class, "/seed/maps");
     MapService mapService = new MapService(mapRepository);
 
@@ -139,7 +138,7 @@ public class Main {
     WarpTileSystem warpTileSystem = new WarpTileSystem(teleportService);
     RespawnSystem respawnSystem = new RespawnSystem(teleportService);
 
-    Repository<ChatChannel, String> chatChannelRepository = new JsonRepository<>(objectMapper, dataDirectory, ChatChannel.class);
+    JsonRepository<ChatChannel, String> chatChannelRepository = new JsonRepository<>(objectMapper, dataDirectory, ChatChannel.class, ChatChannel::getId);
     seedLoader.seedIfEmpty(chatChannelRepository, ChatChannel.class, "/seed/chat");
     ChatService chatService = new ChatService(chatChannelRepository.findAll());
     CommandChain commandChain = new CommandChain(List.of(
@@ -149,7 +148,7 @@ public class Main {
         new TeleportSpawnCommand(teleportService, chatService)
     ));
 
-    Repository<PlayerProfile, String> playerProfileRepository = new JsonRepository<>(objectMapper, dataDirectory, PlayerProfile.class);
+    JsonRepository<PlayerProfile, String> playerProfileRepository = new JsonRepository<>(objectMapper, dataDirectory, PlayerProfile.class, PlayerProfile::getId);
     EquipmentSerializer equipmentSerializer = new EquipmentSerializer();
     InventorySerializer inventorySerializer = new InventorySerializer(itemRegistry);
     PlayerProfileSerializer playerProfileSerializer = new PlayerProfileSerializer(equipmentSerializer, inventorySerializer);

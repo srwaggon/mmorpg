@@ -14,43 +14,48 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 public class ClasspathSeedLoader {
   private final ObjectMapper objectMapper;
 
+  public record SeedResource(String resourcePath, String relativeDirectory) {}
+
   public ClasspathSeedLoader(ObjectMapper objectMapper) {
     this.objectMapper = objectMapper;
   }
 
-  public <T extends Identifiable<String>> void seedIfEmpty(
-      Repository<T, String> repository,
+  public <T> void seedIfEmpty(
+      JsonRepository<T, String> repository,
       Class<T> entityType,
       String classpathFolder
   ) {
     if (!repository.findAll().isEmpty()) {
       return;
     }
-    for (String resourcePath : listJsonResources(classpathFolder)) {
-      T entity = readResource(resourcePath, entityType);
-      repository.save(entity);
+    for (SeedResource seed : listJsonResources(classpathFolder)) {
+      T entity = readResource(seed.resourcePath(), entityType);
+      repository.saveInDirectory(entity, seed.relativeDirectory());
     }
   }
 
-  public <T extends Identifiable<String>> void seedMissing(
-      Repository<T, String> repository,
+  public <T> void seedMissing(
+      JsonRepository<T, String> repository,
       Class<T> entityType,
+      Function<T, String> idExtractor,
       String classpathFolder
   ) {
-    for (String resourcePath : listJsonResources(classpathFolder)) {
-      T entity = readResource(resourcePath, entityType);
-      if (repository.findById(entity.getId()).isEmpty()) {
-        repository.save(entity);
+    for (SeedResource seed : listJsonResources(classpathFolder)) {
+      T entity = readResource(seed.resourcePath(), entityType);
+      String id = idExtractor.apply(entity);
+      if (repository.findById(id).isEmpty()) {
+        repository.saveInDirectory(entity, seed.relativeDirectory());
       }
     }
   }
 
-  private List<String> listJsonResources(String classpathFolder) {
+  private List<SeedResource> listJsonResources(String classpathFolder) {
     String normalizedFolder = classpathFolder.startsWith("/")
         ? classpathFolder.substring(1)
         : classpathFolder;
@@ -64,10 +69,10 @@ public class ClasspathSeedLoader {
       URI uri = folderUrl.toURI();
       if ("jar".equals(uri.getScheme())) {
         try (FileSystem jarFileSystem = FileSystems.newFileSystem(uri, Collections.emptyMap())) {
-          return collectJsonPaths(jarFileSystem.getPath("/" + normalizedFolder), "/" + normalizedFolder);
+          return collectJsonResources(jarFileSystem.getPath("/" + normalizedFolder), "/" + normalizedFolder);
         }
       }
-      return collectJsonPaths(Path.of(uri), "/" + normalizedFolder);
+      return collectJsonResources(Path.of(uri), "/" + normalizedFolder);
     } catch (IOException exception) {
       throw new UncheckedIOException("Failed to scan seed folder: " + classpathFolder, exception);
     } catch (URISyntaxException exception) {
@@ -75,14 +80,23 @@ public class ClasspathSeedLoader {
     }
   }
 
-  private List<String> collectJsonPaths(Path directory, String resourcePrefix) throws IOException {
-    try (Stream<Path> paths = Files.list(directory)) {
+  private List<SeedResource> collectJsonResources(Path rootDirectory, String resourcePrefix) throws IOException {
+    try (Stream<Path> paths = Files.walk(rootDirectory)) {
       return paths
+          .filter(Files::isRegularFile)
           .filter(path -> path.toString().endsWith(".json"))
-          .map(path -> resourcePrefix + "/" + path.getFileName().toString())
           .sorted()
+          .map(path -> toSeedResource(rootDirectory, resourcePrefix, path))
           .toList();
     }
+  }
+
+  private SeedResource toSeedResource(Path rootDirectory, String resourcePrefix, Path filePath) {
+    Path relativeFilePath = rootDirectory.relativize(filePath);
+    String normalizedRelativeFile = relativeFilePath.toString().replace('\\', '/');
+    Path parent = relativeFilePath.getParent();
+    String relativeDirectory = parent == null ? "" : parent.toString().replace('\\', '/');
+    return new SeedResource(resourcePrefix + "/" + normalizedRelativeFile, relativeDirectory);
   }
 
   private <T> T readResource(String resourcePath, Class<T> entityType) {

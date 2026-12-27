@@ -2,7 +2,7 @@ package com.github.srwaggon.mmorpg.net;
 
 import com.github.srwaggon.mmorpg.actor.ActorTemplate;
 import com.github.srwaggon.mmorpg.actor.PlayerSessionManager;
-import com.github.srwaggon.mmorpg.persistence.Repository;
+import com.github.srwaggon.mmorpg.persistence.JsonRepository;
 import com.github.srwaggon.mmorpg.simulation.time.Broadcaster;
 import com.github.srwaggon.mmorpg.social.ChatDeliveredEvent;
 import com.github.srwaggon.mmorpg.world.GameState;
@@ -37,13 +37,13 @@ public class GameWebSocketHandler implements Broadcaster {
   private final GameState gameState;
   private final PlayerSessionManager sessionManager;
   private final PacketCodec packetCodec;
-  private final Repository<ActorTemplate, String> actorTemplateRepository;
+  private final JsonRepository<ActorTemplate, String> actorTemplateRepository;
 
   public GameWebSocketHandler(
       GameState gameState,
       PlayerSessionManager sessionManager,
       PacketCodec packetCodec,
-      Repository<ActorTemplate, String> actorTemplateRepository
+      JsonRepository<ActorTemplate, String> actorTemplateRepository
   ) {
     this.gameState = gameState;
     this.sessionManager = sessionManager;
@@ -86,7 +86,10 @@ public class GameWebSocketHandler implements Broadcaster {
         context.attribute(PLAYER_ID_ATTRIBUTE, player.id);
         sessionsByPlayerId.put(player.id, context);
         List<ActorTemplateSummaryPacket> templates = actorTemplateRepository.findAll().stream()
-            .map(ActorTemplateSummaryPacket::from)
+            .map((ActorTemplate template) -> ActorTemplateSummaryPacket.from(
+                template,
+                actorTemplateRepository.relativeDirectoryOf(template.getId())
+            ))
             .toList();
         sendPacket(context, new WelcomePacket(player.id, templates));
         sendMapData(context, initialMap);

@@ -66,7 +66,10 @@ public class MapLoader {
     for (ActorSpawn actorSpawn : mapData.getSpawns()) {
       Optional<ActorTemplate> actorTemplate = actorTemplateRepository.findById(actorSpawn.templateId());
       if (actorTemplate.isEmpty()) {
-        throw new IllegalStateException("Unknown actor template '" + actorSpawn.templateId() + "' in map " + mapData.getId());
+        String errorMessage = "Unknown actor template '" + actorSpawn.templateId() + "' in map " + mapData.getId();
+//        throw new IllegalStateException(errorMessage);
+        System.err.println(errorMessage);
+        continue;
       }
       gameState.addActor(actorFactory.createFromTemplate(actorTemplate.get(), actorSpawn, mapData.getId()));
     }

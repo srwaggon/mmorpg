@@ -6,10 +6,10 @@ import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.actor.ActorSpawn;
 import com.github.srwaggon.mmorpg.actor.ActorTemplate;
 import com.github.srwaggon.mmorpg.actor.SpriteAnchor;
-import com.github.srwaggon.mmorpg.item.ground.GroundItem;
 import com.github.srwaggon.mmorpg.item.ItemDefinition;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
 import com.github.srwaggon.mmorpg.item.equipment.WeaponProfile;
+import com.github.srwaggon.mmorpg.item.ground.GroundItem;
 import com.github.srwaggon.mmorpg.item.stack.ItemStack;
 import com.github.srwaggon.mmorpg.simulation.combat.Projectile;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
@@ -100,14 +100,15 @@ public sealed interface Packet {
   record ActorTemplateSummaryPacket(
       String id,
       String name,
+      String categoryPath,
       Set<String> factions,
+      long respawnDelayMs,
       @Nullable String spriteId,
       @Nullable String color,
       int renderWidth,
-      int renderHeight,
-      long respawnDelayMs
+      int renderHeight
   ) {
-    public static ActorTemplateSummaryPacket from(ActorTemplate template) {
+    public static ActorTemplateSummaryPacket from(ActorTemplate template, String categoryPath) {
       Set<String> factionIds = template.getFactions() != null
           ? template.getFactions().factionIds()
           : Set.of();
@@ -116,12 +117,13 @@ public sealed interface Packet {
       return new ActorTemplateSummaryPacket(
           template.getId(),
           template.getName(),
+          categoryPath == null ? "" : categoryPath,
           factionIds,
+          template.getRespawnDelayMs(),
           template.getSpriteId(),
           template.getColor(),
           width,
-          height,
-          template.getRespawnDelayMs()
+          height
       );
     }
   }
@@ -136,7 +138,7 @@ public sealed interface Packet {
       @Nullable EquipmentSlot equipmentSlot,
       @Nullable WeaponProfile weaponProfile,
       boolean equipped
-      ) {
+  ) {
     public static InventorySlotStatePacket from(
         int slotIndex,
         ItemStack stack,
@@ -315,14 +317,24 @@ public sealed interface Packet {
 
   // Client --> Server
   record AttackInputPacket(CardinalDirection direction) implements Packet {}
+
   record ChatInputPacket(String rawText) implements Packet {}
+
   record DropItemInputPacket(int inventorySlotIndex, int quantity) implements Packet {}
+
   record EquipItemInputPacket(int inventorySlotIndex) implements Packet {}
+
   record JoinErrorPacket(String reason) implements Packet {}
+
   record MoveInputPacket(float dx, float dy) implements Packet {}
-  record MoveInventoryItemInputPacket(int fromSlotIndex, int toSlotIndex, @Nullable Integer quantity) implements Packet {}
+
+  record MoveInventoryItemInputPacket(int fromSlotIndex, int toSlotIndex,
+                                      @Nullable Integer quantity) implements Packet {}
+
   record PickupItemInputPacket(String groundItemId) implements Packet {}
+
   record RangedAttackInputPacket(CardinalDirection direction) implements Packet {}
+
   record SelectTargetInputPacket(String targetActorId) implements Packet {}
 
   record SetTilePropertyInputPacket(
@@ -351,5 +363,6 @@ public sealed interface Packet {
   ) implements Packet {}
 
   record UnequipItemInputPacket(EquipmentSlot slot) implements Packet {}
+
   record UseItemInputPacket(int inventorySlotIndex) implements Packet {}
 }

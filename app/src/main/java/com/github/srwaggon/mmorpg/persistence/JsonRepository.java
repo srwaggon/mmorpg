@@ -7,45 +7,79 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
-public class JsonRepository<T extends Identifiable<ID>, ID> implements Repository<T, ID> {
+public class JsonRepository<T, ID> implements Repository<T, ID> {
   private final ObjectMapper objectMapper;
   private final Class<T> entityType;
+  private final Function<T, ID> idExtractor;
   private final Path entityDirectory;
+  private final Map<ID, String> relativeDirectoriesById = new ConcurrentHashMap<>();
 
-  public JsonRepository(ObjectMapper objectMapper, Path rootDirectory, Class<T> entityType) {
+  public JsonRepository(
+      ObjectMapper objectMapper,
+      Path rootDirectory,
+      Class<T> entityType,
+      Function<T, ID> idExtractor
+  ) {
     this.objectMapper = objectMapper;
     this.entityType = entityType;
+    this.idExtractor = idExtractor;
     this.entityDirectory = rootDirectory.resolve(entityType.getSimpleName()).normalize();
+    indexExistingDirectories();
+  }
+
+  public String relativeDirectoryOf(ID id) {
+    if (id == null) {
+      return "";
+    }
+    return relativeDirectoriesById.getOrDefault(id, "");
   }
 
   @Override
   public T save(T entity) {
-    if (entity.getId() == null) {
-      throw new IllegalArgumentException("Cannot save entity with null ID: " + entityType.getSimpleName());
-    }
-    Path targetFile = resolveEntityFile(entity.getId());
+    ID id = requireValidId(entity);
+    String existingDirectory = relativeDirectoriesById.getOrDefault(id, "");
+    return saveInDirectory(entity, existingDirectory);
+  }
+
+  public T saveInDirectory(T entity, String relativeDirectory) {
+    ID id = requireValidId(entity);
+    String normalizedDirectory = normalizeRelativeDirectory(relativeDirectory);
+    Path targetDirectory = resolveSubdirectory(normalizedDirectory);
+    Path targetFile = resolveEntityFile(targetDirectory, id);
+
     try {
-      Files.createDirectories(entityDirectory);
-      Path tempFile = Files.createTempFile(entityDirectory, "save-", ".tmp");
+      Files.createDirectories(targetDirectory);
+      Path tempFile = Files.createTempFile(targetDirectory, "save-", ".tmp");
       objectMapper.writeValue(tempFile.toFile(), entity);
       Files.move(tempFile, targetFile, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+      relativeDirectoriesById.put(id, normalizedDirectory);
       return entity;
     } catch (IOException exception) {
-      throw new UncheckedIOException("Failed to save entity " + entity.getId(), exception);
+      throw new UncheckedIOException("Failed to save entity " + id, exception);
     }
   }
 
   @Override
   public Optional<T> findById(ID id) {
-    Path targetFile = resolveEntityFile(id);
-    if (!Files.exists(targetFile)) {
+    if (id == null) {
       return Optional.empty();
     }
-    return Optional.of(readFile(targetFile));
+    String knownDirectory = relativeDirectoriesById.get(id);
+    if (knownDirectory != null) {
+      Path candidate = resolveEntityFile(resolveSubdirectory(knownDirectory), id);
+      if (Files.exists(candidate)) {
+        return Optional.of(readAndIndexFile(candidate));
+      }
+    }
+    return findFileRecursively(id).map(this::readAndIndexFile);
   }
 
   @Override
@@ -53,10 +87,12 @@ public class JsonRepository<T extends Identifiable<ID>, ID> implements Repositor
     if (!Files.exists(entityDirectory)) {
       return List.of();
     }
-    try (Stream<Path> paths = Files.list(entityDirectory)) {
+    try (Stream<Path> paths = Files.walk(entityDirectory)) {
       return paths
+          .filter(Files::isRegularFile)
           .filter(path -> path.toString().endsWith(".json"))
-          .map(this::readFile)
+          .sorted()
+          .map(this::readAndIndexFile)
           .toList();
     } catch (IOException exception) {
       throw new UncheckedIOException("Failed to list entities in " + entityDirectory, exception);
@@ -65,38 +101,122 @@ public class JsonRepository<T extends Identifiable<ID>, ID> implements Repositor
 
   @Override
   public void delete(T entity) {
-    if (entity.getId() != null) {
-      deleteById(entity.getId());
+    ID id = idExtractor.apply(entity);
+    if (id != null) {
+      deleteById(id);
     }
   }
 
   public void deleteById(ID id) {
-    try {
-      Files.deleteIfExists(resolveEntityFile(id));
-    } catch (IOException exception) {
-      throw new UncheckedIOException("Failed to delete entity " + id, exception);
+    String knownDirectory = relativeDirectoriesById.remove(id);
+    if (knownDirectory != null) {
+      deleteFile(resolveEntityFile(resolveSubdirectory(knownDirectory), id));
+      return;
     }
+    findFileRecursively(id).ifPresent(this::deleteFile);
   }
 
   @Override
   public void deleteAll() {
+    relativeDirectoriesById.clear();
     if (!Files.exists(entityDirectory)) {
       return;
     }
-    try (Stream<Path> paths = Files.list(entityDirectory)) {
-      paths.filter(path -> path.toString().endsWith(".json"))
+    try (Stream<Path> paths = Files.walk(entityDirectory)) {
+      paths.sorted(Comparator.reverseOrder())
+          .filter(path -> !path.equals(entityDirectory))
           .forEach(this::deleteFile);
     } catch (IOException exception) {
       throw new UncheckedIOException("Failed to clear directory " + entityDirectory, exception);
     }
   }
 
-  private T readFile(Path filePath) {
+  private void indexExistingDirectories() {
+    if (!Files.exists(entityDirectory)) {
+      return;
+    }
+    try (Stream<Path> paths = Files.walk(entityDirectory)) {
+      paths.filter(Files::isRegularFile)
+          .filter(path -> path.toString().endsWith(".json"))
+          .forEach(this::readAndIndexFile);
+    } catch (IOException exception) {
+      throw new UncheckedIOException("Failed to index entity directory: " + entityDirectory, exception);
+    }
+  }
+
+  private T readAndIndexFile(Path filePath) {
     try {
-      return objectMapper.readValue(filePath.toFile(), entityType);
+      T entity = objectMapper.readValue(filePath.toFile(), entityType);
+      ID id = idExtractor.apply(entity);
+      if (id != null) {
+        Path parent = filePath.getParent();
+        String relativeDirectory = (parent == null || parent.equals(entityDirectory))
+            ? ""
+            : normalizeRelativeDirectory(entityDirectory.relativize(parent).toString());
+        relativeDirectoriesById.put(id, relativeDirectory);
+      }
+      return entity;
     } catch (IOException exception) {
       throw new UncheckedIOException("Failed to read JSON file: " + filePath, exception);
     }
+  }
+
+  private Optional<Path> findFileRecursively(ID id) {
+    if (!Files.exists(entityDirectory)) {
+      return Optional.empty();
+    }
+    String expectedFileName = validateRawId(id) + ".json";
+    try (Stream<Path> paths = Files.walk(entityDirectory)) {
+      return paths
+          .filter(Files::isRegularFile)
+          .filter(path -> path.getFileName().toString().equals(expectedFileName))
+          .findFirst();
+    } catch (IOException exception) {
+      throw new UncheckedIOException("Failed to search for entity " + id, exception);
+    }
+  }
+
+  private ID requireValidId(T entity) {
+    ID id = idExtractor.apply(entity);
+    if (id == null) {
+      throw new IllegalArgumentException("Cannot save entity with null ID: " + entityType.getSimpleName());
+    }
+    return id;
+  }
+
+  private String validateRawId(ID id) {
+    String rawId = id.toString();
+    if (!rawId.matches("[a-zA-Z0-9_-]+")) {
+      throw new IllegalArgumentException("Invalid entity ID format: " + rawId);
+    }
+    return rawId;
+  }
+
+  private String normalizeRelativeDirectory(String relativeDirectory) {
+    if (relativeDirectory == null || relativeDirectory.isBlank()) {
+      return "";
+    }
+    return relativeDirectory.replace('\\', '/').replaceAll("^/+|/+$", "");
+  }
+
+  private Path resolveSubdirectory(String normalizedRelativeDirectory) {
+    if (normalizedRelativeDirectory.isEmpty()) {
+      return entityDirectory;
+    }
+    Path resolved = entityDirectory.resolve(normalizedRelativeDirectory).normalize();
+    if (!resolved.startsWith(entityDirectory)) {
+      throw new SecurityException("Resolved directory escapes entity directory: " + resolved);
+    }
+    return resolved;
+  }
+
+  private Path resolveEntityFile(Path targetDirectory, ID id) {
+    String rawId = validateRawId(id);
+    Path resolved = targetDirectory.resolve(rawId + ".json").normalize();
+    if (!resolved.startsWith(targetDirectory)) {
+      throw new SecurityException("Resolved path escapes entity directory: " + resolved);
+    }
+    return resolved;
   }
 
   private void deleteFile(Path filePath) {
@@ -105,17 +225,5 @@ public class JsonRepository<T extends Identifiable<ID>, ID> implements Repositor
     } catch (IOException exception) {
       throw new UncheckedIOException("Failed to delete file: " + filePath, exception);
     }
-  }
-
-  private Path resolveEntityFile(ID id) {
-    String rawId = id.toString();
-    if (!rawId.matches("[a-zA-Z0-9_-]+")) {
-      throw new IllegalArgumentException("Invalid entity ID format: " + rawId);
-    }
-    Path resolved = entityDirectory.resolve(rawId + ".json").normalize();
-    if (!resolved.startsWith(entityDirectory)) {
-      throw new SecurityException("Resolved path escapes entity directory: " + resolved);
-    }
-    return resolved;
   }
 }

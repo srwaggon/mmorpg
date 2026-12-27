@@ -3,7 +3,7 @@ package com.github.srwaggon.mmorpg.persistence;
 import java.util.List;
 import java.util.Optional;
 
-public interface Repository<T extends Identifiable<ID>, ID> {
+public interface Repository<T, ID> {
 
   List<T> findAll();
 
