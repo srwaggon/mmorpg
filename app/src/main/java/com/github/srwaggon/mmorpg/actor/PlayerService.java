@@ -8,16 +8,16 @@ import com.github.srwaggon.mmorpg.world.GameState;
 
 import org.jspecify.annotations.NonNull;
 
-import static com.github.srwaggon.mmorpg.actor.PlayerProfile.DEFAULT_SPAWN_MAP;
-import static com.github.srwaggon.mmorpg.actor.PlayerProfile.DEFAULT_SPRITE_ID;
+import static com.github.srwaggon.mmorpg.actor.PlayerProfileRecord.DEFAULT_SPAWN_MAP;
+import static com.github.srwaggon.mmorpg.actor.PlayerProfileRecord.DEFAULT_SPRITE_ID;
 
 public class PlayerService {
 
-  private final Repository<PlayerProfile, String> profileRepository;
+  private final Repository<PlayerProfileRecord, String> profileRepository;
   private final PlayerProfileSerializer playerProfileSerializer;
 
   public PlayerService(
-      Repository<PlayerProfile, String> profileRepository,
+      Repository<PlayerProfileRecord, String> profileRepository,
       PlayerProfileSerializer playerProfileSerializer
   ) {
     this.profileRepository = profileRepository;
@@ -25,8 +25,8 @@ public class PlayerService {
   }
 
   public Actor loadOrCreatePlayer(GameState gameState, String playerId, String displayName, ActorController controller) {
-    PlayerProfile profile = profileRepository.findById(playerId)
-        .orElseGet(PlayerProfile::createDefaultProfile);
+    PlayerProfileRecord profile = profileRepository.findById(playerId)
+        .orElseGet(PlayerProfileRecord::createDefaultProfile);
     profile.setId(playerId);
 
     profileRepository.save(profile);
@@ -37,7 +37,7 @@ public class PlayerService {
         .withFactions(profile.getFactions() != null ? profile.getFactions() : FactionMembership.of("player"))
         .withHitPoints(profile.getHitPoints() > 0 ? profile.getHitPoints() : profile.getHitPointsMaximum())
         .withMoveSpeed(profile.getMoveSpeed() > 0f ? profile.getMoveSpeed() : Actor.DEFAULT_MOVE_SPEED)
-        .withRespawnDelayMs(PlayerProfile.DEFAULT_RESPAWN_DELAY_MS)
+        .withRespawnDelayMs(PlayerProfileRecord.DEFAULT_RESPAWN_DELAY_MS)
         .withSpriteId(profile.getSpriteId() != null ? profile.getSpriteId() : DEFAULT_SPRITE_ID)
         .withMapId(profile.getMapId() != null ? profile.getMapId() : DEFAULT_SPAWN_MAP)
         ;
@@ -53,7 +53,7 @@ public class PlayerService {
     if (playerActor == null || !playerActor.isPlayerActor()) {
       return;
     }
-    PlayerProfile profile = playerProfileSerializer.serialize(playerActor);
+    PlayerProfileRecord profile = playerProfileSerializer.serialize(playerActor);
     profileRepository.save(profile);
   }
 

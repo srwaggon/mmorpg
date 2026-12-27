@@ -20,8 +20,8 @@ public class PlayerProfileSerializer {
     this.inventorySerializer = inventorySerializer;
   }
 
-  public PlayerProfile serialize(Actor actor) {
-    PlayerProfile profile = new PlayerProfile();
+  public PlayerProfileRecord serialize(Actor actor) {
+    PlayerProfileRecord profile = new PlayerProfileRecord();
     profile.setId(actor.id);
     profile.setName(actor.name);
     profile.setFactions(actor.factions);
@@ -59,7 +59,7 @@ public class PlayerProfileSerializer {
   }
 
   public Actor hydrate(
-      PlayerProfile profile
+      PlayerProfileRecord profile
   ) {
     Inventory inventory = inventorySerializer.hydrate(profile.getInventorySlots(), DEFAULT_INVENTORY_CAPACITY);
     EquipmentLoadout equipmentLoadout = equipmentSerializer.hydrate(profile.getEquippedBagSlots(), inventory);

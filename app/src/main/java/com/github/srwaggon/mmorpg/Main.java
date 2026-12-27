@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.github.srwaggon.mmorpg.actor.ActorFactory;
 import com.github.srwaggon.mmorpg.actor.ActorRecord;
 import com.github.srwaggon.mmorpg.actor.ActorSerializer;
-import com.github.srwaggon.mmorpg.actor.PlayerProfile;
+import com.github.srwaggon.mmorpg.actor.PlayerProfileRecord;
 import com.github.srwaggon.mmorpg.actor.PlayerProfileSerializer;
 import com.github.srwaggon.mmorpg.actor.PlayerService;
 import com.github.srwaggon.mmorpg.actor.PlayerSessionManager;
@@ -151,7 +151,7 @@ public class Main {
         new TeleportSpawnCommand(teleportService, chatService)
     ));
 
-    JsonRepository<PlayerProfile, String> playerProfileRepository = new JsonRepository<>(objectMapper, dataDirectory, PlayerProfile.class, PlayerProfile::getId);
+    JsonRepository<PlayerProfileRecord, String> playerProfileRepository = new JsonRepository<>(objectMapper, dataDirectory, PlayerProfileRecord.class, PlayerProfileRecord::getId);
     EquipmentSerializer equipmentSerializer = new EquipmentSerializer();
     InventorySerializer inventorySerializer = new InventorySerializer(itemRegistry);
     PlayerProfileSerializer playerProfileSerializer = new PlayerProfileSerializer(equipmentSerializer, inventorySerializer);

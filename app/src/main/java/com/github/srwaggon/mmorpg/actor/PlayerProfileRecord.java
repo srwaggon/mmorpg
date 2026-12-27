@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
-public class PlayerProfile {
+public class PlayerProfileRecord {
 
   public static final int DEFAULT_SIZE = 24;
   public static final int DEFAULT_RENDER_SIZE = 32;
@@ -60,10 +60,10 @@ public class PlayerProfile {
   private float renderHeight;
   private SpriteAnchor spriteAnchor;
 
-  public PlayerProfile() {}
+  public PlayerProfileRecord() {}
 
-  static PlayerProfile createDefaultProfile() {
-    PlayerProfile profile = new PlayerProfile();
+  static PlayerProfileRecord createDefaultProfile() {
+    PlayerProfileRecord profile = new PlayerProfileRecord();
     profile.setId(null);
     profile.setName(null);
     profile.setFactions(FactionMembership.of("player"));
@@ -288,11 +288,6 @@ public class PlayerProfile {
     this.moveSpeed = moveSpeed;
   }
 
-  public PlayerProfile withMoveSpeed(float moveSpeed) {
-    this.moveSpeed = moveSpeed;
-    return this;
-  }
-
   public MovementStyle getMovementStyle() {
     return movementStyle;
   }
@@ -301,10 +296,6 @@ public class PlayerProfile {
     this.movementStyle = movementStyle;
   }
 
-  public PlayerProfile withMovementStyle(MovementStyle movementStyle) {
-    this.movementStyle = movementStyle != null ? movementStyle : MovementStyle.WalkingMovement.INSTANCE;
-    return this;
-  }
   public List<SavedItemStack> getInventorySlots() {
     return inventorySlots;
   }
