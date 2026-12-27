@@ -1,6 +1,7 @@
 package com.github.srwaggon.mmorpg.item;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.github.srwaggon.mmorpg.item.equipment.AmmunitionProfile;
 import com.github.srwaggon.mmorpg.item.equipment.ArmorProfile;
 import com.github.srwaggon.mmorpg.item.equipment.BlockProfile;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
@@ -19,8 +20,9 @@ public record ItemDefinition(
     EquipmentSlot equipmentSlot,
     @Nullable WeaponProfile weaponProfile,
     @Nullable ArmorProfile armorProfile,
-    @Nullable BlockProfile blockProfile
-) {
+    @Nullable BlockProfile blockProfile,
+    @Nullable AmmunitionProfile ammunitionProfile
+    ) {
   public ItemDefinition {
     Objects.requireNonNull(id, "id must not be null");
     Objects.requireNonNull(displayName, "displayName must not be null");

@@ -1,11 +1,12 @@
 package com.github.srwaggon.mmorpg.simulation.combat;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
+import com.github.srwaggon.mmorpg.actor.controller.packet.AttackResolver;
 import com.github.srwaggon.mmorpg.net.Packet.SlashEvent;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
 
-public class MeleeResolver {
+public class MeleeResolver implements AttackResolver {
 
   private final TargetingPolicy targetingPolicy;
   private final AttackCooldownResolver attackCooldownResolver;
@@ -32,7 +33,8 @@ public class MeleeResolver {
 
   private static final float SLASH_HALF_ARC = (float) Math.toRadians(55);
 
-  public void meleeAttack(GameState gameState, Actor attacker, CardinalDirection direction, long nowMs) {
+  @Override
+  public void resolve(GameState gameState, Actor attacker, CardinalDirection direction, long nowMs) {
     if (!attacker.isAlive()) {
       return;
     }
@@ -41,9 +43,9 @@ public class MeleeResolver {
       return;
     }
     attacker.lastAttackTimeMs = nowMs;
-    float attackRangeMelee = attackRangeResolver.effectiveMeleeRange(attacker);
+    float attackRangeMelee = attackRangeResolver.effectiveAttackRange(attacker);
     DamageType damageType = attackDamageTypeResolver.effectiveDamageType(attacker);
-    int damage = attackDamageResolver.effectiveMeleeDamage(attacker);
+    int damage = attackDamageResolver.effectiveAttackDamage(attacker);
 
     gameState.emit(new SlashEvent(
         attacker.id,
@@ -72,7 +74,7 @@ public class MeleeResolver {
   }
 
   public boolean canHit(Actor attacker, CardinalDirection direction, Actor target) {
-    float attackRangeMelee = attackRangeResolver.effectiveMeleeRange(attacker);
+    float attackRangeMelee = attackRangeResolver.effectiveAttackRange(attacker);
     return isHit(attacker, direction, target, attackRangeMelee);
   }
 

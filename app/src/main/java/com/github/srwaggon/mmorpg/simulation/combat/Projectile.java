@@ -17,8 +17,8 @@ public class Projectile implements SizedMovable {
   public final float velocityX;
   public final float velocityY;
   public final int damage;
+  public final DamageType damageType;
   public final long expiresAtMs;
-  public final DamageType damageType = DamageType.PHYSICAL;
 
   public String mapId;
   public float x;
@@ -39,6 +39,7 @@ public class Projectile implements SizedMovable {
       float velocityX,
       float velocityY,
       int damage,
+      DamageType damageType,
       long expiresAtMs
   ) {
     this.id = id;
@@ -57,6 +58,7 @@ public class Projectile implements SizedMovable {
     this.velocityY = velocityY;
     this.damage = damage;
     this.expiresAtMs = expiresAtMs;
+    this.damageType = damageType;
   }
 
   @Override

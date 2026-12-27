@@ -3,8 +3,10 @@ package com.github.srwaggon.mmorpg.actor.controller.packet;
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.net.Packet;
 import com.github.srwaggon.mmorpg.net.Packet.BlockInputPacket;
+import com.github.srwaggon.mmorpg.simulation.combat.DamageType;
 import com.github.srwaggon.mmorpg.simulation.combat.MeleeResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.Projectile;
+import com.github.srwaggon.mmorpg.simulation.combat.RangedAttackResolver;
 import com.github.srwaggon.mmorpg.utility.Identities;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 
@@ -17,11 +19,11 @@ public class CombatPacketHandlers {
 
   public static void registerAll(
       PacketDispatcher.Builder builder,
-      MeleeResolver meleeResolver
+      MeleeResolver meleeResolver,
+      RangedAttackResolver rangedAttackResolver
   ) {
     builder
-        .register(AttackInputPacket.class, invocation ->
-            meleeResolver.meleeAttack(invocation.gameState(), invocation.actor(), invocation.packet().direction(), invocation.nowMs()))
+        .register(AttackInputPacket.class, new AttackInputPacketHandler(meleeResolver, rangedAttackResolver))
         .register(BlockInputPacket.class, new BlockInputPacketHandler())
         .register(RangedAttackInputPacket.class, invocation -> {
           Actor actor = invocation.actor();
@@ -47,7 +49,7 @@ public class CombatPacketHandlers {
               direction.stepX * 420f,
               direction.stepY * 420f,
               100,
-              invocation.nowMs() + lifetime
+              DamageType.PHYSICAL, invocation.nowMs() + lifetime
           );
           invocation.gameState().addProjectile(projectile);
         })

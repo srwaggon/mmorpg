@@ -45,6 +45,7 @@ import com.github.srwaggon.mmorpg.simulation.combat.CombatHit;
 import com.github.srwaggon.mmorpg.simulation.combat.DamageMitigationResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.MeleeResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.ProjectileSystem;
+import com.github.srwaggon.mmorpg.simulation.combat.RangedAttackResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.TargetingPolicy;
 import com.github.srwaggon.mmorpg.simulation.movement.Movement;
 import com.github.srwaggon.mmorpg.simulation.movement.TeleportService;
@@ -160,7 +161,8 @@ public class Main {
 
     PacketDispatcher.Builder packetDispatcherBuilder = PacketDispatcher.builder();
     ChatPacketHandlers.registerAll(packetDispatcherBuilder, commandChain, chatService);
-    CombatPacketHandlers.registerAll(packetDispatcherBuilder, meleeResolver);
+    RangedAttackResolver rangedAttackResolver = new RangedAttackResolver(attackCooldownResolver, attackDamageResolver, attackDamageTypeResolver, attackRangeResolver);
+    CombatPacketHandlers.registerAll(packetDispatcherBuilder, meleeResolver, rangedAttackResolver);
     InventoryPacketHandlers.registerAll(packetDispatcherBuilder, groundItemPickupService, inventoryActionService);
     MapEditorPacketHandlers.registerAll(packetDispatcherBuilder, mapEditorService);
     MovementPacketHandlers.registerAll(packetDispatcherBuilder);

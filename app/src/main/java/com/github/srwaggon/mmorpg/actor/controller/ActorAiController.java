@@ -59,7 +59,7 @@ public class ActorAiController implements ActorController {
       actor.velocityX = 0;
       actor.velocityY = 0;
       actor.facing = desiredFacing;
-      meleeResolver.meleeAttack(gameState, actor, desiredFacing, nowMs);
+      meleeResolver.resolve(gameState, actor, desiredFacing, nowMs);
     } else {
       steerToward(actor, target.centerX(), target.centerY(), MOVEMENT_SPEED);
     }

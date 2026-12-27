@@ -1,0 +1,14 @@
+{
+  "id": "wooden_arrow",
+  "displayName": "Wooden Arrow",
+  "type": "AMMUNITION",
+  "spriteId": "arrow",
+  "maximumStackSize": 50,
+  "equipmentSlot": "AMMUNITION",
+  "ammunitionProfile": {
+    "bonusDamage": 0,
+    "damageTypeOverride": null,
+    "spriteIdOverride": null,
+    "speedMultiplier": 1.0
+  }
+}

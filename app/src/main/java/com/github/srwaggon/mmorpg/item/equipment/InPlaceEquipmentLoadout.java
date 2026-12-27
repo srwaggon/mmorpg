@@ -101,4 +101,28 @@ public class InPlaceEquipmentLoadout implements EquipmentLoadout {
     });
   }
 
+  @Override
+  public boolean consumeEquipped(EquipmentSlot slot, Inventory targetInventory, int quantity) {
+    Objects.requireNonNull(slot, "slot must not be null");
+    if (quantity <= 0) {
+      throw new IllegalArgumentException("quantity must be at least 1");
+    }
+    Integer bagSlotIndex = bagSlotByEquipmentSlot.get(slot);
+    if (bagSlotIndex == null) {
+      return false;
+    }
+    Optional<ItemStack> stackOptional = inventory.itemAt(bagSlotIndex);
+    if (stackOptional.isEmpty() || stackOptional.get().quantity() < quantity) {
+      return false;
+    }
+    ItemStack stack = stackOptional.get();
+    if (stack.quantity() == quantity) {
+      inventory.removeSlot(bagSlotIndex);
+      onInventorySlotCleared(bagSlotIndex);
+    } else {
+      inventory.setSlot(bagSlotIndex, stack.withQuantity(stack.quantity() - quantity));
+    }
+    return true;
+  }
+
 }

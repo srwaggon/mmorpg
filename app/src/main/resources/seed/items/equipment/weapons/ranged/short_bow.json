@@ -1,0 +1,26 @@
+{
+  "id": "short_bow",
+  "displayName": "Short Bow",
+  "type": "WEAPON",
+  "spriteId": "short_bow",
+  "maximumStackSize": 1,
+  "equipmentSlot": "HAND_MAIN",
+  "weaponProfile": {
+    "damageType": "PHYSICAL",
+    "baseDamage": 3,
+    "range": 260.0,
+    "cooldownMilliseconds": 750,
+    "broadSkillId": "RANGED",
+    "specificSkillId": "BOWS",
+    "defaultDurability": 100,
+    "projectileProfile": {
+      "spriteId": "arrow",
+      "speed": 420.0,
+      "width": 4.0,
+      "height": 1.0,
+      "renderWidth": 32.0,
+      "renderHeight": 32.0,
+      "requiredAmmunitionId": "wooden_arrow"
+    }
+  }
+}

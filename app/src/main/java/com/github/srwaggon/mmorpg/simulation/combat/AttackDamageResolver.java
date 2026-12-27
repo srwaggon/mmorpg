@@ -5,7 +5,7 @@ import com.github.srwaggon.mmorpg.item.equipment.WeaponProfile;
 
 public class AttackDamageResolver {
 
-  public int effectiveMeleeDamage(Actor actor) {
+  public int effectiveAttackDamage(Actor actor) {
     return actor.getEquipment().equippedWeapon()
         .map(WeaponProfile::baseDamage)
         .orElse(actor.attackDamageMelee);

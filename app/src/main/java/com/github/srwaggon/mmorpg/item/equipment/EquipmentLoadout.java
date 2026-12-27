@@ -82,5 +82,7 @@ public interface EquipmentLoadout {
             .map(ItemDefinition::blockProfile));
   }
 
-
+  default boolean consumeEquipped(EquipmentSlot slot, Inventory inventory, int quantity) {
+    return false;
+  }
 }
