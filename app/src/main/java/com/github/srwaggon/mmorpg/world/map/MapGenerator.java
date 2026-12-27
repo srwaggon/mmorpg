@@ -15,16 +15,16 @@ public class MapGenerator {
   public static final int STANDARD_WIDTH_TILES = 25;
   public static final int STANDARD_HEIGHT_TILES = 20;
 
-  private final Repository<MapData, String> mapRepository;
+  private final Repository<TileMapRecord, String> tileMapRepository;
   private final WorldAtlas worldAtlas;
   private final MapService mapService;
 
   public MapGenerator(
       MapService mapService,
-      Repository<MapData, String> mapRepository,
+      Repository<TileMapRecord, String> tileMapRepository,
       WorldAtlas worldAtlas
   ) {
-    this.mapRepository = mapRepository;
+    this.tileMapRepository = tileMapRepository;
     this.worldAtlas = worldAtlas;
     this.mapService = mapService;
   }
@@ -124,7 +124,7 @@ public class MapGenerator {
       return Identities.newUnique("map-", "");
     }
     String baseId = targetCoordinate.stringId();
-    if (mapRepository.findById(baseId).isEmpty()) {
+    if (tileMapRepository.findById(baseId).isEmpty()) {
       return baseId;
     }
     return Identities.newUnique(baseId + "-", "");

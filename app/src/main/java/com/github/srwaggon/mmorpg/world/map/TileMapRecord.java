@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record MapData(
+public record TileMapRecord(
     String id,
     int tileSize,
     WorldCoordinate worldCoordinate,
@@ -28,7 +28,7 @@ public record MapData(
     List<WarpData> warps
 ) {
 
-  public MapData {
+  public TileMapRecord {
     spawns = spawns == null ? List.of() : List.copyOf(spawns);
   }
 

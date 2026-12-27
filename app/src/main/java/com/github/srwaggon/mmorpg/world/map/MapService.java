@@ -11,10 +11,10 @@ import java.util.Map;
 
 public class MapService {
 
-  private final Repository<MapData, String> mapRepository;
+  private final Repository<TileMapRecord, String> tileMapRepository;
 
-  public MapService(Repository<MapData, String> mapRepository) {
-    this.mapRepository = mapRepository;
+  public MapService(Repository<TileMapRecord, String> tileMapRepository) {
+    this.tileMapRepository = tileMapRepository;
   }
 
   public void save(TileMap tileMap) {
@@ -24,7 +24,7 @@ public class MapService {
 
     List<WarpData> warps = WarpData.extractWarps(tileMap.tiles());
 
-    MapData mapData = new MapData(
+    TileMapRecord tileMapRecord = new TileMapRecord(
         tileMap.id,
         TileMap.TILE_SIZE,
         tileMap.getWorldCoordinate().orElse(null),
@@ -37,7 +37,7 @@ public class MapService {
         warps.isEmpty() ? null : warps
     );
 
-    mapRepository.save(mapData);
+    tileMapRepository.save(tileMapRecord);
   }
 
 }

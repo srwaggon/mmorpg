@@ -1,7 +1,7 @@
 package com.github.srwaggon.mmorpg.world;
 
 import com.github.srwaggon.mmorpg.persistence.Repository;
-import com.github.srwaggon.mmorpg.world.map.MapData;
+import com.github.srwaggon.mmorpg.world.map.TileMapRecord;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
 
 import java.util.Map;
@@ -12,13 +12,13 @@ public class WorldAtlas {
 
   private final Map<WorldCoordinate, String> mapIdsByCoordinate = new ConcurrentHashMap<>();
 
-  public void indexAll(Repository<MapData, String> mapRepository) {
-    mapRepository.findAll().forEach(this::register);
+  public void indexAll(Repository<TileMapRecord, String> tileMapRepository) {
+    tileMapRepository.findAll().forEach(this::register);
   }
 
-  public void register(MapData mapData) {
-    if (mapData != null && mapData.id() != null && mapData.worldCoordinate() != null) {
-      mapIdsByCoordinate.put(mapData.worldCoordinate(), mapData.id());
+  public void register(TileMapRecord tileMapRecord) {
+    if (tileMapRecord != null && tileMapRecord.id() != null && tileMapRecord.worldCoordinate() != null) {
+      mapIdsByCoordinate.put(tileMapRecord.worldCoordinate(), tileMapRecord.id());
     }
   }
 

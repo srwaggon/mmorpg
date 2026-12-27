@@ -14,40 +14,40 @@ import java.util.Optional;
 public class MapLoader {
 
   private final Repository<ActorTemplate, String> actorTemplateRepository;
-  private final Repository<MapData, String> mapRepository;
+  private final Repository<TileMapRecord, String> tileMapRepository;
   private final TilePalette tilePalette;
   private final ActorFactory actorFactory;
   private final WorldAtlas worldAtlas;
 
   public MapLoader(
       Repository<ActorTemplate, String> actorTemplateRepository,
-      Repository<MapData, String> mapRepository,
+      Repository<TileMapRecord, String> tileMapRepository,
       TilePalette tilePalette,
       ActorFactory actorFactory,
       WorldAtlas worldAtlas
   ) {
     this.actorTemplateRepository = actorTemplateRepository;
-    this.mapRepository = mapRepository;
+    this.tileMapRepository = tileMapRepository;
     this.tilePalette = tilePalette;
     this.actorFactory = actorFactory;
     this.worldAtlas = worldAtlas;
   }
 
   public void loadMaps(GameState gameState) {
-    mapRepository.findAll().forEach(mapData -> loadMap(gameState, mapData));
+    tileMapRepository.findAll().forEach(mapData -> loadMap(gameState, mapData));
   }
 
   public Optional<TileMap> loadMap(GameState gameState, String mapId) {
-    return mapRepository.findById(mapId).map(mapData -> loadMap(gameState, mapData));
+    return tileMapRepository.findById(mapId).map(mapData -> loadMap(gameState, mapData));
   }
 
-  public TileMap loadMap(GameState gameState, MapData mapData) {
-    TileMap tileMap = mapData.toTileMap(tilePalette);
+  public TileMap loadMap(GameState gameState, TileMapRecord tileMapRecord) {
+    TileMap tileMap = tileMapRecord.toTileMap(tilePalette);
     worldAtlas.register(tileMap);
     reconcileAtlasNeighbors(tileMap);
     gameState.addMap(tileMap);
 
-    loadActorsOnMap(gameState, mapData);
+    loadActorsOnMap(gameState, tileMapRecord);
     return tileMap;
   }
 
@@ -62,16 +62,16 @@ public class MapLoader {
     });
   }
 
-  private void loadActorsOnMap(GameState gameState, MapData mapData) {
-    for (ActorSpawn actorSpawn : mapData.spawns()) {
+  private void loadActorsOnMap(GameState gameState, TileMapRecord tileMapRecord) {
+    for (ActorSpawn actorSpawn : tileMapRecord.spawns()) {
       Optional<ActorTemplate> actorTemplate = actorTemplateRepository.findById(actorSpawn.templateId());
       if (actorTemplate.isEmpty()) {
-        String errorMessage = "Unknown actor template '" + actorSpawn.templateId() + "' in map " + mapData.id();
+        String errorMessage = "Unknown actor template '" + actorSpawn.templateId() + "' in map " + tileMapRecord.id();
 //        throw new IllegalStateException(errorMessage);
         System.err.println(errorMessage);
         continue;
       }
-      gameState.addActor(actorFactory.createFromTemplate(actorTemplate.get(), actorSpawn, mapData.id()));
+      gameState.addActor(actorFactory.createFromTemplate(actorTemplate.get(), actorSpawn, tileMapRecord.id()));
     }
   }
 

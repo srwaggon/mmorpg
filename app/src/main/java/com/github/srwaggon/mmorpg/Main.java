@@ -56,7 +56,7 @@ import com.github.srwaggon.mmorpg.social.ChatService;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.WarpTileSystem;
 import com.github.srwaggon.mmorpg.world.WorldAtlas;
-import com.github.srwaggon.mmorpg.world.map.MapData;
+import com.github.srwaggon.mmorpg.world.map.TileMapRecord;
 import com.github.srwaggon.mmorpg.world.map.MapEditorService;
 import com.github.srwaggon.mmorpg.world.map.MapGenerator;
 import com.github.srwaggon.mmorpg.world.map.MapLoader;
@@ -124,15 +124,15 @@ public class Main {
     seedLoader.seedIfEmpty(tileTemplateRepository, TileTemplate.class, "/seed/tiles");
     TilePalette tilePalette = new TilePalette(tileTemplateRepository.findAll());
 
-    JsonRepository<MapData, String> mapRepository = new JsonRepository<>(objectMapper, dataDirectory, MapData.class, MapData::id);
-    seedLoader.seedIfEmpty(mapRepository, MapData.class, "/seed/maps");
-    MapService mapService = new MapService(mapRepository);
+    JsonRepository<TileMapRecord, String> tileMapRepository = new JsonRepository<>(objectMapper, dataDirectory, TileMapRecord.class, TileMapRecord::id);
+    seedLoader.seedIfEmpty(tileMapRepository, TileMapRecord.class, "/seed/maps");
+    MapService mapService = new MapService(tileMapRepository);
 
     WorldAtlas worldAtlas = new WorldAtlas();
-    worldAtlas.indexAll(mapRepository);
+    worldAtlas.indexAll(tileMapRepository);
 
     MapEditorService mapEditorService = new MapEditorService(mapService, actorTemplateRepository, actorFactory);
-    MapGenerator mapGenerator = new MapGenerator(mapService, mapRepository, worldAtlas);
+    MapGenerator mapGenerator = new MapGenerator(mapService, tileMapRepository, worldAtlas);
     MapTransitionSystem mapTransitionSystem = new MapTransitionSystem(mapGenerator);
     TeleportService teleportService = new TeleportService(mapGenerator, clock);
     WarpTileSystem warpTileSystem = new WarpTileSystem(teleportService);
@@ -166,7 +166,7 @@ public class Main {
     GameWebSocketHandler gameWebSocketHandler = new GameWebSocketHandler(gameState, playerSessionManager, packetCodec, actorTemplateRepository);
     Broadcaster broadcaster = gameWebSocketHandler;
 
-    MapLoader mapLoader = new MapLoader(actorTemplateRepository, mapRepository, tilePalette, actorFactory, worldAtlas);
+    MapLoader mapLoader = new MapLoader(actorTemplateRepository, tileMapRepository, tilePalette, actorFactory, worldAtlas);
     gameState.setMapFaultHandler(mapId -> mapLoader.loadMap(gameState, mapId));
 
     MapUnloader mapUnloader = new MapUnloader(60_000L);
