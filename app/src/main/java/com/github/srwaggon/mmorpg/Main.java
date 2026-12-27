@@ -25,7 +25,7 @@ import com.github.srwaggon.mmorpg.faction.Faction;
 import com.github.srwaggon.mmorpg.faction.FactionRegistry;
 import com.github.srwaggon.mmorpg.item.ground.GroundItemCleanupSystem;
 import com.github.srwaggon.mmorpg.item.ground.GroundItemPickupService;
-import com.github.srwaggon.mmorpg.item.InventoryActionService;
+import com.github.srwaggon.mmorpg.item.inventory.InventoryActionService;
 import com.github.srwaggon.mmorpg.item.ItemDefinition;
 import com.github.srwaggon.mmorpg.item.ItemRegistry;
 import com.github.srwaggon.mmorpg.item.loot.LootDropSpawner;

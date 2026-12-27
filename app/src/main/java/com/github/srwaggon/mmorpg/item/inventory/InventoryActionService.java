@@ -1,6 +1,8 @@
-package com.github.srwaggon.mmorpg.item;
+package com.github.srwaggon.mmorpg.item.inventory;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
+import com.github.srwaggon.mmorpg.item.ItemDefinition;
+import com.github.srwaggon.mmorpg.item.ItemType;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
 import com.github.srwaggon.mmorpg.item.ground.GroundItem;
 import com.github.srwaggon.mmorpg.item.stack.ItemStack;

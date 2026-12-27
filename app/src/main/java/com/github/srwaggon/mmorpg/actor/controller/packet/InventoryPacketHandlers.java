@@ -1,7 +1,7 @@
 package com.github.srwaggon.mmorpg.actor.controller.packet;
 
 import com.github.srwaggon.mmorpg.item.ground.GroundItemPickupService;
-import com.github.srwaggon.mmorpg.item.InventoryActionService;
+import com.github.srwaggon.mmorpg.item.inventory.InventoryActionService;
 import com.github.srwaggon.mmorpg.net.Packet.DropItemInputPacket;
 import com.github.srwaggon.mmorpg.net.Packet.EquipItemInputPacket;
 import com.github.srwaggon.mmorpg.net.Packet.MoveInventoryItemInputPacket;
