@@ -1,4 +1,5 @@
 import {TOOL_MODES} from "./tileBrush.js";
+import {CascadingDirectoryFilter, splitPathSegments} from "./cascadingDirectoryFilter.js";
 
 function formatRespawnSeconds(respawnDelayMs) {
   if (!Number.isFinite(respawnDelayMs) || respawnDelayMs <= 0) {
@@ -8,34 +9,11 @@ function formatRespawnSeconds(respawnDelayMs) {
   return `${seconds}s`;
 }
 
-function parseCategorySegments(categoryPath) {
-  if (!categoryPath) {
-    return [];
-  }
-  return categoryPath
-      .replace(/\\/g, "/")
-      .split("/")
-      .filter(Boolean);
-}
-
-function matchesPrefix(segments, prefixSegments) {
-  if (prefixSegments.length > segments.length) {
-    return false;
-  }
-  for (let index = 0; index < prefixSegments.length; index++) {
-    if (segments[index] !== prefixSegments[index]) {
-      return false;
-    }
-  }
-  return true;
-}
-
 export class SpawnConfigPanel {
   constructor(spriteRegistry, editorState) {
     this.spriteRegistry = spriteRegistry;
     this.state = editorState;
     this.templates = [];
-    this.selectedSegments = [];
     this.templateThumbEntries = [];
     this.lastTemplatesReference = null;
     this.lastSelectedTemplateId = null;
@@ -65,8 +43,7 @@ export class SpawnConfigPanel {
     this.resetButton.title = "Clear folder filters";
     this.resetButton.hidden = true;
     this.resetButton.addEventListener("click", () => {
-      this.selectedSegments = [];
-      this.#rebuildFilterAndList();
+      this.directoryFilter.reset();
       this.resetButton.blur();
     });
 
@@ -104,13 +81,14 @@ export class SpawnConfigPanel {
 
     form.append(nameField, hint);
 
-    this.directorySelectsContainer = document.createElement("div");
-    this.directorySelectsContainer.className = "sprite-palette-section";
+    this.directoryFilter = new CascadingDirectoryFilter({
+      onChange: () => this.#refreshFilteredList(),
+    });
 
     this.templateList = document.createElement("div");
     this.templateList.className = "sprite-palette-preset-list sprite-palette-preset-list--tall";
 
-    this.root.append(header, form, this.directorySelectsContainer, this.templateList);
+    this.root.append(header, form, this.directoryFilter.element, this.templateList);
   }
 
   #syncFromState(state) {
@@ -124,11 +102,11 @@ export class SpawnConfigPanel {
       this.lastTemplatesReference = state.actorTemplates;
       this.templates = state.actorTemplates.map((template) => ({
         template,
-        categorySegments: parseCategorySegments(template.categoryPath),
+        categorySegments: splitPathSegments(template.categoryPath),
       }));
-      this.selectedSegments = [];
       this.lastSelectedTemplateId = state.spawnSelection.templateId;
-      this.#rebuildFilterAndList();
+      this.directoryFilter.setItems(this.templates, (entry) => entry.categorySegments);
+      this.#refreshFilteredList();
       return;
     }
 
@@ -140,65 +118,9 @@ export class SpawnConfigPanel {
     }
   }
 
-  #rebuildFilterAndList() {
-    this.#renderDirectorySelects();
-    this.resetButton.hidden = this.selectedSegments.length === 0;
+  #refreshFilteredList() {
+    this.resetButton.hidden = !this.directoryFilter.hasActiveFilter;
     this.#renderTemplateList();
-  }
-
-  #collectChildFoldersAtDepth(prefixSegments) {
-    const depth = prefixSegments.length;
-    const folderNames = new Set();
-
-    for (const entry of this.templates) {
-      if (entry.categorySegments.length > depth && matchesPrefix(entry.categorySegments, prefixSegments)) {
-        folderNames.add(entry.categorySegments[depth]);
-      }
-    }
-
-    return Array.from(folderNames).sort((first, second) => first.localeCompare(second));
-  }
-
-  #renderDirectorySelects() {
-    this.directorySelectsContainer.innerHTML = "";
-
-    for (let depth = 0; depth <= this.selectedSegments.length; depth++) {
-      const prefixSegments = this.selectedSegments.slice(0, depth);
-      const childFolders = this.#collectChildFoldersAtDepth(prefixSegments);
-
-      if (childFolders.length === 0) {
-        break;
-      }
-
-      const select = document.createElement("select");
-      select.className = "sprite-palette-select";
-
-      const allOption = document.createElement("option");
-      allOption.value = "";
-      allOption.textContent = depth === 0
-          ? "All Folders"
-          : `All in ${prefixSegments[depth - 1]}`;
-      select.appendChild(allOption);
-
-      for (const folderName of childFolders) {
-        const option = document.createElement("option");
-        option.value = folderName;
-        option.textContent = folderName;
-        select.appendChild(option);
-      }
-
-      select.value = this.selectedSegments[depth] ?? "";
-      select.addEventListener("change", () => {
-        const chosenFolder = select.value;
-        this.selectedSegments = chosenFolder
-            ? [...this.selectedSegments.slice(0, depth), chosenFolder]
-            : this.selectedSegments.slice(0, depth);
-        this.#rebuildFilterAndList();
-        select.blur();
-      });
-
-      this.directorySelectsContainer.appendChild(select);
-    }
   }
 
   #renderTemplateList() {
@@ -207,7 +129,7 @@ export class SpawnConfigPanel {
 
     const selectedTemplateId = this.state.spawnSelection.templateId;
     const matchingEntries = this.templates.filter((entry) =>
-        matchesPrefix(entry.categorySegments, this.selectedSegments)
+        this.directoryFilter.matches(entry.categorySegments)
     );
 
     for (const {template} of matchingEntries) {

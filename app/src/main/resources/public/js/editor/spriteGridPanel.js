@@ -1,38 +1,14 @@
 import {LAYER_TARGETS, TOOL_MODES} from "./tileBrush.js";
+import {CascadingDirectoryFilter, splitPathSegments} from "./cascadingDirectoryFilter.js";
 
 const DIRECTIONAL_OR_WALK_SUFFIX = /_(WALK|UP|DOWN|LEFT|RIGHT)(_|$)/;
 const SHEETS_PREFIX = "assets/sheets/";
-
-function extractDirectorySegments(sheetPath) {
-  if (!sheetPath) {
-    return [];
-  }
-  const normalized = sheetPath.replace(/\\/g, "/");
-  const withoutPrefix = normalized.startsWith(SHEETS_PREFIX)
-      ? normalized.slice(SHEETS_PREFIX.length)
-      : normalized;
-  const parts = withoutPrefix.split("/").filter(Boolean);
-  return parts.length > 1 ? parts.slice(0, -1) : [];
-}
-
-function matchesPrefix(segments, prefixSegments) {
-  if (prefixSegments.length > segments.length) {
-    return false;
-  }
-  for (let index = 0; index < prefixSegments.length; index++) {
-    if (segments[index] !== prefixSegments[index]) {
-      return false;
-    }
-  }
-  return true;
-}
 
 export class SpriteGridPanel {
   constructor(spriteRegistry, editorState) {
     this.spriteRegistry = spriteRegistry;
     this.state = editorState;
     this.sheets = [];
-    this.selectedSegments = [];
     this.selectedSheetName = "";
 
     this.root = document.createElement("div");
@@ -60,16 +36,23 @@ export class SpriteGridPanel {
     this.resetButton.textContent = "Reset";
     this.resetButton.title = "Clear folder and sheet filters";
     this.resetButton.addEventListener("click", () => {
-      this.selectedSegments = [];
       this.selectedSheetName = "";
-      this.#rebuildFilterControls();
+      if (this.directoryFilter.hasActiveFilter) {
+        this.directoryFilter.reset();
+      } else {
+        this.#refreshFilteredViews();
+      }
       this.resetButton.blur();
     });
 
     header.append(title, this.resetButton);
 
-    this.directorySelectsContainer = document.createElement("div");
-    this.directorySelectsContainer.className = "sprite-palette-section";
+    this.directoryFilter = new CascadingDirectoryFilter({
+      onChange: () => {
+        this.selectedSheetName = "";
+        this.#refreshFilteredViews();
+      },
+    });
 
     this.sheetSelect = document.createElement("select");
     this.sheetSelect.className = "sprite-palette-select";
@@ -83,7 +66,7 @@ export class SpriteGridPanel {
     this.grid = document.createElement("div");
     this.grid.className = "sprite-palette-grid";
 
-    this.root.append(header, this.directorySelectsContainer, this.sheetSelect, this.grid);
+    this.root.append(header, this.directoryFilter.element, this.sheetSelect, this.grid);
   }
 
   refresh() {
@@ -91,86 +74,32 @@ export class SpriteGridPanel {
         .getSheetsWithSprites()
         .map(({sheetName, sheetPath, sprites}) => ({
           sheetName,
-          directorySegments: extractDirectorySegments(sheetPath),
+          directorySegments: splitPathSegments(sheetPath, {
+            stripPrefix: SHEETS_PREFIX,
+            excludeFileName: true,
+          }),
           sprites: sprites.filter(({spriteId}) => !DIRECTIONAL_OR_WALK_SUFFIX.test(spriteId)),
         }))
         .filter((sheet) => sheet.sprites.length > 0);
 
-    this.selectedSegments = [];
     this.selectedSheetName = "";
-    this.#rebuildFilterControls();
+    this.directoryFilter.setItems(this.sheets, (sheet) => sheet.directorySegments);
+    this.#refreshFilteredViews();
   }
 
-  #rebuildFilterControls() {
-    this.#renderDirectorySelects();
+  #refreshFilteredViews() {
     this.#renderSheetSelect();
     this.#syncResetVisibility();
     this.#renderGrid();
   }
 
   #syncResetVisibility() {
-    this.resetButton.hidden = this.selectedSegments.length === 0 && this.selectedSheetName === "";
-  }
-
-  #collectChildFoldersAtDepth(prefixSegments) {
-    const depth = prefixSegments.length;
-    const folderNames = new Set();
-
-    for (const sheet of this.sheets) {
-      if (sheet.directorySegments.length > depth && matchesPrefix(sheet.directorySegments, prefixSegments)) {
-        folderNames.add(sheet.directorySegments[depth]);
-      }
-    }
-
-    return Array.from(folderNames).sort((first, second) => first.localeCompare(second));
-  }
-
-  #renderDirectorySelects() {
-    this.directorySelectsContainer.innerHTML = "";
-
-    for (let depth = 0; depth <= this.selectedSegments.length; depth++) {
-      const prefixSegments = this.selectedSegments.slice(0, depth);
-      const childFolders = this.#collectChildFoldersAtDepth(prefixSegments);
-
-      if (childFolders.length === 0) {
-        break;
-      }
-
-      const select = document.createElement("select");
-      select.className = "sprite-palette-select";
-
-      const allOption = document.createElement("option");
-      allOption.value = "";
-      allOption.textContent = depth === 0
-          ? "All Folders"
-          : `All in ${prefixSegments[depth - 1]}`;
-      select.appendChild(allOption);
-
-      for (const folderName of childFolders) {
-        const option = document.createElement("option");
-        option.value = folderName;
-        option.textContent = folderName;
-        select.appendChild(option);
-      }
-
-      select.value = this.selectedSegments[depth] ?? "";
-      select.addEventListener("change", () => {
-        const chosenFolder = select.value;
-        this.selectedSegments = chosenFolder
-            ? [...this.selectedSegments.slice(0, depth), chosenFolder]
-            : this.selectedSegments.slice(0, depth);
-        this.selectedSheetName = "";
-        this.#rebuildFilterControls();
-        select.blur();
-      });
-
-      this.directorySelectsContainer.appendChild(select);
-    }
+    this.resetButton.hidden = !this.directoryFilter.hasActiveFilter && this.selectedSheetName === "";
   }
 
   #getDirectoryFilteredSheets() {
     return this.sheets.filter((sheet) =>
-        matchesPrefix(sheet.directorySegments, this.selectedSegments)
+        this.directoryFilter.matches(sheet.directorySegments)
     );
   }
 
@@ -243,7 +172,6 @@ export class SpriteGridPanel {
       });
 
       this.thumbnailEntries.push({thumb, spriteId});
-
       this.grid.appendChild(button);
     }
   }
