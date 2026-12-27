@@ -3,7 +3,8 @@ package com.github.srwaggon.mmorpg;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.github.srwaggon.mmorpg.actor.ActorFactory;
-import com.github.srwaggon.mmorpg.actor.ActorTemplate;
+import com.github.srwaggon.mmorpg.actor.ActorRecord;
+import com.github.srwaggon.mmorpg.actor.ActorSerializer;
 import com.github.srwaggon.mmorpg.actor.PlayerProfile;
 import com.github.srwaggon.mmorpg.actor.PlayerProfileSerializer;
 import com.github.srwaggon.mmorpg.actor.PlayerService;
@@ -100,8 +101,9 @@ public class Main {
     SpriteManifestService spriteManifestService = new SpriteManifestService(objectMapper, config.isDev());
     spriteManifestService.getManifest(false);
 
-    JsonRepository<ActorTemplate, String> actorTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, ActorTemplate.class, ActorTemplate::id);
-    seedLoader.seedIfEmpty(actorTemplateRepository, ActorTemplate.class, "/seed/actors");
+    JsonRepository<ActorRecord, String> actorRepository = new JsonRepository<>(objectMapper, dataDirectory, ActorRecord.class, ActorRecord::id);
+    seedLoader.seedIfEmpty(actorRepository, ActorRecord.class, "/seed/actors");
+    ActorSerializer actorSerializer = new ActorSerializer();
 
     JsonRepository<Faction, String> factionRepository = new JsonRepository<>(objectMapper, dataDirectory, Faction.class, Faction::id);
     seedLoader.seedIfEmpty(factionRepository, Faction.class, "/seed/factions");
@@ -118,7 +120,8 @@ public class Main {
     AttackCooldownResolver attackCooldownResolver = new AttackCooldownResolver();
     MeleeResolver meleeResolver = new MeleeResolver(targetingPolicy, attackCooldownResolver, attackDamageTypeResolver, attackDamageResolver, attackRangeResolver, combatHit);
     ProjectileSystem projectileSystem = new ProjectileSystem(targetingPolicy, combatHit);
-    ActorFactory actorFactory = new ActorFactory(targetingPolicy, meleeResolver);
+
+    ActorFactory actorFactory = new ActorFactory(targetingPolicy, meleeResolver, actorSerializer);
 
     JsonRepository<TileTemplate, String> tileTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, TileTemplate.class, TileTemplate::id);
     seedLoader.seedIfEmpty(tileTemplateRepository, TileTemplate.class, "/seed/tiles");
@@ -131,7 +134,7 @@ public class Main {
     WorldAtlas worldAtlas = new WorldAtlas();
     worldAtlas.indexAll(tileMapRepository);
 
-    MapEditorService mapEditorService = new MapEditorService(mapService, actorTemplateRepository, actorFactory);
+    MapEditorService mapEditorService = new MapEditorService(mapService, actorRepository, actorFactory);
     MapGenerator mapGenerator = new MapGenerator(mapService, tileMapRepository, worldAtlas);
     MapTransitionSystem mapTransitionSystem = new MapTransitionSystem(mapGenerator);
     TeleportService teleportService = new TeleportService(mapGenerator, clock);
@@ -163,10 +166,10 @@ public class Main {
     PacketDispatcher packetDispatcher = packetDispatcherBuilder.build();
 
     PlayerSessionManager playerSessionManager = new PlayerSessionManager(gameState, playerService, chatService, packetDispatcher, clock);
-    GameWebSocketHandler gameWebSocketHandler = new GameWebSocketHandler(gameState, playerSessionManager, packetCodec, actorTemplateRepository);
+    GameWebSocketHandler gameWebSocketHandler = new GameWebSocketHandler(gameState, playerSessionManager, packetCodec, actorRepository);
     Broadcaster broadcaster = gameWebSocketHandler;
 
-    MapLoader mapLoader = new MapLoader(actorTemplateRepository, tileMapRepository, tilePalette, actorFactory, worldAtlas);
+    MapLoader mapLoader = new MapLoader(actorRepository, tileMapRepository, tilePalette, actorFactory, worldAtlas);
     gameState.setMapFaultHandler(mapId -> mapLoader.loadMap(gameState, mapId));
 
     MapUnloader mapUnloader = new MapUnloader(60_000L);

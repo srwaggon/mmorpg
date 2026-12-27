@@ -2,7 +2,7 @@ package com.github.srwaggon.mmorpg.world.map;
 
 import com.github.srwaggon.mmorpg.actor.ActorFactory;
 import com.github.srwaggon.mmorpg.actor.ActorSpawn;
-import com.github.srwaggon.mmorpg.actor.ActorTemplate;
+import com.github.srwaggon.mmorpg.actor.ActorRecord;
 import com.github.srwaggon.mmorpg.persistence.Repository;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
@@ -13,20 +13,20 @@ import java.util.Optional;
 
 public class MapLoader {
 
-  private final Repository<ActorTemplate, String> actorTemplateRepository;
+  private final Repository<ActorRecord, String> actorRepository;
   private final Repository<TileMapRecord, String> tileMapRepository;
   private final TilePalette tilePalette;
   private final ActorFactory actorFactory;
   private final WorldAtlas worldAtlas;
 
   public MapLoader(
-      Repository<ActorTemplate, String> actorTemplateRepository,
+      Repository<ActorRecord, String> actorRepository,
       Repository<TileMapRecord, String> tileMapRepository,
       TilePalette tilePalette,
       ActorFactory actorFactory,
       WorldAtlas worldAtlas
   ) {
-    this.actorTemplateRepository = actorTemplateRepository;
+    this.actorRepository = actorRepository;
     this.tileMapRepository = tileMapRepository;
     this.tilePalette = tilePalette;
     this.actorFactory = actorFactory;
@@ -64,14 +64,14 @@ public class MapLoader {
 
   private void loadActorsOnMap(GameState gameState, TileMapRecord tileMapRecord) {
     for (ActorSpawn actorSpawn : tileMapRecord.spawns()) {
-      Optional<ActorTemplate> actorTemplate = actorTemplateRepository.findById(actorSpawn.templateId());
-      if (actorTemplate.isEmpty()) {
+      Optional<ActorRecord> actorRecord = actorRepository.findById(actorSpawn.templateId());
+      if (actorRecord.isEmpty()) {
         String errorMessage = "Unknown actor template '" + actorSpawn.templateId() + "' in map " + tileMapRecord.id();
 //        throw new IllegalStateException(errorMessage);
         System.err.println(errorMessage);
         continue;
       }
-      gameState.addActor(actorFactory.createFromTemplate(actorTemplate.get(), actorSpawn, tileMapRecord.id()));
+      gameState.addActor(actorFactory.createFromRecord(actorRecord.get(), actorSpawn, tileMapRecord.id()));
     }
   }
 

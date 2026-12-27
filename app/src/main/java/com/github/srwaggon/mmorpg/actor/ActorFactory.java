@@ -1,7 +1,6 @@
 package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.actor.controller.ActorAiController;
-import com.github.srwaggon.mmorpg.item.loot.LootTable;
 import com.github.srwaggon.mmorpg.simulation.combat.MeleeResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.TargetingPolicy;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
@@ -10,82 +9,45 @@ public class ActorFactory {
 
   private final TargetingPolicy targetingPolicy;
   private final MeleeResolver meleeResolver;
+  private final ActorSerializer actorSerializer;
 
   public ActorFactory(
       TargetingPolicy targetingPolicy,
-      MeleeResolver meleeResolver
+      MeleeResolver meleeResolver,
+      ActorSerializer actorSerializer
   ) {
     this.meleeResolver = meleeResolver;
     this.targetingPolicy = targetingPolicy;
+    this.actorSerializer = actorSerializer;
   }
 
-  public Actor createFromTemplate(ActorTemplate template, ActorSpawn actorSpawn, String mapId) {
-    float spawnPixelX = actorSpawn.tileX() * TileMap.TILE_SIZE + (TileMap.TILE_SIZE - template.width()) / 2f;
-    float spawnPixelY = actorSpawn.tileY() * TileMap.TILE_SIZE + (TileMap.TILE_SIZE - template.height()) / 2f;
-    String resolvedName = resolveActorName(template, actorSpawn);
+  public Actor createFromRecord(ActorRecord record, ActorSpawn actorSpawn, String mapId) {
+    float spawnPixelX = actorSpawn.tileX() * TileMap.TILE_SIZE + (TileMap.TILE_SIZE - record.width()) / 2f;
+    float spawnPixelY = actorSpawn.tileY() * TileMap.TILE_SIZE + (TileMap.TILE_SIZE - record.height()) / 2f;
 
+    String resolvedName = resolveActorName(record, actorSpawn);
 
-    var aiController = new ActorAiController(
-        targetingPolicy,
-        meleeResolver
-    );
+    ActorAiController aiController = new ActorAiController(targetingPolicy, meleeResolver);
 
-    return new Actor()
+    return actorSerializer.hydrate(record)
         .withId(actorSpawn.spawnId())
         .withName(resolvedName)
-        .withFactions(template.factions())
         .withController(aiController)
 
         .withSpawnMapId(mapId)
         .withSpawnX(spawnPixelX)
         .withSpawnY(spawnPixelY)
-        .withRespawnDelayMs(template.respawnDelayMs())
 
         .withMapId(mapId)
         .withX(spawnPixelX)
         .withY(spawnPixelY)
-
-        .withHeight(template.height())
-        .withWidth(template.width())
-
-        .withMoveSpeed(template.moveSpeed() > 0f ? template.moveSpeed() : Actor.DEFAULT_MOVE_SPEED)
-        .withMovementStyle(template.movementStyle())
-
-        .withAttackCooldownMs(template.attackCooldownMs())
-        .withAttackDamageMelee(template.attackDamageMelee())
-        .withAttackRangeMelee(template.attackRangeMelee())
-
-        .withHitPointsMaximum(template.hitPointsMaximum())
-        .withHitPoints(template.hitPointsMaximum())
-        .withBaseDeflections(template.baseDeflections())
-        .withBaseResistances(template.baseResistances())
-        .withBaseReductions(template.baseReductions())
-
-        .withLootTable(new LootTable(template.lootTable()))
-
-        .withRenderHeight(getEffectiveRenderHeight(template))
-        .withRenderWidth(getEffectiveRenderWidth(template))
-        .withSpriteId(template.spriteId())
-        .withSpriteAnchor(template.spriteAnchor())
-        .withColor(template.color())
         ;
   }
 
-  private static String resolveActorName(ActorTemplate template, ActorSpawn actorSpawn) {
+  private static String resolveActorName(ActorRecord record, ActorSpawn actorSpawn) {
     String override = actorSpawn.nameOverride();
-    return (override != null && !override.isBlank()) ? override.trim() : template.name();
+    return (override != null && !override.isBlank()) ? override.trim() : record.name();
   }
 
 
-  private static float getEffectiveRenderWidth(ActorTemplate template) {
-    return template.renderWidth() > 0f
-        ? template.renderWidth()
-        : template.width();
-  }
-
-  private static float getEffectiveRenderHeight(ActorTemplate template) {
-    return template.renderHeight() > 0f
-        ? template.renderHeight()
-        : template.height();
-  }
 }

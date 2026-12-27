@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.actor.ActorSpawn;
-import com.github.srwaggon.mmorpg.actor.ActorTemplate;
+import com.github.srwaggon.mmorpg.actor.ActorRecord;
 import com.github.srwaggon.mmorpg.actor.SpriteAnchor;
 import com.github.srwaggon.mmorpg.item.ItemDefinition;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
@@ -97,7 +97,7 @@ public sealed interface Packet {
     }
   }
 
-  record ActorTemplateSummaryPacket(
+  record ActorRecordSummaryPacket(
       String id,
       String name,
       String categoryPath,
@@ -108,20 +108,20 @@ public sealed interface Packet {
       int renderWidth,
       int renderHeight
   ) {
-    public static ActorTemplateSummaryPacket from(ActorTemplate template, String categoryPath) {
-      Set<String> factionIds = template.factions() != null
-          ? template.factions().factionIds()
+    public static ActorRecordSummaryPacket from(ActorRecord record, String categoryPath) {
+      Set<String> factionIds = record.factions() != null
+          ? record.factions().factionIds()
           : Set.of();
-      int width = Math.round(template.renderWidth() > 0f ? template.renderWidth() : template.width());
-      int height = Math.round(template.renderHeight() > 0f ? template.renderHeight() : template.height());
-      return new ActorTemplateSummaryPacket(
-          template.id(),
-          template.name(),
+      int width = Math.round(record.renderWidth() > 0f ? record.renderWidth() : record.width());
+      int height = Math.round(record.renderHeight() > 0f ? record.renderHeight() : record.height());
+      return new ActorRecordSummaryPacket(
+          record.id(),
+          record.name(),
           categoryPath == null ? "" : categoryPath,
           factionIds,
-          template.respawnDelayMs(),
-          template.spriteId(),
-          template.color(),
+          record.respawnDelayMs(),
+          record.spriteId(),
+          record.color(),
           width,
           height
       );
@@ -244,7 +244,7 @@ public sealed interface Packet {
 
   record WelcomePacket(
       String id,
-      List<ActorTemplateSummaryPacket> actorTemplates
+      List<ActorRecordSummaryPacket> actorTemplates
   ) implements Packet {}
 
   record WorldStatePacket(

@@ -8,7 +8,7 @@ import com.github.srwaggon.mmorpg.simulation.movement.MovementStyle;
 import java.util.List;
 import java.util.Map;
 
-public record ActorTemplate(
+public record ActorRecord(
     String id,
     String name,
     FactionMembership factions,
@@ -31,7 +31,7 @@ public record ActorTemplate(
     SpriteAnchor spriteAnchor,
     String color
 ) {
-  public ActorTemplate {
+  public ActorRecord {
     baseDeflections = baseDeflections == null ? Map.of() : Map.copyOf(baseDeflections);
     baseResistances = baseResistances == null ? Map.of() : Map.copyOf(baseResistances);
     baseReductions = baseReductions == null ? Map.of() : Map.copyOf(baseReductions);

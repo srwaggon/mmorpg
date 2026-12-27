@@ -1,6 +1,6 @@
 package com.github.srwaggon.mmorpg.net;
 
-import com.github.srwaggon.mmorpg.actor.ActorTemplate;
+import com.github.srwaggon.mmorpg.actor.ActorRecord;
 import com.github.srwaggon.mmorpg.actor.PlayerSessionManager;
 import com.github.srwaggon.mmorpg.persistence.JsonRepository;
 import com.github.srwaggon.mmorpg.simulation.time.Broadcaster;
@@ -21,7 +21,7 @@ import io.javalin.websocket.WsContext;
 import io.javalin.websocket.WsErrorContext;
 import io.javalin.websocket.WsMessageContext;
 
-import static com.github.srwaggon.mmorpg.net.Packet.ActorTemplateSummaryPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.ActorRecordSummaryPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.InventoryStatePacket;
 import static com.github.srwaggon.mmorpg.net.Packet.JoinErrorPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.JoinInputPacket;
@@ -37,18 +37,18 @@ public class GameWebSocketHandler implements Broadcaster {
   private final GameState gameState;
   private final PlayerSessionManager sessionManager;
   private final PacketCodec packetCodec;
-  private final JsonRepository<ActorTemplate, String> actorTemplateRepository;
+  private final JsonRepository<ActorRecord, String> actorRepository;
 
   public GameWebSocketHandler(
       GameState gameState,
       PlayerSessionManager sessionManager,
       PacketCodec packetCodec,
-      JsonRepository<ActorTemplate, String> actorTemplateRepository
+      JsonRepository<ActorRecord, String> actorRepository
   ) {
     this.gameState = gameState;
     this.sessionManager = sessionManager;
     this.packetCodec = packetCodec;
-    this.actorTemplateRepository = actorTemplateRepository;
+    this.actorRepository = actorRepository;
   }
 
   public void configure(WsConfig wsConfig) {
@@ -85,13 +85,13 @@ public class GameWebSocketHandler implements Broadcaster {
       case PlayerSessionManager.JoinResult.Success(var player, var initialMap) -> {
         context.attribute(PLAYER_ID_ATTRIBUTE, player.id);
         sessionsByPlayerId.put(player.id, context);
-        List<ActorTemplateSummaryPacket> templates = actorTemplateRepository.findAll().stream()
-            .map((ActorTemplate template) -> ActorTemplateSummaryPacket.from(
-                template,
-                actorTemplateRepository.relativeDirectoryOf(template.id())
+        List<ActorRecordSummaryPacket> records = actorRepository.findAll().stream()
+            .map((ActorRecord record) -> ActorRecordSummaryPacket.from(
+                record,
+                actorRepository.relativeDirectoryOf(record.id())
             ))
             .toList();
-        sendPacket(context, new WelcomePacket(player.id, templates));
+        sendPacket(context, new WelcomePacket(player.id, records));
         sendMapData(context, initialMap);
         player.inventoryDirty = false;
         sendPacket(context, InventoryStatePacket.from(player));

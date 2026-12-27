@@ -3,7 +3,7 @@ package com.github.srwaggon.mmorpg.world.map;
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.actor.ActorFactory;
 import com.github.srwaggon.mmorpg.actor.ActorSpawn;
-import com.github.srwaggon.mmorpg.actor.ActorTemplate;
+import com.github.srwaggon.mmorpg.actor.ActorRecord;
 import com.github.srwaggon.mmorpg.net.Packet;
 import com.github.srwaggon.mmorpg.persistence.Repository;
 import com.github.srwaggon.mmorpg.utility.Identities;
@@ -21,15 +21,16 @@ import static com.github.srwaggon.mmorpg.net.Packet.TileUpdatedEvent;
 
 public class MapEditorService {
   private final MapService mapService;
-  private Repository<ActorTemplate, String> actorTemplateRepository;
+  private Repository<ActorRecord, String> actorRepository;
   private ActorFactory actorFactory;
 
   public MapEditorService(
       MapService mapService,
-      Repository<ActorTemplate, String> actorTemplateRepository, ActorFactory actorFactory
+      Repository<ActorRecord, String> actorRepository,
+      ActorFactory actorFactory
   ) {
     this.mapService = mapService;
-    this.actorTemplateRepository = actorTemplateRepository;
+    this.actorRepository = actorRepository;
     this.actorFactory = actorFactory;
   }
 
@@ -66,14 +67,14 @@ public class MapEditorService {
       TileMap tileMap,
       int tileX,
       int tileY,
-      @Nullable String templateId,
+      @Nullable String actorId,
       @Nullable String nameOverride
   ) {
     if (tileMap.outOfBounds(tileX, tileY)) {
       return false;
     }
 
-    boolean clearing = templateId == null || templateId.isBlank();
+    boolean clearing = actorId == null || actorId.isBlank();
     if (clearing) {
       List<ActorSpawn> removed = tileMap.removeSpawnsAt(tileX, tileY);
       removed.forEach(spawn -> gameState.removeActor(spawn.spawnId()));
@@ -82,19 +83,19 @@ public class MapEditorService {
       return true;
     }
 
-    Optional<ActorTemplate> templateOptional = actorTemplateRepository.findById(templateId.trim());
-    if (templateOptional.isEmpty()) {
+    Optional<ActorRecord> actorRecordOptional = actorRepository.findById(actorId.trim());
+    if (actorRecordOptional.isEmpty()) {
       return false;
     }
 
     String normalizedName = (nameOverride == null || nameOverride.isBlank()) ? null : nameOverride.trim();
-    String spawnId = Identities.newUnique("spawn-" + templateId.trim() + "-", "");
-    ActorSpawn newSpawn = new ActorSpawn(spawnId, templateId.trim(), tileX, tileY, normalizedName);
+    String spawnId = Identities.newUnique("spawn-" + actorId.trim() + "-", "");
+    ActorSpawn newSpawn = new ActorSpawn(spawnId, actorId.trim(), tileX, tileY, normalizedName);
 
     List<ActorSpawn> replaced = tileMap.replaceSpawnAt(newSpawn);
     replaced.forEach(oldSpawn -> gameState.removeActor(oldSpawn.spawnId()));
 
-    Actor liveActor = actorFactory.createFromTemplate(templateOptional.get(), newSpawn, tileMap.id);
+    Actor liveActor = actorFactory.createFromRecord(actorRecordOptional.get(), newSpawn, tileMap.id);
     gameState.addActor(liveActor);
 
     mapService.save(tileMap);
