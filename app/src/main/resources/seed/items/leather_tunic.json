@@ -1,0 +1,18 @@
+{
+  "id": "leather_tunic",
+  "displayName": "Leather Tunic",
+  "type": "ARMOR",
+  "spriteId": "armor_leather_chest",
+  "maximumStackSize": 1,
+  "equipmentSlot": "CHEST",
+  "weaponProfile": null,
+  "armorProfile": {
+    "resistances": {
+      "PHYSICAL": 15,
+      "FROST": 5
+    },
+    "broadSkillId": "armor",
+    "specificSkillId": "light_armor",
+    "defaultDurability": 100
+  }
+}

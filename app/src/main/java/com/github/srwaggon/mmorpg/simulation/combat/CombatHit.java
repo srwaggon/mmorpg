@@ -8,27 +8,32 @@ import com.github.srwaggon.mmorpg.world.GameState;
 import static com.github.srwaggon.mmorpg.net.Packet.*;
 
 public class CombatHit {
+
   private final CombatDefeatResolver combatDefeatResolver;
+  private final DamageMitigationResolver damageMitigationResolver;
 
   public CombatHit(
-      CombatDefeatResolver combatDefeatResolver
+      CombatDefeatResolver combatDefeatResolver,
+      DamageMitigationResolver damageMitigationResolver
   ) {
     this.combatDefeatResolver = combatDefeatResolver;
+    this.damageMitigationResolver = damageMitigationResolver;
   }
 
   public void apply(
       GameState gameState,
       Actor target,
       CardinalDirection direction,
-      int damage,
+      int rawDamage,
       DamageType damageType,
       long nowMs
   ) {
     if (!target.isAlive()) {
       return;
     }
-    target.hitPoints = Math.max(0, target.hitPoints - damage);
-    gameState.emit(new DamageEvent(target.mapId, target.id, damage, target.centerX(), target.y));
+    int finalDamage = damageMitigationResolver.mitigate(target, rawDamage, damageType);
+    target.hitPoints = Math.max(0, target.hitPoints - finalDamage);
+    gameState.emit(new DamageEvent(target.mapId, target.id, finalDamage, target.centerX(), target.y));
 
     Knockback.apply(target, direction, gameState);
 

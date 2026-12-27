@@ -42,6 +42,7 @@ import com.github.srwaggon.mmorpg.simulation.combat.AttackDamageTypeResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.AttackRangeResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.CombatDefeatResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.CombatHit;
+import com.github.srwaggon.mmorpg.simulation.combat.DamageMitigationResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.MeleeResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.ProjectileSystem;
 import com.github.srwaggon.mmorpg.simulation.combat.TargetingPolicy;
@@ -109,7 +110,8 @@ public class Main {
 
     LootDropSpawner lootDropSpawner = new LootDropSpawner(itemRegistry);
     CombatDefeatResolver combatDefeatResolver = new CombatDefeatResolver(lootDropSpawner);
-    CombatHit combatHit = new CombatHit(combatDefeatResolver);
+    DamageMitigationResolver damageMitigationResolver = new DamageMitigationResolver();
+    CombatHit combatHit = new CombatHit(combatDefeatResolver, damageMitigationResolver);
     TargetingPolicy targetingPolicy = new TargetingPolicy(factionRegistry);
     AttackRangeResolver attackRangeResolver = new AttackRangeResolver();
     AttackDamageResolver attackDamageResolver = new AttackDamageResolver();

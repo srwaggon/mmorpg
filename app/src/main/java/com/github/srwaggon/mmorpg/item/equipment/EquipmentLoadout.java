@@ -3,6 +3,7 @@ package com.github.srwaggon.mmorpg.item.equipment;
 import com.github.srwaggon.mmorpg.item.ItemDefinition;
 import com.github.srwaggon.mmorpg.item.inventory.Inventory;
 import com.github.srwaggon.mmorpg.item.stack.ItemStack;
+import com.github.srwaggon.mmorpg.simulation.combat.DamageType;
 
 import java.util.Map;
 import java.util.Optional;
@@ -35,5 +36,18 @@ public interface EquipmentLoadout {
   Map<EquipmentSlot, ItemStack> snapshot();
 
   default void onInventorySlotsSwapped(int firstSlotIndex, int secondSlotIndex) {}
+
+  default int totalResistance(DamageType damageType) {
+    int total = 0;
+    for (EquipmentSlot slot : EquipmentSlot.values()) {
+      total += itemInSlot(slot)
+          .map(ItemStack::item)
+          .map(ItemDefinition::armorProfile)
+          .map(profile -> profile.resistanceFor(damageType))
+          .orElse(0);
+    }
+    return total;
+  }
+
 
 }
