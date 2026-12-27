@@ -22,7 +22,7 @@ public class DetachedEquipmentLoadout implements EquipmentLoadout {
   public Optional<WeaponProfile> equippedWeapon() {
     return itemInSlot(EquipmentSlot.HAND_MAIN)
         .map(ItemStack::item)
-        .map(ItemDefinition::getWeaponProfile);
+        .map(ItemDefinition::weaponProfile);
   }
 
   public boolean equipFromInventory(Inventory inventory, int inventorySlotIndex) {
@@ -33,7 +33,7 @@ public class DetachedEquipmentLoadout implements EquipmentLoadout {
     }
 
     ItemStack candidateStack = candidateOptional.get();
-    EquipmentSlot targetSlot = candidateStack.item().getEquipmentSlot();
+    EquipmentSlot targetSlot = candidateStack.item().equipmentSlot();
     if (targetSlot == null) {
       return false;
     }
@@ -56,7 +56,7 @@ public class DetachedEquipmentLoadout implements EquipmentLoadout {
     int overflow = inventory.addItem(equippedStack.item(), equippedStack.quantity());
     if (overflow > 0) {
       if (overflow < equippedStack.quantity()) {
-        inventory.removeItem(equippedStack.item().getId(), equippedStack.quantity() - overflow);
+        inventory.removeItem(equippedStack.item().id(), equippedStack.quantity() - overflow);
       }
       return false;
     }

@@ -16,7 +16,7 @@ public class ItemRegistry {
     Objects.requireNonNull(definitions, "definitions must not be null");
     Map<String, ItemDefinition> index = new LinkedHashMap<>();
     for (ItemDefinition definition : definitions) {
-      index.put(definition.getId(), definition);
+      index.put(definition.id(), definition);
     }
     this.itemsById = Collections.unmodifiableMap(index);
   }
@@ -30,7 +30,7 @@ public class ItemRegistry {
 
   public ItemDefinition requireById(String itemId) {
     return findById(itemId)
-        .orElseThrow(() -> new IllegalArgumentException("Unknown itemId: " + itemId));
+        .orElseThrow(() -> new IllegalArgumentException("Unknown id: " + itemId));
   }
 
   public List<ItemDefinition> allItems() {

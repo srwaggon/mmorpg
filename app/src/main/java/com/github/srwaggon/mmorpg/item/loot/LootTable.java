@@ -42,7 +42,7 @@ public class LootTable {
       int rolledQuantity = entry.minimumQuantity() == entry.maximumQuantity()
           ? entry.minimumQuantity()
           : random.nextInt(entry.minimumQuantity(), entry.maximumQuantity() + 1);
-      int clampedQuantity = Math.min(rolledQuantity, definition.getMaximumStackSize());
+      int clampedQuantity = Math.min(rolledQuantity, definition.maximumStackSize());
       if (clampedQuantity >= 1) {
         droppedStacks.add(new ItemStack(definition, clampedQuantity));
       }

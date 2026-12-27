@@ -147,12 +147,12 @@ public sealed interface Packet {
       ItemDefinition item = stack.item();
       return new InventorySlotStatePacket(
           slotIndex,
-          item.getId(),
-          item.getDisplayName(),
-          item.getType().name(),
-          item.getSpriteId(),
+          item.id(),
+          item.displayName(),
+          item.type().name(),
+          item.spriteId(),
           stack.quantity(),
-          item.getEquipmentSlot(),
+          item.equipmentSlot(),
           item.weaponProfile(),
           equipped
       );
@@ -222,9 +222,9 @@ public sealed interface Packet {
     public static GroundItemStatePacket from(GroundItem groundItem) {
       return new GroundItemStatePacket(
           groundItem.id,
-          groundItem.stack.item().getId(),
-          groundItem.stack.item().getDisplayName(),
-          groundItem.stack.item().getSpriteId(),
+          groundItem.stack.item().id(),
+          groundItem.stack.item().displayName(),
+          groundItem.stack.item().spriteId(),
           groundItem.stack.quantity(),
           Math.round(groundItem.x),
           Math.round(groundItem.y)

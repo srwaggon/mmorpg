@@ -91,7 +91,7 @@ public class Main {
     ObjectMapper objectMapper = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
     ClasspathSeedLoader seedLoader = new ClasspathSeedLoader(objectMapper);
 
-    JsonRepository<ItemDefinition, String> itemRepository = new JsonRepository<>(objectMapper, dataDirectory, ItemDefinition.class, ItemDefinition::getId);
+    JsonRepository<ItemDefinition, String> itemRepository = new JsonRepository<>(objectMapper, dataDirectory, ItemDefinition.class, ItemDefinition::id);
     seedLoader.seedIfEmpty(itemRepository, ItemDefinition.class, "/seed/items");
     ItemRegistry itemRegistry = new ItemRegistry(itemRepository.findAll());
     GroundItemPickupService groundItemPickupService = new GroundItemPickupService();

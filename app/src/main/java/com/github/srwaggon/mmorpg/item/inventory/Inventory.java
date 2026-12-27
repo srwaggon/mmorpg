@@ -11,7 +11,7 @@ import java.util.Optional;
 
 public class Inventory {
 
-  private List<ItemStack> slots;
+  private final List<ItemStack> slots;
 
   public Inventory(int capacity) {
     if (capacity <= 0) {
@@ -38,7 +38,7 @@ public class Inventory {
   }
 
   public boolean removeItem(String itemId, int quantity) {
-    Objects.requireNonNull(itemId, "itemId must not be null");
+    Objects.requireNonNull(itemId, "id must not be null");
     if (quantity < 1) {
       throw new IllegalArgumentException("quantity must be at lesat 1");
     }
@@ -49,7 +49,7 @@ public class Inventory {
     int remainingToRemove = quantity;
     for (int slotIndex = slots.size() - 1; slotIndex >= 0 && remainingToRemove > 0; slotIndex--) {
       ItemStack existingStack = slots.get(slotIndex);
-      if (existingStack == null || !existingStack.item().itemId().equals(itemId)) {
+      if (existingStack == null || !existingStack.item().id().equals(itemId)) {
         continue;
       }
 
@@ -77,10 +77,10 @@ public class Inventory {
   }
 
   public int countOf(String itemId) {
-    Objects.requireNonNull(itemId, "itemId must not be null");
+    Objects.requireNonNull(itemId, "id must not be null");
     int totalCount = 0;
     for (ItemStack stack : slots) {
-      if (stack != null && stack.item().itemId().equals(itemId)) {
+      if (stack != null && stack.item().id().equals(itemId)) {
         totalCount += stack.quantity();
       }
     }
@@ -104,7 +104,7 @@ public class Inventory {
     int remaining = quantity;
     for (int slotIndex = 0; slotIndex < slots.size() && remaining > 0; slotIndex++) {
       ItemStack existing = slots.get(slotIndex);
-      if (existing == null || !existing.item().itemId().equals(item.itemId())) {
+      if (existing == null || !existing.item().id().equals(item.id())) {
         continue;
       }
 
@@ -169,9 +169,9 @@ public class Inventory {
 
     ItemDefinition sourceItem = sourceStack.item();
     if (sourceItem.isStackable()
-        && sourceItem.getId().equals(destinationStack.item().getId())
-        && destinationStack.quantity() < sourceItem.getMaximumStackSize()) {
-      int availableSpace = sourceItem.getMaximumStackSize() - destinationStack.quantity();
+        && sourceItem.id().equals(destinationStack.item().id())
+        && destinationStack.quantity() < sourceItem.maximumStackSize()) {
+      int availableSpace = sourceItem.maximumStackSize() - destinationStack.quantity();
       int transferAmount = Math.min(availableSpace, moveQuantity);
       slots.set(toIndex, destinationStack.withQuantity(destinationStack.quantity() + transferAmount));
 

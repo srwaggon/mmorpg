@@ -37,7 +37,7 @@ public class InPlaceEquipmentLoadout implements EquipmentLoadout {
     }
 
     ItemStack candidateStack = candidateOptional.get();
-    EquipmentSlot targetSlot = candidateStack.item().getEquipmentSlot();
+    EquipmentSlot targetSlot = candidateStack.item().equipmentSlot();
     if (targetSlot == null) {
       return false;
     }

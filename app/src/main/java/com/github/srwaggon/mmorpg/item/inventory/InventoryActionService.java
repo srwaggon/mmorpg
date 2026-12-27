@@ -49,7 +49,7 @@ public class InventoryActionService {
       return;
     }
 
-    if (definition.getType() == ItemType.CONSUMABLE && actor.hitPoints < actor.hitPointsMaximum) {
+    if (definition.type() == ItemType.CONSUMABLE && actor.hitPoints < actor.hitPointsMaximum) {
       actor.hitPoints = Math.min(actor.hitPointsMaximum, actor.hitPoints + DEFAULT_SALVE_HEAL_AMOUNT);
       if (stack.quantity() <= 1) {
         actor.inventory.removeSlot(slotIndex);

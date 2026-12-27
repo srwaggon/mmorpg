@@ -27,7 +27,7 @@ public class InventorySerializer {
     for (int slotIndex = 0; slotIndex < slots.size(); slotIndex++) {
       ItemStack stack = slots.get(slotIndex);
       if (stack != null) {
-        savedSlots.add(new SavedItemStack(slotIndex, stack.item().getId(), stack.quantity()));
+        savedSlots.add(new SavedItemStack(slotIndex, stack.item().id(), stack.quantity()));
       }
     }
     return savedSlots;
@@ -39,7 +39,7 @@ public class InventorySerializer {
       for (SavedItemStack savedStack : inventorySlots) {
         if (savedStack.slotIndex() >= 0 && savedStack.slotIndex() < inventory.capacity()) {
           itemRegistry.findById(savedStack.itemId()).ifPresent(definition -> {
-            int clampedQuantity = Math.min(savedStack.quantity(), definition.getMaximumStackSize());
+            int clampedQuantity = Math.min(savedStack.quantity(), definition.maximumStackSize());
             if (clampedQuantity >= 1) {
               inventory.setSlot(savedStack.slotIndex(), new ItemStack(definition, clampedQuantity));
             }
