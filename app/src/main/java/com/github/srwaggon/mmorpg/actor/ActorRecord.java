@@ -19,7 +19,7 @@ public record ActorRecord(
     Map<DamageType, Integer> baseDeflections,
     Map<DamageType, Integer> baseResistances,
     Map<DamageType, Integer> baseReductions,
-    Float moveSpeed,
+    float moveSpeed,
     MovementStyle movementStyle,
     long attackCooldownMs,
     int attackDamageMelee,
