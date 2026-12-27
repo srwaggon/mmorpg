@@ -118,15 +118,18 @@ public class RangedAttackResolver implements AttackResolver {
     }
 
     ItemDefinition ammoDefinition = ammoSlot.get().item();
-    if (!attacker.getEquipment().consumeEquipped(EquipmentSlot.AMMUNITION, attacker.inventory, 1)) {
-      return Optional.empty();
+    if (attacker.consumesAmmunition()) {
+      if (!attacker.getEquipment().consumeEquipped(EquipmentSlot.AMMUNITION, attacker.inventory, 1)) {
+        return Optional.empty();
+      }
+
+      if (attacker.getEquipment().itemInSlot(EquipmentSlot.AMMUNITION).isEmpty()) {
+        attacker.getEquipment().equipMatchingAmmunition(requiredAmmunitionType);
+      }
+
+      attacker.inventoryDirty = true;
     }
 
-    if (attacker.getEquipment().itemInSlot(EquipmentSlot.AMMUNITION).isEmpty()) {
-      attacker.getEquipment().equipMatchingAmmunition(requiredAmmunitionType);
-    }
-
-    attacker.inventoryDirty = true;
     AmmunitionProfile profile = ammoDefinition.ammunitionProfile() != null
         ? ammoDefinition.ammunitionProfile()
         : new AmmunitionProfile(requiredAmmunitionType, 0, null, null, 1.0f);

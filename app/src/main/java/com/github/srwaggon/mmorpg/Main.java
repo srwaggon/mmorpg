@@ -110,7 +110,7 @@ public class Main {
 
     JsonRepository<ActorRecord, String> actorRepository = new JsonRepository<>(objectMapper, dataDirectory, ActorRecord.class, ActorRecord::id);
     seedLoader.seedIfEmpty(actorRepository, ActorRecord.class, "/seed/actors");
-    ActorSerializer actorSerializer = new ActorSerializer();
+    ActorSerializer actorSerializer = new ActorSerializer(itemRegistry);
 
     JsonRepository<Faction, String> factionRepository = new JsonRepository<>(objectMapper, dataDirectory, Faction.class, Faction::id);
     seedLoader.seedIfEmpty(factionRepository, Faction.class, "/seed/factions");

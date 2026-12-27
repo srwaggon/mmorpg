@@ -16,6 +16,11 @@
   "attackCooldownMs": 1800,
   "moveSpeed": 55,
   "movementStyle": "WALKING",
+  "equipment": {
+    "HAND_MAIN": "short_sword",
+    "HAND_OFF": "wooden_buckler",
+    "CHEST": "iron_breastplate"
+  },
   "baseDeflections": {
     "PHYSICAL": 1
   },

@@ -1,11 +1,24 @@
 package com.github.srwaggon.mmorpg.actor;
 
+import com.github.srwaggon.mmorpg.item.ItemDefinition;
+import com.github.srwaggon.mmorpg.item.ItemRegistry;
+import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
 import com.github.srwaggon.mmorpg.item.loot.LootTable;
+
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 
 public class ActorSerializer {
 
+  private final ItemRegistry itemRegistry;
+
+  public ActorSerializer(ItemRegistry itemRegistry) {
+    this.itemRegistry = Objects.requireNonNull(itemRegistry, "itemRegistry must not be null");
+  }
+
   public Actor hydrate(ActorRecord record) {
-    return new Actor()
+    Actor actor = new Actor()
         .withId(record.id())
         .withName(record.name())
         .withFactions(record.factions())
@@ -21,6 +34,7 @@ public class ActorSerializer {
         .withAttackCooldownMs(record.attackCooldownMs())
         .withAttackDamageMelee(record.attackDamageMelee())
         .withAttackRangeMelee(record.attackRangeMelee())
+        .withConsumesAmmunition(Optional.ofNullable(record.consumesAmmunition()).orElse(true))
 
         .withHitPointsMaximum(record.hitPointsMaximum())
         .withHitPoints(record.hitPointsMaximum())
@@ -35,6 +49,24 @@ public class ActorSerializer {
         .withSpriteId(record.spriteId())
         .withSpriteAnchor(record.spriteAnchor())
         .withColor(record.color());
+
+    hydrateEquipment(actor, record.equipment());
+    return actor;
+  }
+
+  private void hydrateEquipment(Actor actor, Map<EquipmentSlot, String> equipmentBySlot) {
+    equipmentBySlot.forEach((slot, itemId) -> {
+      if (itemId == null || itemId.isBlank()) {
+        return;
+      }
+      ItemDefinition definition = itemRegistry.findById(itemId)
+          .orElseThrow(() -> new IllegalArgumentException("Unknown equipment itemId '" + itemId + "' on actor '" + actor.id + "'"));
+      int quantity = slot == EquipmentSlot.AMMUNITION ? Math.max(1, definition.maximumStackSize()) : 1;
+      int bagSlotIndex = actor.inventory.addItem(definition, quantity);
+      if (bagSlotIndex >= 0) {
+        actor.equipment.equipFromInventory(actor.inventory, bagSlotIndex);
+      }
+    });
   }
 
   private float getEffectiveRenderWidth(ActorRecord record) {

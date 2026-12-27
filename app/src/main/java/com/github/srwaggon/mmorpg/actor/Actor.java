@@ -62,6 +62,7 @@ public class Actor implements SizedMovable {
   public int attackDamageMelee = 1;
   public float attackRangeMelee = DEFAULT_MELEE_RANGE;
   public long lastAttackTimeMs;
+  public boolean consumesAmmunition = true;
 
   public boolean isBlocking;
   public long blockRaisedAtMs;
@@ -254,6 +255,16 @@ public class Actor implements SizedMovable {
     return this;
   }
 
+  public Actor withWidth(float width) {
+    this.width = width;
+    return this;
+  }
+
+  public Actor withHeight(float height) {
+    this.height = height;
+    return this;
+  }
+
   public Actor withHitPoints(int hitPoints) {
     this.hitPoints = hitPoints;
     return this;
@@ -269,48 +280,12 @@ public class Actor implements SizedMovable {
     return this;
   }
 
-  public Actor withWidth(float width) {
-    this.width = width;
-    return this;
+  public boolean consumesAmmunition() {
+    return consumesAmmunition;
   }
 
-  public Actor withHeight(float height) {
-    this.height = height;
-    return this;
-  }
-
-  public String getSpriteId() {
-    return spriteId;
-  }
-
-  public float getRenderWidth() {
-    return renderWidth;
-  }
-
-  public Actor withRenderWidth(float renderWidth) {
-    this.renderWidth = renderWidth;
-    return this;
-  }
-
-  public float getRenderHeight() {
-    return renderHeight;
-  }
-
-  public Actor withRenderHeight(float renderHeight) {
-    this.renderHeight = renderHeight;
-    return this;
-  }
-
-  public SpriteAnchor getSpriteAnchor() {
-    return spriteAnchor;
-  }
-
-  public void setSpriteAnchor(SpriteAnchor anchor) {
-    this.spriteAnchor = anchor;
-  }
-
-  public Actor withSpriteAnchor(SpriteAnchor spriteAnchor) {
-    this.spriteAnchor = spriteAnchor;
+  public Actor withConsumesAmmunition(boolean consumesAmmunition) {
+    this.consumesAmmunition = consumesAmmunition;
     return this;
   }
 
@@ -627,6 +602,41 @@ public class Actor implements SizedMovable {
 
   public boolean hasDirtyInventory() {
     return inventoryDirty;
+  }
+
+  public String getSpriteId() {
+    return spriteId;
+  }
+
+  public float getRenderWidth() {
+    return renderWidth;
+  }
+
+  public Actor withRenderWidth(float renderWidth) {
+    this.renderWidth = renderWidth;
+    return this;
+  }
+
+  public float getRenderHeight() {
+    return renderHeight;
+  }
+
+  public Actor withRenderHeight(float renderHeight) {
+    this.renderHeight = renderHeight;
+    return this;
+  }
+
+  public SpriteAnchor getSpriteAnchor() {
+    return spriteAnchor;
+  }
+
+  public void setSpriteAnchor(SpriteAnchor anchor) {
+    this.spriteAnchor = anchor;
+  }
+
+  public Actor withSpriteAnchor(SpriteAnchor spriteAnchor) {
+    this.spriteAnchor = spriteAnchor;
+    return this;
   }
 
 }

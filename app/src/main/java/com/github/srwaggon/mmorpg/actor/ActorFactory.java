@@ -41,6 +41,8 @@ public class ActorFactory {
         .withMapId(mapId)
         .withX(spawnPixelX)
         .withY(spawnPixelY)
+
+        .withConsumesAmmunition(Boolean.TRUE.equals(record.consumesAmmunition()))
         ;
   }
 
