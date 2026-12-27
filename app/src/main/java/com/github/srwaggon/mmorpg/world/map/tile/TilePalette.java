@@ -21,9 +21,9 @@ public class TilePalette {
     this.globalTilesBySymbol = new HashMap<>();
 
     for (TileTemplate template : globalTemplates) {
-      templatesById.put(template.getId(), template);
-      if (template.getSymbol() != '\0') {
-        globalTilesBySymbol.put(template.getSymbol(), template.toTile());
+      templatesById.put(template.id(), template);
+      if (template.symbol() != '\0') {
+        globalTilesBySymbol.put(template.symbol(), template.toTile());
       }
     }
   }
@@ -81,8 +81,8 @@ public class TilePalette {
 
   private Optional<String> findTemplateIdBySprite(String spriteId) {
     return templatesById.values().stream()
-        .filter(template -> Objects.equals(template.getSpriteId(), spriteId))
-        .map(TileTemplate::getId)
+        .filter(template -> Objects.equals(template.spriteId(), spriteId))
+        .map(TileTemplate::id)
         .findFirst();
   }
 

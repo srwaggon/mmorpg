@@ -120,7 +120,7 @@ public class Main {
     ProjectileSystem projectileSystem = new ProjectileSystem(targetingPolicy, combatHit);
     ActorFactory actorFactory = new ActorFactory(targetingPolicy, meleeResolver);
 
-    JsonRepository<TileTemplate, String> tileTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, TileTemplate.class, TileTemplate::getId);
+    JsonRepository<TileTemplate, String> tileTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, TileTemplate.class, TileTemplate::id);
     seedLoader.seedIfEmpty(tileTemplateRepository, TileTemplate.class, "/seed/tiles");
     TilePalette tilePalette = new TilePalette(tileTemplateRepository.findAll());
 
