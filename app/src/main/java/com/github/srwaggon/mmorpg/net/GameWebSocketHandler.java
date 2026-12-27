@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 import io.javalin.websocket.WsCloseContext;
 import io.javalin.websocket.WsConfig;
@@ -20,7 +21,8 @@ import io.javalin.websocket.WsContext;
 import io.javalin.websocket.WsErrorContext;
 import io.javalin.websocket.WsMessageContext;
 
-import static com.github.srwaggon.mmorpg.net.Packet.*;
+import static com.github.srwaggon.mmorpg.net.Packet.ActorTemplateSummaryPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.InventoryStatePacket;
 import static com.github.srwaggon.mmorpg.net.Packet.JoinErrorPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.JoinInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.MapDataPacket;
@@ -90,6 +92,7 @@ public class GameWebSocketHandler implements Broadcaster {
         sendMapData(context, initialMap);
         player.inventoryDirty = false;
         sendPacket(context, InventoryStatePacket.from(player));
+        context.enableAutomaticPings(15, TimeUnit.SECONDS);
       }
       case PlayerSessionManager.JoinResult.Failure(String reason) -> {
         sendPacket(context, new JoinErrorPacket(reason));

@@ -68,6 +68,7 @@ import com.github.srwaggon.mmorpg.world.map.tile.TileTemplate;
 
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -209,6 +210,8 @@ public class Main {
       SpriteManifestService spriteManifestService
   ) {
     Javalin.create(javalinConfig -> {
+      javalinConfig.jetty.modifyWebSocketServletFactory(factory ->
+          factory.setIdleTimeout(Duration.ofMinutes(2)));
       if (config.isDev()) {
         javalinConfig.staticFiles.add("app/src/main/resources/public", Location.EXTERNAL);
       } else {
