@@ -58,7 +58,7 @@ public class ActorAiController implements ActorController {
     if (meleeResolver.canHit(actor, desiredFacing, target)) {
       actor.velocityX = 0;
       actor.velocityY = 0;
-      actor.facing = CardinalDirection.fromVector(dx, dy, actor.facing);
+      actor.facing = desiredFacing;
       meleeResolver.meleeAttack(gameState, actor, desiredFacing, nowMs);
     } else {
       steerToward(actor, target.centerX(), target.centerY(), MOVEMENT_SPEED);
@@ -78,9 +78,11 @@ public class ActorAiController implements ActorController {
     float dx = destinationX - actor.centerX();
     float dy = destinationY - actor.centerY();
     float distance = Distance.between(dx, dy);
-    actor.velocityX = (dx / distance) * speedFactor;
-    actor.velocityY = (dy / distance) * speedFactor;
-    actor.facing = CardinalDirection.fromVector(actor.velocityX, actor.velocityY, actor.facing);
+    if (distance > 0f) {
+      actor.velocityX = (dx / distance) * speedFactor;
+      actor.velocityY = (dy / distance) * speedFactor;
+      actor.facing = CardinalDirection.fromVector(actor.velocityX, actor.velocityY, actor.facing);
+    }
   }
 
   private Optional<Actor> findNearestTarget(GameState gameState, Actor actor) {
