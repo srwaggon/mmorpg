@@ -1,6 +1,8 @@
-package com.github.srwaggon.mmorpg.item;
+package com.github.srwaggon.mmorpg.item.loot;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
+import com.github.srwaggon.mmorpg.item.GroundItem;
+import com.github.srwaggon.mmorpg.item.ItemRegistry;
 import com.github.srwaggon.mmorpg.item.stack.ItemStack;
 import com.github.srwaggon.mmorpg.utility.Identities;
 import com.github.srwaggon.mmorpg.world.GameState;

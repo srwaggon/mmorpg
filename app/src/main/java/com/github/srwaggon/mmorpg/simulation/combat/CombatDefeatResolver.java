@@ -1,7 +1,7 @@
 package com.github.srwaggon.mmorpg.simulation.combat;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
-import com.github.srwaggon.mmorpg.item.LootDropSpawner;
+import com.github.srwaggon.mmorpg.item.loot.LootDropSpawner;
 import com.github.srwaggon.mmorpg.world.GameState;
 
 public class CombatDefeatResolver {

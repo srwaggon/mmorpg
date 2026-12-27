@@ -1,4 +1,4 @@
-package com.github.srwaggon.mmorpg.item;
+package com.github.srwaggon.mmorpg.item.loot;
 
 public record LootDropEntry(
     String itemId,

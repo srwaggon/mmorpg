@@ -1,5 +1,7 @@
-package com.github.srwaggon.mmorpg.item;
+package com.github.srwaggon.mmorpg.item.loot;
 
+import com.github.srwaggon.mmorpg.item.ItemDefinition;
+import com.github.srwaggon.mmorpg.item.ItemRegistry;
 import com.github.srwaggon.mmorpg.item.stack.ItemStack;
 
 import java.util.ArrayList;

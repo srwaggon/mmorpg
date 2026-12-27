@@ -1,7 +1,7 @@
 package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
-import com.github.srwaggon.mmorpg.item.LootDropEntry;
+import com.github.srwaggon.mmorpg.item.loot.LootDropEntry;
 import com.github.srwaggon.mmorpg.persistence.Identifiable;
 import com.github.srwaggon.mmorpg.simulation.movement.MovementStyle;
 

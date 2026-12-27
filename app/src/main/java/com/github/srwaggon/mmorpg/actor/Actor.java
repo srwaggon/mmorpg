@@ -2,7 +2,7 @@ package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.actor.controller.ActorController;
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
-import com.github.srwaggon.mmorpg.item.LootTable;
+import com.github.srwaggon.mmorpg.item.loot.LootTable;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentLoadout;
 import com.github.srwaggon.mmorpg.item.equipment.InPlaceEquipmentLoadout;
 import com.github.srwaggon.mmorpg.item.inventory.Inventory;

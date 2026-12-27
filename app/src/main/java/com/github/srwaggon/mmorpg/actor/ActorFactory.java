@@ -1,7 +1,7 @@
 package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.actor.controller.ActorAiController;
-import com.github.srwaggon.mmorpg.item.LootTable;
+import com.github.srwaggon.mmorpg.item.loot.LootTable;
 import com.github.srwaggon.mmorpg.simulation.combat.MeleeResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.TargetingPolicy;
 import com.github.srwaggon.mmorpg.world.map.TileMap;

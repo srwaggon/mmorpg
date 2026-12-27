@@ -28,7 +28,7 @@ import com.github.srwaggon.mmorpg.item.GroundItemPickupService;
 import com.github.srwaggon.mmorpg.item.InventoryActionService;
 import com.github.srwaggon.mmorpg.item.ItemDefinition;
 import com.github.srwaggon.mmorpg.item.ItemRegistry;
-import com.github.srwaggon.mmorpg.item.LootDropSpawner;
+import com.github.srwaggon.mmorpg.item.loot.LootDropSpawner;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentSerializer;
 import com.github.srwaggon.mmorpg.item.inventory.InventorySerializer;
 import com.github.srwaggon.mmorpg.net.GameWebSocketHandler;
