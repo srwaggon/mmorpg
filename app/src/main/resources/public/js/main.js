@@ -176,7 +176,6 @@ new InputController(canvas, {
   onBlock: (isBlocking) => network.sendBlock(isBlocking),
   onMove: (dx, dy) => network.sendMove(dx, dy),
   onPickupItem: (groundItemId = null) => network.sendPickupItem(groundItemId),
-  onRangedAttack: (direction) => network.sendRangedAttack(direction),
   onSelectTarget: (targetActorId) => network.sendSelectTarget(targetActorId),
   onToggleInterpolation: () => interpolator.toggle(),
   onToggleHitboxes: () => renderer.toggleHitboxes(),

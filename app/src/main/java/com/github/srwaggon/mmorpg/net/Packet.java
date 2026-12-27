@@ -37,7 +37,6 @@ import static com.github.srwaggon.mmorpg.net.Packet.MapDataPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.MoveInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.MoveInventoryItemInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.PickupItemInputPacket;
-import static com.github.srwaggon.mmorpg.net.Packet.RangedAttackInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.SelectTargetInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.SetTilePropertyInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.SetTileSpawnInputPacket;
@@ -66,7 +65,6 @@ import static com.github.srwaggon.mmorpg.net.Packet.WorldStatePacket;
     @JsonSubTypes.Type(value = MoveInputPacket.class, name = "MOVE"),
     @JsonSubTypes.Type(value = MoveInventoryItemInputPacket.class, name = "MOVE_INVENTORY_ITEM"),
     @JsonSubTypes.Type(value = PickupItemInputPacket.class, name = "PICKUP_ITEM"),
-    @JsonSubTypes.Type(value = RangedAttackInputPacket.class, name = "RANGED_ATTACK"),
     @JsonSubTypes.Type(value = SelectTargetInputPacket.class, name = "SELECT_TARGET"),
     @JsonSubTypes.Type(value = SetTilePropertyInputPacket.class, name = "SET_TILE_PROPERTIES"),
     @JsonSubTypes.Type(value = SetTileSpawnInputPacket.class, name = "SET_TILE_SPAWN"),
@@ -375,8 +373,6 @@ public sealed interface Packet {
                                       @Nullable Integer quantity) implements Packet {}
 
   record PickupItemInputPacket(String groundItemId) implements Packet {}
-
-  record RangedAttackInputPacket(CardinalDirection direction) implements Packet {}
 
   record SelectTargetInputPacket(String targetActorId) implements Packet {}
 

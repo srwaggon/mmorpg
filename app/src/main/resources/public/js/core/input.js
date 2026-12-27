@@ -48,7 +48,6 @@ export class InputController {
     onBlock = () => {},
     onMove,
     onPickupItem = () => {},
-    onRangedAttack,
     onSelectTarget,
     onToggleHitboxes,
     onToggleInterpolation,

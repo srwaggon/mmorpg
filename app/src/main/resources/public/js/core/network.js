@@ -72,10 +72,6 @@ export class GameNetwork {
     this.#send({type: "PICKUP_ITEM", groundItemId});
   }
 
-  sendRangedAttack(direction) {
-    this.#send({type: "RANGED_ATTACK", direction});
-  }
-
   sendSelectTarget(targetActorId) {
     this.#send({type: "SELECT_TARGET", targetActorId});
   }
