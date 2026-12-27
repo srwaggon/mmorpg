@@ -2,7 +2,6 @@ package com.github.srwaggon.mmorpg.world.map;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.github.srwaggon.mmorpg.actor.ActorSpawn;
-import com.github.srwaggon.mmorpg.persistence.Identifiable;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.WarpData;
 import com.github.srwaggon.mmorpg.world.WarpTarget;
@@ -12,107 +11,25 @@ import com.github.srwaggon.mmorpg.world.map.tile.TileGridCodec;
 import com.github.srwaggon.mmorpg.world.map.tile.TileGridCodec.TileDefinition;
 import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class MapData implements Identifiable<String> {
+public record MapData(
+    String id,
+    int tileSize,
+    WorldCoordinate worldCoordinate,
+    Map<CardinalDirection, String> neighbors,
+    Map<String, TileDefinition> legend,
+    List<List<String>> grid,
+    List<String> rows,
+    List<ActorSpawn> spawns,
+    Map<Character, String> palette,
+    List<WarpData> warps
+) {
 
-  private String id;
-  private int tileSize;
-  private WorldCoordinate worldCoordinate;
-  private Map<CardinalDirection, String> neighbors;
-  private Map<String, TileDefinition> legend;
-  private List<List<String>> grid;
-  private List<String> rows;
-  private List<ActorSpawn> spawns;
-  private Map<Character, String> palette;
-  private List<WarpData> warps = new ArrayList<>();
-
-  public MapData() {
-  }
-
-  @Override
-  public String getId() {
-    return id;
-  }
-
-  @Override
-  public void setId(String id) {
-    this.id = id;
-  }
-
-  public int getTileSize() {
-    return tileSize;
-  }
-
-  public void setTileSize(int tileSize) {
-    this.tileSize = tileSize;
-  }
-
-  public Map<CardinalDirection, String> getNeighbors() {
-    return neighbors;
-  }
-
-  public void setNeighbors(Map<CardinalDirection, String> neighbors) {
-    this.neighbors = neighbors;
-  }
-
-  public Map<String, TileDefinition> getLegend() {
-    return legend;
-  }
-
-  public void setLegend(Map<String, TileDefinition> legend) {
-    this.legend = legend;
-  }
-
-  public List<List<String>> getGrid() {
-    return grid;
-  }
-
-  public void setGrid(List<List<String>> grid) {
-    this.grid = grid;
-  }
-
-  public List<String> getRows() {
-    return rows;
-  }
-
-  public void setRows(List<String> rows) {
-    this.rows = rows;
-  }
-
-  public List<ActorSpawn> getSpawns() {
-    return spawns != null ? spawns : List.of();
-  }
-
-  public void setSpawns(List<ActorSpawn> spawns) {
-    this.spawns = spawns;
-  }
-
-  public WorldCoordinate getWorldCoordinate() {
-    return worldCoordinate;
-  }
-
-  public void setWorldCoordinate(WorldCoordinate worldCoordinate) {
-    this.worldCoordinate = worldCoordinate;
-  }
-
-  public Map<Character, String> getPalette() {
-    return palette;
-  }
-
-  public void setPalette(Map<Character, String> palette) {
-    this.palette = palette;
-  }
-
-  public List<WarpData> getWarps() {
-    return warps;
-  }
-
-  public void setWarps(List<WarpData> warps) {
-    this.warps = warps;
+  public MapData {
+    spawns = spawns == null ? List.of() : List.copyOf(spawns);
   }
 
   public TileMap toTileMap(TilePalette tilePalette) {
@@ -123,7 +40,7 @@ public class MapData implements Identifiable<String> {
     applyWarps(resolvedTiles);
 
     TileMap tileMap = new TileMap(id, resolvedTiles);
-    tileMap.setSpawns(getSpawns());
+    tileMap.setSpawns(spawns);
     tileMap.setWorldCoordinate(worldCoordinate);
     if (neighbors != null) {
       neighbors.forEach(tileMap::connectNeighbor);
@@ -170,5 +87,4 @@ public class MapData implements Identifiable<String> {
       }
     }
   }
-
 }

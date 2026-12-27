@@ -124,7 +124,7 @@ public class Main {
     seedLoader.seedIfEmpty(tileTemplateRepository, TileTemplate.class, "/seed/tiles");
     TilePalette tilePalette = new TilePalette(tileTemplateRepository.findAll());
 
-    JsonRepository<MapData, String> mapRepository = new JsonRepository<>(objectMapper, dataDirectory, MapData.class, MapData::getId);
+    JsonRepository<MapData, String> mapRepository = new JsonRepository<>(objectMapper, dataDirectory, MapData.class, MapData::id);
     seedLoader.seedIfEmpty(mapRepository, MapData.class, "/seed/maps");
     MapService mapService = new MapService(mapRepository);
 

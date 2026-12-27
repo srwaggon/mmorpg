@@ -17,8 +17,8 @@ public class WorldAtlas {
   }
 
   public void register(MapData mapData) {
-    if (mapData != null && mapData.getId() != null && mapData.getWorldCoordinate() != null) {
-      mapIdsByCoordinate.put(mapData.getWorldCoordinate(), mapData.getId());
+    if (mapData != null && mapData.id() != null && mapData.worldCoordinate() != null) {
+      mapIdsByCoordinate.put(mapData.worldCoordinate(), mapData.id());
     }
   }
 

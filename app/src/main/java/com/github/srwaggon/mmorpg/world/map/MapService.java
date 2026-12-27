@@ -1,38 +1,41 @@
 package com.github.srwaggon.mmorpg.world.map;
 
 import com.github.srwaggon.mmorpg.persistence.Repository;
+import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.WarpData;
 import com.github.srwaggon.mmorpg.world.map.tile.TileGridCodec;
 import com.github.srwaggon.mmorpg.world.map.tile.TileGridCodec.EncodedTileGrid;
 
-import java.util.ArrayList;
-import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 
 public class MapService {
 
   private final Repository<MapData, String> mapRepository;
 
-  public MapService(
-      Repository<MapData, String> mapRepository
-  ) {
+  public MapService(Repository<MapData, String> mapRepository) {
     this.mapRepository = mapRepository;
   }
 
   public void save(TileMap tileMap) {
-    MapData mapData = mapRepository.findById(tileMap.id).orElseGet(MapData::new);
-
-    mapData.setId(tileMap.id);
-    mapData.setTileSize(TileMap.TILE_SIZE);
-    tileMap.getWorldCoordinate().ifPresent(mapData::setWorldCoordinate);
-    mapData.setNeighbors(new EnumMap<>(tileMap.neighbors()));
-
     EncodedTileGrid encoded = TileGridCodec.encode(tileMap.tiles());
-    mapData.setLegend(encoded.legend());
-    mapData.setGrid(encoded.grid());
-    mapData.setRows(null);
-    mapData.setPalette(null);
-    mapData.setWarps(WarpData.extractWarps(tileMap.tiles()));
-    mapData.setSpawns(new ArrayList<>(tileMap.spawns()));
+    Map<CardinalDirection, String> neighbors =
+        tileMap.neighbors().isEmpty() ? null : Map.copyOf(tileMap.neighbors());
+
+    List<WarpData> warps = WarpData.extractWarps(tileMap.tiles());
+
+    MapData mapData = new MapData(
+        tileMap.id,
+        TileMap.TILE_SIZE,
+        tileMap.getWorldCoordinate().orElse(null),
+        neighbors,
+        encoded.legend(),
+        encoded.grid(),
+        null,
+        List.copyOf(tileMap.spawns()),
+        null,
+        warps.isEmpty() ? null : warps
+    );
 
     mapRepository.save(mapData);
   }
