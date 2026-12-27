@@ -5,19 +5,23 @@ import com.github.srwaggon.mmorpg.simulation.movement.collision.Knockback;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
 
-import static com.github.srwaggon.mmorpg.net.Packet.*;
+import static com.github.srwaggon.mmorpg.net.Packet.DamageEvent;
+import static com.github.srwaggon.mmorpg.net.Packet.ParryEvent;
 
 public class CombatHit {
 
   private final CombatDefeatResolver combatDefeatResolver;
   private final DamageMitigationResolver damageMitigationResolver;
+  private final AttackCooldownResolver attackCooldownResolver;
 
   public CombatHit(
-      CombatDefeatResolver combatDefeatResolver,
-      DamageMitigationResolver damageMitigationResolver
+      AttackCooldownResolver attackCooldownResolver,
+      DamageMitigationResolver damageMitigationResolver,
+      CombatDefeatResolver combatDefeatResolver
   ) {
     this.combatDefeatResolver = combatDefeatResolver;
     this.damageMitigationResolver = damageMitigationResolver;
+    this.attackCooldownResolver = attackCooldownResolver;
   }
 
   public void apply(
@@ -31,7 +35,16 @@ public class CombatHit {
     if (!target.isAlive()) {
       return;
     }
-    int finalDamage = damageMitigationResolver.mitigate(target, direction, rawDamage, damageType, nowMs);
+    DamageMitigationResolver.MitigationOutcome outcome =
+        damageMitigationResolver.mitigate(target, direction, rawDamage, damageType, nowMs);
+
+    if (outcome.parried()) {
+      float baseCooldownMs = attackCooldownResolver.effectiveAttackCooldownMs(target);
+      target.applyParryHaste(baseCooldownMs, nowMs);
+      gameState.emit(new ParryEvent(target.mapId, target.id, target.centerX(), target.y));
+    }
+
+    int finalDamage = outcome.finalDamage();
     target.hitPoints = Math.max(0, target.hitPoints - finalDamage);
     gameState.emit(new DamageEvent(target.mapId, target.id, finalDamage, target.centerX(), target.y));
 

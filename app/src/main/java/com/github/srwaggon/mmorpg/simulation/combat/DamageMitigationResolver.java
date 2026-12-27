@@ -11,7 +11,9 @@ public class DamageMitigationResolver {
   private static final float RESISTANCE_SCALE = 100f;
   private static final int MINIMUM_DAMAGE_FLOOR = 1;
 
-  public int mitigate(
+  public record MitigationOutcome(int finalDamage, boolean parried) {}
+
+  public MitigationOutcome mitigate(
       Actor target,
       CardinalDirection incomingDirection,
       int rawDamage,
@@ -19,7 +21,7 @@ public class DamageMitigationResolver {
       long nowMs
   ) {
     if (rawDamage <= 0) {
-      return 0;
+      return new MitigationOutcome(0, false);
     }
 
     Optional<BlockProfile> activeBlock = activeFrontalBlock(target, incomingDirection);
@@ -31,7 +33,7 @@ public class DamageMitigationResolver {
     float afterResistance = afterDeflection * calculateMultiplier(totalRating);
 
     int finalDamage = Math.round(afterResistance) - totalReduction(target, damageType, activeBlock);
-    return Math.max(MINIMUM_DAMAGE_FLOOR, finalDamage);
+    return new MitigationOutcome(Math.max(MINIMUM_DAMAGE_FLOOR, finalDamage), isParry);
   }
 
   public Optional<BlockProfile> activeFrontalBlock(Actor target, CardinalDirection incomingDirection) {

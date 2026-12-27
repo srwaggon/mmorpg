@@ -49,9 +49,10 @@ export class EffectsRenderer {
     for (const floatingText of floatingTexts) {
       context.strokeStyle = "#2c2c2c";
       context.strokeText(floatingText.text, floatingText.x, floatingText.y);
-      context.fillStyle = "#ff8383";
+      context.fillStyle = floatingText.color || "#ff8383";
       context.fillText(floatingText.text, floatingText.x, floatingText.y);
     }
+
     context.textAlign = "left";
   }
 }

@@ -111,13 +111,14 @@ public class Main {
 
     LootDropSpawner lootDropSpawner = new LootDropSpawner(itemRegistry);
     CombatDefeatResolver combatDefeatResolver = new CombatDefeatResolver(lootDropSpawner);
-    DamageMitigationResolver damageMitigationResolver = new DamageMitigationResolver();
-    CombatHit combatHit = new CombatHit(combatDefeatResolver, damageMitigationResolver);
-    TargetingPolicy targetingPolicy = new TargetingPolicy(factionRegistry);
-    AttackRangeResolver attackRangeResolver = new AttackRangeResolver();
-    AttackDamageResolver attackDamageResolver = new AttackDamageResolver();
-    AttackDamageTypeResolver attackDamageTypeResolver = new AttackDamageTypeResolver();
+
     AttackCooldownResolver attackCooldownResolver = new AttackCooldownResolver();
+    AttackRangeResolver attackRangeResolver = new AttackRangeResolver();
+    AttackDamageTypeResolver attackDamageTypeResolver = new AttackDamageTypeResolver();
+    AttackDamageResolver attackDamageResolver = new AttackDamageResolver();
+    DamageMitigationResolver damageMitigationResolver = new DamageMitigationResolver();
+    TargetingPolicy targetingPolicy = new TargetingPolicy(factionRegistry);
+    CombatHit combatHit = new CombatHit(attackCooldownResolver, damageMitigationResolver, combatDefeatResolver);
     MeleeResolver meleeResolver = new MeleeResolver(targetingPolicy, attackCooldownResolver, attackDamageTypeResolver, attackDamageResolver, attackRangeResolver, combatHit);
     ProjectileSystem projectileSystem = new ProjectileSystem(targetingPolicy, combatHit);
 

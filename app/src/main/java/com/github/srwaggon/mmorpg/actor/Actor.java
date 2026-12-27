@@ -24,6 +24,8 @@ public class Actor implements SizedMovable {
   public static final long BLOCK_RECOVERY_MS = 300L;
   public static final float BLOCK_MOVE_SPEED_MULTIPLIER = 0.6f;
   public static final long PARRY_WINDOW_MS = 250L;
+  public static final float PARRY_HASTE_REDUCTION_RATIO = 0.40f;
+  public static final float PARRY_HASTE_MINIMUM_REMAINING_RATIO = 0.20f;
 
   public String id;
   public String name;
@@ -573,6 +575,23 @@ public class Actor implements SizedMovable {
     return equipment.equippedBlockProfile()
         .map(BlockProfile::moveSpeedMultiplier)
         .orElse(1.0f);
+  }
+
+  public void applyParryHaste(float baseCooldownMs, long nowMs) {
+    if (baseCooldownMs <= 0f) {
+      return;
+    }
+    float elapsedMs = Math.max(0f, nowMs - this.lastAttackTimeMs);
+    float remainingMs = Math.max(0f, baseCooldownMs - elapsedMs);
+    float minimumRemainingMs = baseCooldownMs * PARRY_HASTE_MINIMUM_REMAINING_RATIO;
+    if (remainingMs <= minimumRemainingMs) {
+      return;
+    }
+    float reducedRemainingMs = Math.max(
+        minimumRemainingMs,
+        remainingMs * (1f - PARRY_HASTE_REDUCTION_RATIO)
+    );
+    this.lastAttackTimeMs = nowMs - Math.round(baseCooldownMs - reducedRemainingMs);
   }
 
   public Inventory getInventory() {

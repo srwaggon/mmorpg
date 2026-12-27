@@ -42,7 +42,6 @@ export class CanvasRenderer {
     const playerActor = actors.find(actor => actor.id === playerActorId) ?? null;
 
     this.tileMapRenderer.renderGround(currentMap, camera, canvas.width, canvas.height, nowMs);
-    this.tileMapRenderer.renderGround(currentMap, camera, canvas.width, canvas.height, nowMs);
     const actorBoundsById = this.#renderDepthSortedEntities(
         actors, groundItems, playerActor, playerActorId, targetActorId, nowMs
     );

@@ -8,22 +8,33 @@ export class EffectManager {
     for (const event of events) {
       if (event.kind === "SLASH") {
         this.slashes.push(
-          {
-            x: event.x,
-            y: event.y,
-            radius: event.radius,
-            angle: event.angle,
-            expiresAt: now + 140
-          });
+            {
+              x: event.x,
+              y: event.y,
+              radius: event.radius,
+              angle: event.angle,
+              expiresAt: now + 140
+            });
       } else if (event.kind === "DAMAGE") {
         this.floatingTexts.push(
-          {
-            x: event.x,
-            y: event.y - 8,
-            text: `-${event.amount}`,
-            expiresAt: now + 2000
-          });
+            {
+              x: event.x,
+              y: event.y - 8,
+              text: `-${event.amount}`,
+              color: "#ff8383",
+              expiresAt: now + 2000
+            });
+      } else if (event.kind === "PARRY") {
+        this.floatingTexts.push(
+            {
+              x: event.x,
+              y: event.y - 22,
+              text: "PARRY!",
+              color: "#fbbf24",
+              expiresAt: now + 1400
+            });
       }
+
     }
   }
 

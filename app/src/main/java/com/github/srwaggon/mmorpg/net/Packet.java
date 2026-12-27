@@ -3,8 +3,8 @@ package com.github.srwaggon.mmorpg.net;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.github.srwaggon.mmorpg.actor.Actor;
-import com.github.srwaggon.mmorpg.actor.ActorSpawn;
 import com.github.srwaggon.mmorpg.actor.ActorRecord;
+import com.github.srwaggon.mmorpg.actor.ActorSpawn;
 import com.github.srwaggon.mmorpg.actor.SpriteAnchor;
 import com.github.srwaggon.mmorpg.item.ItemDefinition;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
@@ -24,32 +24,34 @@ import java.util.Set;
 
 import jakarta.annotation.Nullable;
 
+import static com.github.srwaggon.mmorpg.net.Packet.*;
+
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 @JsonSubTypes({
     // Server --> Client
-    @JsonSubTypes.Type(value = Packet.ChatMessagePacket.class, name = "CHAT_MESSAGE"),
-    @JsonSubTypes.Type(value = Packet.InventoryStatePacket.class, name = "INVENTORY_STATE"),
-    @JsonSubTypes.Type(value = Packet.JoinInputPacket.class, name = "JOIN"),
-    @JsonSubTypes.Type(value = Packet.MapDataPacket.class, name = "MAP_DATA"),
-    @JsonSubTypes.Type(value = Packet.WelcomePacket.class, name = "WELCOME"),
-    @JsonSubTypes.Type(value = Packet.WorldStatePacket.class, name = "STATE"),
+    @JsonSubTypes.Type(value = ChatMessagePacket.class, name = "CHAT_MESSAGE"),
+    @JsonSubTypes.Type(value = InventoryStatePacket.class, name = "INVENTORY_STATE"),
+    @JsonSubTypes.Type(value = JoinInputPacket.class, name = "JOIN"),
+    @JsonSubTypes.Type(value = MapDataPacket.class, name = "MAP_DATA"),
+    @JsonSubTypes.Type(value = WelcomePacket.class, name = "WELCOME"),
+    @JsonSubTypes.Type(value = WorldStatePacket.class, name = "STATE"),
     // Client --> Server
-    @JsonSubTypes.Type(value = Packet.AttackInputPacket.class, name = "ATTACK"),
-    @JsonSubTypes.Type(value = Packet.BlockInputPacket.class, name = "BLOCK"),
-    @JsonSubTypes.Type(value = Packet.ChatInputPacket.class, name = "CHAT"),
-    @JsonSubTypes.Type(value = Packet.DropItemInputPacket.class, name = "DROP_ITEM"),
-    @JsonSubTypes.Type(value = Packet.EquipItemInputPacket.class, name = "EQUIP_ITEM"),
-    @JsonSubTypes.Type(value = Packet.JoinErrorPacket.class, name = "JOIN_ERROR"),
-    @JsonSubTypes.Type(value = Packet.MoveInputPacket.class, name = "MOVE"),
-    @JsonSubTypes.Type(value = Packet.MoveInventoryItemInputPacket.class, name = "MOVE_INVENTORY_ITEM"),
-    @JsonSubTypes.Type(value = Packet.PickupItemInputPacket.class, name = "PICKUP_ITEM"),
-    @JsonSubTypes.Type(value = Packet.RangedAttackInputPacket.class, name = "RANGED_ATTACK"),
-    @JsonSubTypes.Type(value = Packet.SelectTargetInputPacket.class, name = "SELECT_TARGET"),
-    @JsonSubTypes.Type(value = Packet.SetTilePropertyInputPacket.class, name = "SET_TILE_PROPERTIES"),
-    @JsonSubTypes.Type(value = Packet.SetTileSpawnInputPacket.class, name = "SET_TILE_SPAWN"),
-    @JsonSubTypes.Type(value = Packet.SetTileWarpInputPacket.class, name = "SET_TILE_WARP"),
-    @JsonSubTypes.Type(value = Packet.UnequipItemInputPacket.class, name = "UNEQUIP_ITEM"),
-    @JsonSubTypes.Type(value = Packet.UseItemInputPacket.class, name = "USE_ITEM"),
+    @JsonSubTypes.Type(value = AttackInputPacket.class, name = "ATTACK"),
+    @JsonSubTypes.Type(value = BlockInputPacket.class, name = "BLOCK"),
+    @JsonSubTypes.Type(value = ChatInputPacket.class, name = "CHAT"),
+    @JsonSubTypes.Type(value = DropItemInputPacket.class, name = "DROP_ITEM"),
+    @JsonSubTypes.Type(value = EquipItemInputPacket.class, name = "EQUIP_ITEM"),
+    @JsonSubTypes.Type(value = JoinErrorPacket.class, name = "JOIN_ERROR"),
+    @JsonSubTypes.Type(value = MoveInputPacket.class, name = "MOVE"),
+    @JsonSubTypes.Type(value = MoveInventoryItemInputPacket.class, name = "MOVE_INVENTORY_ITEM"),
+    @JsonSubTypes.Type(value = PickupItemInputPacket.class, name = "PICKUP_ITEM"),
+    @JsonSubTypes.Type(value = RangedAttackInputPacket.class, name = "RANGED_ATTACK"),
+    @JsonSubTypes.Type(value = SelectTargetInputPacket.class, name = "SELECT_TARGET"),
+    @JsonSubTypes.Type(value = SetTilePropertyInputPacket.class, name = "SET_TILE_PROPERTIES"),
+    @JsonSubTypes.Type(value = SetTileSpawnInputPacket.class, name = "SET_TILE_SPAWN"),
+    @JsonSubTypes.Type(value = SetTileWarpInputPacket.class, name = "SET_TILE_WARP"),
+    @JsonSubTypes.Type(value = UnequipItemInputPacket.class, name = "UNEQUIP_ITEM"),
+    @JsonSubTypes.Type(value = UseItemInputPacket.class, name = "USE_ITEM"),
 })
 public sealed interface Packet {
 
@@ -130,6 +132,15 @@ public sealed interface Packet {
       );
     }
   }
+
+  record ChatMessagePacket(
+      String channelId,
+      String senderId,
+      String senderName,
+      String colorHex,
+      String text,
+      boolean showSpeechBubble
+  ) implements Packet {}
 
   record InventorySlotStatePacket(
       int slotIndex,
@@ -258,19 +269,11 @@ public sealed interface Packet {
       List<GameEvent> events
   ) implements Packet {}
 
-  record ChatMessagePacket(
-      String channelId,
-      String senderId,
-      String senderName,
-      String colorHex,
-      String text,
-      boolean showSpeechBubble
-  ) implements Packet {}
-
   @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "kind")
   @JsonSubTypes({
       @JsonSubTypes.Type(value = SlashEvent.class, name = "SLASH"),
       @JsonSubTypes.Type(value = DamageEvent.class, name = "DAMAGE"),
+      @JsonSubTypes.Type(value = ParryEvent.class, name = "PARRY"),
       @JsonSubTypes.Type(value = TileUpdatedEvent.class, name = "TILE_UPDATED"),
       @JsonSubTypes.Type(value = MapSpawnsUpdatedEvent.class, name = "MAP_SPAWNS_UPDATED"),
 
@@ -292,6 +295,13 @@ public sealed interface Packet {
       String mapId,
       String targetId,
       int amount,
+      float x,
+      float y
+  ) implements GameEvent {}
+
+  record ParryEvent(
+      String mapId,
+      String defenderId,
       float x,
       float y
   ) implements GameEvent {}
