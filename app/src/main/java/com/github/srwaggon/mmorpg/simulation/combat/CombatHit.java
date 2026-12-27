@@ -31,7 +31,7 @@ public class CombatHit {
     if (!target.isAlive()) {
       return;
     }
-    int finalDamage = damageMitigationResolver.mitigate(target, rawDamage, damageType);
+    int finalDamage = damageMitigationResolver.mitigate(target, direction, rawDamage, damageType, nowMs);
     target.hitPoints = Math.max(0, target.hitPoints - finalDamage);
     gameState.emit(new DamageEvent(target.mapId, target.id, finalDamage, target.centerX(), target.y));
 

@@ -45,6 +45,7 @@ export class InputController {
     isEnabled,
     isEditorActive,
     onAttack,
+    onBlock = () => {},
     onMove,
     onPickupItem = () => {},
     onRangedAttack,
@@ -57,7 +58,16 @@ export class InputController {
     this.lastDx = 0;
     this.lastDy = 0;
     this.facingDirection = "DOWN";
+    this.isBlocking = false;
     this.getGroundItems = getGroundItems;
+
+    const releaseBlock = () => {
+      if (!this.isBlocking) {
+        return;
+      }
+      this.isBlocking = false;
+      onBlock(false);
+    };
 
     window.addEventListener("keydown", (keyboardEvent) => {
       if (!isEnabled()) {
@@ -98,7 +108,19 @@ export class InputController {
     });
 
     canvas.addEventListener("mousedown", (mouseEvent) => {
-      if (!isEnabled() || isEditorActive() || mouseEvent.button !== 0) {
+      if (!isEnabled() || isEditorActive()) {
+        return;
+      }
+
+      if (mouseEvent.button === 2) {
+        if (!this.isBlocking) {
+          this.isBlocking = true;
+          onBlock(true);
+        }
+        return;
+      }
+
+      if (mouseEvent.button !== 0) {
         return;
       }
 
@@ -106,30 +128,41 @@ export class InputController {
 
       const hitActor = findActorAtWorldPoint(getActors?.(), worldX, worldY);
       if (hitActor) {
-        onSelectTarget?.(hitActor ? hitActor.id : null);
+        onSelectTarget?.(hitActor.id);
         return;
       }
 
       const clickedGroundItem = this.#findGroundItemAt(worldX, worldY);
       if (clickedGroundItem) {
         onPickupItem(clickedGroundItem.id);
+        return;
+      }
+
+      const playerActor = getMyPlayer();
+      if (playerActor) {
+        const direction = this.#directionTowardWorldPoint(playerActor, worldX, worldY);
+        this.facingDirection = direction;
+        onAttack(direction);
       }
     });
 
+    window.addEventListener("mouseup", (mouseEvent) => {
+      if (mouseEvent.button === 2) {
+        releaseBlock();
+      }
+    });
+
+    window.addEventListener("blur", releaseBlock);
+
     canvas.addEventListener("contextmenu", (mouseEvent) => {
       mouseEvent.preventDefault();
-      const playerActor = getMyPlayer();
-      if (!playerActor) {
-        return;
-      }
-      if (isEditorActive()) {
-        return;
-      }
-      const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
-      const rawAngle = Math.atan2(worldY - (playerActor.y + playerActor.height / 2), worldX - (playerActor.x + playerActor.width / 2));
-      const direction = angleToCardinal(rawAngle);
-      onRangedAttack(direction);
     });
+  }
+
+  #directionTowardWorldPoint(playerActor, worldX, worldY) {
+    const centerX = playerActor.x + (playerActor.width ?? 0) / 2;
+    const centerY = playerActor.y + (playerActor.height ?? 0) / 2;
+    return angleToCardinal(Math.atan2(worldY - centerY, worldX - centerX));
   }
 
   #findGroundItemAt(worldX, worldY) {

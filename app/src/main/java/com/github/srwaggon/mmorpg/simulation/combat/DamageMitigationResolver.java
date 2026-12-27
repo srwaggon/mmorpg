@@ -1,45 +1,83 @@
 package com.github.srwaggon.mmorpg.simulation.combat;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
+import com.github.srwaggon.mmorpg.item.equipment.BlockProfile;
+import com.github.srwaggon.mmorpg.world.CardinalDirection;
+
+import java.util.Optional;
 
 public class DamageMitigationResolver {
 
   private static final float RESISTANCE_SCALE = 100f;
   private static final int MINIMUM_DAMAGE_FLOOR = 1;
 
-  public int mitigate(Actor target, int rawDamage, DamageType damageType) {
+  public int mitigate(
+      Actor target,
+      CardinalDirection incomingDirection,
+      int rawDamage,
+      DamageType damageType,
+      long nowMs
+  ) {
     if (rawDamage <= 0) {
       return 0;
     }
 
-    int afterDeflection = Math.max(0, rawDamage - totalDeflection(target, damageType));
+    Optional<BlockProfile> activeBlock = activeFrontalBlock(target, incomingDirection);
+    boolean isParry = activeBlock.isPresent() && target.isParrying(nowMs);
 
-    int totalRating = totalResistanceRating(target, damageType);
+    int afterDeflection = Math.max(0, rawDamage - totalDeflection(target, damageType, activeBlock, isParry));
+
+    int totalRating = totalResistanceRating(target, damageType, activeBlock);
     float afterResistance = afterDeflection * calculateMultiplier(totalRating);
 
-    int finalDamage = Math.round(afterResistance) - totalReduction(target, damageType);
+    int finalDamage = Math.round(afterResistance) - totalReduction(target, damageType, activeBlock);
     return Math.max(MINIMUM_DAMAGE_FLOOR, finalDamage);
   }
 
-  public int totalDeflection(Actor target, DamageType damageType) {
-    int innateDeflection = target.baseDeflectionFor(damageType);
-    int equipmentDeflection = target.getEquipment().totalDeflection(damageType);
+  public Optional<BlockProfile> activeFrontalBlock(Actor target, CardinalDirection incomingDirection) {
+    if (!target.isBlocking() || incomingDirection == null || incomingDirection != target.facing.opposite()) {
+      return Optional.empty();
+    }
+    return target.getEquipment().equippedBlockProfile();
+  }
+
+  private int totalDeflection(
+      Actor target,
+      DamageType damageType,
+      Optional<BlockProfile> activeBlock,
+      boolean isParry
+  ) {
     // Future hooks: active blocking/parry stance, heavy armor deflection bonuses, active buffs
-    return innateDeflection + equipmentDeflection;
+    int passive = target.baseDeflectionFor(damageType) + target.getEquipment().totalDeflection(damageType);
+    int active = activeBlock.map(block -> activeDeflection(block, damageType, isParry)).orElse(0);
+    return passive + active;
   }
 
-  public int totalResistanceRating(Actor target, DamageType damageType) {
-    int innateResistance = target.baseResistanceFor(damageType);
-    int equipmentResistance = target.getEquipment().totalResistance(damageType);
+  private int activeDeflection(BlockProfile block, DamageType damageType, boolean isParry) {
+    int base = block.deflectionFor(damageType);
+    return isParry ? Math.round(base * block.parryDeflectionMultiplier()) : base;
+  }
+
+  private int totalResistanceRating(
+      Actor target,
+      DamageType damageType,
+      Optional<BlockProfile> activeBlock
+  ) {
     // Future hooks: skill levels (light/heavy armor, poise), raw attributes, active buffs/debuffs
-    return innateResistance + equipmentResistance;
+    int passive = target.baseResistanceFor(damageType) + target.getEquipment().totalResistance(damageType);
+    int active = activeBlock.map(block -> block.resistanceFor(damageType)).orElse(0);
+    return passive + active;
   }
 
-  public int totalReduction(Actor target, DamageType damageType) {
-    int innateReduction = target.baseReductionFor(damageType);
-    int equipmentReduction = target.getEquipment().totalReduction(damageType);
+  private int totalReduction(
+      Actor target,
+      DamageType damageType,
+      Optional<BlockProfile> activeBlock
+  ) {
     // Future hooks: rare mastery milestones, stoneskin/ward consumables, active buffs
-    return innateReduction + equipmentReduction;
+    int passive = target.baseReductionFor(damageType) + target.getEquipment().totalReduction(damageType);
+    int active = activeBlock.map(block -> block.reductionFor(damageType)).orElse(0);
+    return passive + active;
   }
 
   private float calculateMultiplier(int totalRating) {

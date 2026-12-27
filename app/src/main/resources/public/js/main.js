@@ -173,6 +173,7 @@ new InputController(canvas, {
   isEnabled: () => playerActorId !== null && !chat.isTyping,
   isEditorActive: () => editor.enabled,
   onAttack: (direction) => network.sendAttack(direction),
+  onBlock: (isBlocking) => network.sendBlock(isBlocking),
   onMove: (dx, dy) => network.sendMove(dx, dy),
   onPickupItem: (groundItemId = null) => network.sendPickupItem(groundItemId),
   onRangedAttack: (direction) => network.sendRangedAttack(direction),

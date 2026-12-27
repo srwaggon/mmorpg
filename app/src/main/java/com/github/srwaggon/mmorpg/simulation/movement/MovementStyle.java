@@ -41,8 +41,9 @@ public sealed interface MovementStyle
     @Override
     public void move(GameState gameState, Actor actor, TileMap tileMap, float deltaSeconds) {
       actor.facing = CardinalDirection.fromVector(actor.velocityX, actor.velocityY, actor.facing);
-      float deltaX = actor.velocityX * actor.moveSpeed * deltaSeconds;
-      float deltaY = actor.velocityY * actor.moveSpeed * deltaSeconds;
+      float effectiveSpeed = actor.moveSpeed * actor.effectiveMoveSpeedMultiplier();
+      float deltaX = actor.velocityX * effectiveSpeed * deltaSeconds;
+      float deltaY = actor.velocityY * effectiveSpeed * deltaSeconds;
       Collision.move(gameState, actor, tileMap, deltaX, deltaY);
     }
   }

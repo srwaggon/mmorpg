@@ -35,6 +35,7 @@ import jakarta.annotation.Nullable;
     @JsonSubTypes.Type(value = Packet.WorldStatePacket.class, name = "STATE"),
     // Client --> Server
     @JsonSubTypes.Type(value = Packet.AttackInputPacket.class, name = "ATTACK"),
+    @JsonSubTypes.Type(value = Packet.BlockInputPacket.class, name = "BLOCK"),
     @JsonSubTypes.Type(value = Packet.ChatInputPacket.class, name = "CHAT"),
     @JsonSubTypes.Type(value = Packet.DropItemInputPacket.class, name = "DROP_ITEM"),
     @JsonSubTypes.Type(value = Packet.EquipItemInputPacket.class, name = "EQUIP_ITEM"),
@@ -71,7 +72,8 @@ public sealed interface Packet {
       int hitPointsMaximum,
       boolean isAlive,
       String targetActorId,
-      boolean isMoving
+      boolean isMoving,
+      boolean isBlocking
   ) implements Packet {
     public static ActorStatePacket from(Actor actor) {
       return new ActorStatePacket(
@@ -92,7 +94,8 @@ public sealed interface Packet {
           actor.hitPointsMaximum,
           actor.isAlive(),
           actor.targetActorId,
-          actor.isMoving()
+          actor.isMoving(),
+          actor.isBlocking()
       );
     }
   }
@@ -317,6 +320,8 @@ public sealed interface Packet {
 
   // Client --> Server
   record AttackInputPacket(CardinalDirection direction) implements Packet {}
+
+  record BlockInputPacket(boolean isBlocking) implements Packet {}
 
   record ChatInputPacket(String rawText) implements Packet {}
 

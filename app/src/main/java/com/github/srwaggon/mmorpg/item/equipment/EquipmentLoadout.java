@@ -73,4 +73,14 @@ public interface EquipmentLoadout {
     return total;
   }
 
+  default Optional<BlockProfile> equippedBlockProfile() {
+    return itemInSlot(EquipmentSlot.HAND_OFF)
+        .map(ItemStack::item)
+        .map(ItemDefinition::blockProfile)
+        .or(() -> itemInSlot(EquipmentSlot.HAND_MAIN)
+            .map(ItemStack::item)
+            .map(ItemDefinition::blockProfile));
+  }
+
+
 }

@@ -19,5 +19,18 @@
     "broadSkillId": "armor",
     "specificSkillId": "shields",
     "defaultDurability": 80
+  },
+  "blockProfile": {
+    "deflections": {
+      "PHYSICAL": 6
+    },
+    "resistances": {
+      "PHYSICAL": 40
+    },
+    "reductions": {
+      "PHYSICAL": 1
+    },
+    "parryDeflectionMultiplier": 2.0,
+    "moveSpeedMultiplier": 0.65
   }
 }

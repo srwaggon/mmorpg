@@ -7,8 +7,8 @@
   "equipmentSlot": "HAND_MAIN",
   "weaponProfile": {
     "damageType": "PHYSICAL",
-    "baseDamage": 4,
-    "range": 80.0,
+    "baseDamage": 2,
+    "range": 16.0,
     "cooldownMilliseconds": 350,
     "broadSkillId": "MELEE",
     "specificSkillId": "DAGGERS"

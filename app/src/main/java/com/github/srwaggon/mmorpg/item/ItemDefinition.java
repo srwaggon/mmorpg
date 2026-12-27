@@ -2,8 +2,11 @@ package com.github.srwaggon.mmorpg.item;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.github.srwaggon.mmorpg.item.equipment.ArmorProfile;
+import com.github.srwaggon.mmorpg.item.equipment.BlockProfile;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
 import com.github.srwaggon.mmorpg.item.equipment.WeaponProfile;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
@@ -14,8 +17,9 @@ public record ItemDefinition(
     String spriteId,
     int maximumStackSize,
     EquipmentSlot equipmentSlot,
-    WeaponProfile weaponProfile,
-    ArmorProfile armorProfile
+    @Nullable WeaponProfile weaponProfile,
+    @Nullable ArmorProfile armorProfile,
+    @Nullable BlockProfile blockProfile
 ) {
   public ItemDefinition {
     Objects.requireNonNull(id, "id must not be null");

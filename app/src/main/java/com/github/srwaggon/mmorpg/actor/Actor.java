@@ -2,6 +2,7 @@ package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.actor.controller.ActorController;
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
+import com.github.srwaggon.mmorpg.item.equipment.BlockProfile;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentLoadout;
 import com.github.srwaggon.mmorpg.item.equipment.InPlaceEquipmentLoadout;
 import com.github.srwaggon.mmorpg.item.inventory.Inventory;
@@ -20,6 +21,9 @@ public class Actor implements SizedMovable {
   private static final float DEFAULT_SIZE = 24f;
   public static final int DEFAULT_INVENTORY_CAPACITY = 20;
   public static final float DEFAULT_MOVE_SPEED = 140f;
+  public static final long BLOCK_RECOVERY_MS = 300L;
+  public static final float BLOCK_MOVE_SPEED_MULTIPLIER = 0.6f;
+  public static final long PARRY_WINDOW_MS = 250L;
 
   public String id;
   public String name;
@@ -56,6 +60,10 @@ public class Actor implements SizedMovable {
   public int attackDamageMelee = 1;
   public float attackRangeMelee = DEFAULT_MELEE_RANGE;
   public long lastAttackTimeMs;
+
+  public boolean isBlocking;
+  public long blockRaisedAtMs;
+  public long blockCooldownUntilMs;
 
   public String targetActorId;
 
@@ -130,6 +138,8 @@ public class Actor implements SizedMovable {
     this.hitPoints = 0;
     this.velocityX = 0;
     this.velocityY = 0;
+    this.stopBlocking();
+    this.blockCooldownUntilMs = 0L;
     this.respawnAtMs = respawnTimeMs + respawnDelayMs;
     clearTarget();
   }
@@ -147,6 +157,8 @@ public class Actor implements SizedMovable {
     this.velocityY = 0;
     this.facing = CardinalDirection.DOWN;
     this.hitPoints = this.hitPointsMaximum;
+    this.stopBlocking();
+    this.blockCooldownUntilMs = 0L;
     this.respawnAtMs = 0L;
     clearTarget();
   }
@@ -397,45 +409,6 @@ public class Actor implements SizedMovable {
     return color;
   }
 
-  public int getHitPoints() {
-    return hitPoints;
-  }
-
-  public int getHitPointsMaximum() {
-    return hitPointsMaximum;
-  }
-
-  public float getAttackRangeMelee() {
-    return attackRangeMelee;
-  }
-
-  public int getAttackDamageMelee() {
-    return attackDamageMelee;
-  }
-
-  public float getAttackCooldownMs() {
-    return attackCooldownMs;
-  }
-
-  public Actor withAttackCooldownMs(float attackCooldownMs) {
-    this.attackCooldownMs = attackCooldownMs;
-    return this;
-  }
-
-  public long getLastAttackTimeMs() {
-    return lastAttackTimeMs;
-  }
-
-  public Actor withAttackRangeMelee(float attackRangeMelee) {
-    this.attackRangeMelee = attackRangeMelee;
-    return this;
-  }
-
-  public Actor withAttackDamageMelee(int attackDamageMelee) {
-    this.attackDamageMelee = attackDamageMelee;
-    return this;
-  }
-
   public float getMoveSpeed() {
     return moveSpeed;
   }
@@ -472,39 +445,12 @@ public class Actor implements SizedMovable {
         && (velocityX != 0f || velocityY != 0f);
   }
 
-  public Inventory getInventory() {
-    return inventory;
+  public int getHitPoints() {
+    return hitPoints;
   }
 
-  public Actor withInventory(Inventory inventory) {
-    if (inventory != null) {
-      this.inventory = inventory;
-    }
-    return this;
-  }
-
-  public EquipmentLoadout getEquipment() {
-    return equipment;
-  }
-
-  public Actor withEquipment(EquipmentLoadout equipment) {
-    if (equipment != null) {
-      this.equipment = equipment;
-    }
-    return this;
-  }
-
-  public LootTable getLootTable() {
-    return lootTable;
-  }
-
-  public Actor withLootTable(LootTable lootTable) {
-    this.lootTable = lootTable;
-    return this;
-  }
-
-  public boolean hasDirtyInventory() {
-    return inventoryDirty;
+  public int getHitPointsMaximum() {
+    return hitPointsMaximum;
   }
 
   public Map<DamageType, Integer> getBaseDeflections() {
@@ -553,6 +499,115 @@ public class Actor implements SizedMovable {
   public Actor withBaseReductions(Map<DamageType, Integer> baseReductions) {
     this.baseReductions = baseReductions == null ? Map.of() : Map.copyOf(baseReductions);
     return this;
+  }
+
+  public float getAttackRangeMelee() {
+    return attackRangeMelee;
+  }
+
+  public int getAttackDamageMelee() {
+    return attackDamageMelee;
+  }
+
+  public float getAttackCooldownMs() {
+    return attackCooldownMs;
+  }
+
+  public Actor withAttackCooldownMs(float attackCooldownMs) {
+    this.attackCooldownMs = attackCooldownMs;
+    return this;
+  }
+
+  public long getLastAttackTimeMs() {
+    return lastAttackTimeMs;
+  }
+
+  public Actor withAttackRangeMelee(float attackRangeMelee) {
+    this.attackRangeMelee = attackRangeMelee;
+    return this;
+  }
+
+  public Actor withAttackDamageMelee(int attackDamageMelee) {
+    this.attackDamageMelee = attackDamageMelee;
+    return this;
+  }
+
+  public boolean canBlock(long nowMs) {
+    return isAlive()
+        && nowMs >= blockCooldownUntilMs
+        && equipment.equippedBlockProfile().isPresent();
+  }
+
+  public boolean isBlocking() {
+    return isBlocking && isAlive() && equipment.equippedBlockProfile().isPresent();
+  }
+
+  public void stopBlocking() {
+    isBlocking = false;
+  }
+
+  public void raiseShield(long nowMs) {
+    if (isBlocking || !canBlock(nowMs)) {
+      return;
+    }
+    this.isBlocking = true;
+    this.blockRaisedAtMs = nowMs;
+  }
+
+  public void lowerShield(long nowMs, long recoveryMs) {
+    if (!this.isBlocking) {
+      return;
+    }
+    this.isBlocking = false;
+    this.blockCooldownUntilMs = Math.max(this.blockCooldownUntilMs, nowMs + recoveryMs);
+  }
+
+  public boolean isParrying(long nowMs) {
+    return isBlocking() && (nowMs - blockRaisedAtMs) <= PARRY_WINDOW_MS;
+  }
+
+  public float effectiveMoveSpeedMultiplier() {
+    if (!isBlocking()) {
+      return 1.0f;
+    }
+    return equipment.equippedBlockProfile()
+        .map(BlockProfile::moveSpeedMultiplier)
+        .orElse(1.0f);
+  }
+
+  public Inventory getInventory() {
+    return inventory;
+  }
+
+  public Actor withInventory(Inventory inventory) {
+    if (inventory != null) {
+      this.inventory = inventory;
+    }
+    return this;
+  }
+
+  public EquipmentLoadout getEquipment() {
+    return equipment;
+  }
+
+  public Actor withEquipment(EquipmentLoadout equipment) {
+    if (equipment != null) {
+      this.equipment = equipment;
+    }
+    return this;
+  }
+
+  public LootTable getLootTable() {
+    return lootTable;
+  }
+
+  public Actor withLootTable(LootTable lootTable) {
+    this.lootTable = lootTable;
+    return this;
+  }
+
+  public boolean hasDirtyInventory() {
+    return inventoryDirty;
   }
 
 }

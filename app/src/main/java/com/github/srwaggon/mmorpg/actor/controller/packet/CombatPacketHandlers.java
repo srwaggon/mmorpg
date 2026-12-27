@@ -2,6 +2,7 @@ package com.github.srwaggon.mmorpg.actor.controller.packet;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.net.Packet;
+import com.github.srwaggon.mmorpg.net.Packet.BlockInputPacket;
 import com.github.srwaggon.mmorpg.simulation.combat.MeleeResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.Projectile;
 import com.github.srwaggon.mmorpg.utility.Identities;
@@ -21,6 +22,7 @@ public class CombatPacketHandlers {
     builder
         .register(AttackInputPacket.class, invocation ->
             meleeResolver.meleeAttack(invocation.gameState(), invocation.actor(), invocation.packet().direction(), invocation.nowMs()))
+        .register(BlockInputPacket.class, new BlockInputPacketHandler())
         .register(RangedAttackInputPacket.class, invocation -> {
           Actor actor = invocation.actor();
           if (!actor.isAlive()) {

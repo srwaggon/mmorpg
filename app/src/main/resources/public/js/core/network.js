@@ -40,6 +40,10 @@ export class GameNetwork {
     this.#send({type: "ATTACK", direction});
   }
 
+  sendBlock(isBlocking) {
+    this.#send({type: "BLOCK", isBlocking: Boolean(isBlocking)});
+  }
+
   sendChat(rawText) {
     this.#send({type: "CHAT", rawText});
   }
