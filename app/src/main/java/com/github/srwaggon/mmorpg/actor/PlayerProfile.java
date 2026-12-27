@@ -3,7 +3,6 @@ package com.github.srwaggon.mmorpg.actor;
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
 import com.github.srwaggon.mmorpg.item.stack.SavedItemStack;
-import com.github.srwaggon.mmorpg.persistence.Identifiable;
 import com.github.srwaggon.mmorpg.simulation.combat.DamageType;
 import com.github.srwaggon.mmorpg.simulation.movement.MovementStyle;
 
@@ -13,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
-public class PlayerProfile implements Identifiable<String> {
+public class PlayerProfile {
 
   public static final int DEFAULT_SIZE = 24;
   public static final int DEFAULT_RENDER_SIZE = 32;
@@ -101,12 +100,10 @@ public class PlayerProfile implements Identifiable<String> {
     return COLORS[ThreadLocalRandom.current().nextInt(COLORS.length)];
   }
 
-  @Override
   public String getId() {
     return id;
   }
 
-  @Override
   public void setId(String id) {
     this.id = id;
   }
