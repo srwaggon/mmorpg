@@ -1,0 +1,38 @@
+{
+  "id": "magma-slime",
+  "name": "Magma Slime",
+  "width": 26.0,
+  "height": 26.0,
+  "color": "#f97316",
+  "spriteId": "slime_red",
+  "renderWidth": 34.0,
+  "renderHeight": 34.0,
+  "spriteAnchor": "BOTTOM_CENTER",
+  "factions": ["monster"],
+  "hitPointsMaximum": 28,
+  "respawnDelayMs": 15000,
+  "attackDamageMelee": 4,
+  "attackRangeMelee": 18.0,
+  "attackCooldownMs": 2200,
+  "moveSpeed": 20,
+  "movementStyle": "WALKING",
+  "baseDeflections": {
+    "PHYSICAL": 1
+  },
+  "baseResistances": {
+    "FIRE": 150,
+    "PHYSICAL": 50,
+    "FROST": -75
+  },
+  "baseReductions": {
+    "FIRE": 1
+  },
+  "lootTable": [
+    {
+      "itemId": "ember_ward_ring",
+      "dropChance": 0.2,
+      "minimumQuantity": 0,
+      "maximumQuantity": 1
+    }
+  ]
+}

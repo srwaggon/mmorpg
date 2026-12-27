@@ -10,9 +10,11 @@
     "RIGHT": "east-meadow"
   },
   "spawns": [
-    { "spawnId": "arena-slime-1", "templateId": "slime", "tileX": 6, "tileY": 8 },
-    { "spawnId": "arena-slime-2", "templateId": "slime", "tileX": 18, "tileY": 11 },
-    { "spawnId": "arena-girl-1", "templateId": "girl", "tileX": 11, "tileY": 18 }
+    { "spawnId" : "arena-slime-1", "templateId": "slime", "tileX": 6, "tileY": 8 },
+    { "spawnId" : "arena-slime-2", "templateId": "slime", "tileX": 18, "tileY": 11 },
+    { "spawnId" : "arena-girl-1", "templateId": "girl", "tileX": 11, "tileY": 18 },
+    { "spawnId" : "spawn-armored_skeleton-ebe61746", "templateId" : "armored_skeleton", "tileX" : 20, "tileY" : 3 },
+    { "spawnId" : "spawn-ember_wisp-604bcb21", "templateId" : "ember_wisp", "tileX" : 4, "tileY" : 13 }
   ],
   "rows": [
     "#########################",

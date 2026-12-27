@@ -1,0 +1,21 @@
+{
+  "id": "ember_ward_ring",
+  "displayName": "Ember Ward Ring",
+  "type": "ACCESSORY",
+  "spriteId": "ring_ruby",
+  "maximumStackSize": 1,
+  "equipmentSlot": "RING",
+  "weaponProfile": null,
+  "armorProfile": {
+    "deflections": {},
+    "resistances": {
+      "FIRE": 35
+    },
+    "reductions": {
+      "FIRE": 1
+    },
+    "broadSkillId": null,
+    "specificSkillId": null,
+    "defaultDurability": 100
+  }
+}

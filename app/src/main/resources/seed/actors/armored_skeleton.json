@@ -1,0 +1,47 @@
+{
+  "id": "armored_skeleton",
+  "name": "Armored Skeleton",
+  "width": 24.0,
+  "height": 24.0,
+  "color": "#cbd5e1",
+  "spriteId": "skeleton_warrior",
+  "renderWidth": 32.0,
+  "renderHeight": 32.0,
+  "spriteAnchor": "BOTTOM_CENTER",
+  "factions": ["monster"],
+  "hitPointsMaximum": 25,
+  "respawnDelayMs": 12000,
+  "attackDamageMelee": 4,
+  "attackRangeMelee": 22.0,
+  "attackCooldownMs": 1800,
+  "moveSpeed": 55,
+  "movementStyle": "WALKING",
+  "baseDeflections": {
+    "PHYSICAL": 1
+  },
+  "baseResistances": {
+    "PHYSICAL": 40,
+    "FROST": 50,
+    "NECROTIC": 80,
+    "POISON": 100,
+    "FIRE": -30,
+    "RADIANT": -60
+  },
+  "baseReductions": {
+    "PHYSICAL": 1
+  },
+  "lootTable": [
+    {
+      "itemId": "iron_breastplate",
+      "dropChance": 0.25,
+      "minimumQuantity": 1,
+      "maximumQuantity": 1
+    },
+    {
+      "itemId": "wooden_buckler",
+      "dropChance": 0.4,
+      "minimumQuantity": 1,
+      "maximumQuantity": 1
+    }
+  ]
+}

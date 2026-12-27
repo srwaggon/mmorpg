@@ -1,0 +1,43 @@
+{
+  "id": "forest-slime",
+  "name": "Forest Slime",
+  "width": 26.0,
+  "height": 26.0,
+  "color": "#22c55e",
+  "spriteId": "slime_green",
+  "renderWidth": 34.0,
+  "renderHeight": 34.0,
+  "spriteAnchor": "BOTTOM_CENTER",
+  "factions": ["monster"],
+  "hitPointsMaximum": 24,
+  "respawnDelayMs": 12000,
+  "attackDamageMelee": 3,
+  "attackRangeMelee": 18.0,
+  "attackCooldownMs": 2400,
+  "moveSpeed": 24,
+  "movementStyle": "WALKING",
+  "baseDeflections": {
+    "PHYSICAL": 1
+  },
+  "baseResistances": {
+    "PHYSICAL": 40,
+    "POISON": 80,
+    "FROST": 20,
+    "FIRE": -50
+  },
+  "baseReductions": {},
+  "lootTable": [
+    {
+      "itemId": "leather_tunic",
+      "dropChance": 0.25,
+      "minimumQuantity": 0,
+      "maximumQuantity": 1
+    },
+    {
+      "itemId": "minor_healing_salve",
+      "dropChance": 0.75,
+      "minimumQuantity": 1,
+      "maximumQuantity": 2
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "iron_breastplate",
+  "displayName": "Iron Breastplate",
+  "type": "ARMOR",
+  "spriteId": "iron_breastplate",
+  "maximumStackSize": 1,
+  "equipmentSlot": "CHEST",
+  "weaponProfile": null,
+  "armorProfile": {
+    "deflections": {
+      "PHYSICAL": 1
+    },
+    "resistances": {
+      "PHYSICAL": 45,
+      "FIRE": -15,
+      "LIGHTNING": -25
+    },
+    "reductions": {
+      "PHYSICAL": 1
+    },
+    "broadSkillId": "armor",
+    "specificSkillId": "heavy_armor",
+    "defaultDurability": 160
+  }
+}

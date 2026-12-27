@@ -1,6 +1,7 @@
 package com.github.srwaggon.mmorpg.item;
 
 public enum ItemType {
+  ACCESSORY,
   ARMOR,
   CLUTTER,
   CONSUMABLE,

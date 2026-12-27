@@ -1,0 +1,29 @@
+{
+  "id": "acid-slime",
+  "name": "Acid Slime",
+  "width": 22.0,
+  "height": 22.0,
+  "color": "#84cc16",
+  "spriteId": "slime_yellow",
+  "renderWidth": 30.0,
+  "renderHeight": 30.0,
+  "spriteAnchor": "BOTTOM_CENTER",
+  "factions": ["monster"],
+  "hitPointsMaximum": 18,
+  "respawnDelayMs": 12000,
+  "attackDamageMelee": 3,
+  "attackRangeMelee": 18.0,
+  "attackCooldownMs": 1800,
+  "moveSpeed": 34,
+  "movementStyle": "WALKING",
+  "baseDeflections": {},
+  "baseResistances": {
+    "ACID": 200,
+    "POISON": 120,
+    "PHYSICAL": 15,
+    "FROST": -40
+  },
+  "baseReductions": {
+    "ACID": 1
+  }
+}

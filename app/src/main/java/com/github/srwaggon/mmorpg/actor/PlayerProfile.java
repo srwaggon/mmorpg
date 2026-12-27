@@ -21,7 +21,7 @@ public class PlayerProfile implements Identifiable<String> {
   public static final String DEFAULT_SPAWN_MAP = "starter-arena";
   public static final float DEFAULT_SPAWN_X = 380f;
   public static final float DEFAULT_SPAWN_Y = 280f;
-  public static final int DEFAULT_MAX_HP = 10;
+  public static final int DEFAULT_MAX_HP = 20;
   public static final long DEFAULT_RESPAWN_DELAY_MS = 10000L;
   private static final String[] COLORS = {"#4ade80", "#60a5fa", "#f87171", "#fbbf24", "#c084fc"};
 
@@ -69,19 +69,22 @@ public class PlayerProfile implements Identifiable<String> {
     profile.setName(null);
     profile.setFactions(FactionMembership.of("player"));
 
+    profile.setSpawnMapId(DEFAULT_SPAWN_MAP);
+    profile.setSpawnX(DEFAULT_SPAWN_X);
+    profile.setSpawnY(DEFAULT_SPAWN_Y);
+    profile.setRespawnDelayMs(DEFAULT_RESPAWN_DELAY_MS);
+
     profile.setMapId(DEFAULT_SPAWN_MAP);
     profile.setX(DEFAULT_SPAWN_X);
     profile.setY(DEFAULT_SPAWN_Y);
     profile.setWidth(DEFAULT_SIZE);
     profile.setHeight(DEFAULT_SIZE);
 
-    profile.setSpawnMapId(DEFAULT_SPAWN_MAP);
-    profile.setSpawnX(DEFAULT_SPAWN_X);
-    profile.setSpawnY(DEFAULT_SPAWN_Y);
-    profile.setRespawnDelayMs(DEFAULT_RESPAWN_DELAY_MS);
-
-    profile.setHitPoints(DEFAULT_MAX_HP);
     profile.setHitPointsMaximum(DEFAULT_MAX_HP);
+    profile.setHitPoints(DEFAULT_MAX_HP);
+    profile.setBaseDeflections(Map.of());
+    profile.setBaseResistances(Map.of());
+    profile.setBaseReductions(Map.of());
 
     profile.setMoveSpeed(Actor.DEFAULT_MOVE_SPEED);
     profile.setMovementStyle(MovementStyle.WalkingMovement.INSTANCE);

@@ -1,0 +1,34 @@
+{
+  "id": "void-slime",
+  "name": "Void Slime",
+  "width": 24.0,
+  "height": 24.0,
+  "color": "#a855f7",
+  "spriteId": "slime_purple",
+  "renderWidth": 32.0,
+  "renderHeight": 32.0,
+  "spriteAnchor": "BOTTOM_CENTER",
+  "factions": ["monster"],
+  "hitPointsMaximum": 22,
+  "respawnDelayMs": 14000,
+  "attackDamageMelee": 4,
+  "attackRangeMelee": 20.0,
+  "attackCooldownMs": 2000,
+  "moveSpeed": 30,
+  "movementStyle": "WALKING",
+  "baseDeflections": {
+    "ARCANE": 1,
+    "ELDRITCH": 1
+  },
+  "baseResistances": {
+    "ARCANE": 80,
+    "ELDRITCH": 80,
+    "NECROTIC": 60,
+    "PSYCHIC": 50,
+    "PHYSICAL": -25,
+    "RADIANT": -60
+  },
+  "baseReductions": {
+    "NECROTIC": 1
+  }
+}

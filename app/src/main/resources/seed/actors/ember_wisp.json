@@ -1,0 +1,39 @@
+{
+  "id": "ember_wisp",
+  "name": "Ember Wisp",
+  "width": 20.0,
+  "height": 20.0,
+  "color": "#f97316",
+  "spriteId": "fire_elemental",
+  "renderWidth": 28.0,
+  "renderHeight": 28.0,
+  "spriteAnchor": "BOTTOM_CENTER",
+  "factions": ["monster"],
+  "hitPointsMaximum": 16,
+  "respawnDelayMs": 10000,
+  "attackDamageMelee": 3,
+  "attackRangeMelee": 20.0,
+  "attackCooldownMs": 1500,
+  "moveSpeed": 75,
+  "movementStyle": "WALKING",
+  "baseDeflections": {
+    "FIRE": 2
+  },
+  "baseResistances": {
+    "FIRE": 150,
+    "LIGHTNING": 25,
+    "PHYSICAL": -20,
+    "FROST": -60
+  },
+  "baseReductions": {
+    "FIRE": 1
+  },
+  "lootTable": [
+    {
+      "itemId": "ember_ward_ring",
+      "dropChance": 0.3,
+      "minimumQuantity": 1,
+      "maximumQuantity": 1
+    }
+  ]
+}

@@ -8,46 +8,34 @@
   "renderWidth": 32.0,
   "renderHeight": 32.0,
   "spriteAnchor": "BOTTOM_CENTER",
-  "factions": [
-    "monster"
-  ],
-  "hitPointsMaximum": 10000,
+  "factions": ["monster"],
+  "hitPointsMaximum": 14,
   "respawnDelayMs": 10000,
-  "attackDamageMelee": 1,
+  "attackDamageMelee": 2,
   "attackRangeMelee": 16,
-  "attackCooldownMs": 3000,
-  "moveSpeed": 10,
+  "attackCooldownMs": 2800,
+  "moveSpeed": 18,
   "movementStyle": "WALKING",
+  "baseDeflections": {},
   "baseResistances": {
-    "PHYSICAL": 200,
-    "FROST": 50,
-    "FIRE": -40,
+    "PHYSICAL": 25,
+    "FROST": 40,
+    "FIRE": -35,
     "LIGHTNING": -25
   },
+  "baseReductions": {},
   "lootTable": [
     {
       "itemId": "rusty_dagger",
-      "dropChance": 1.0,
-      "minimumQuantity": 1,
-      "maximumQuantity": 1
-    },
-    {
-      "itemId": "minor_healing_salve",
-      "dropChance": 0.5,
+      "dropChance": 0.4,
       "minimumQuantity": 0,
       "maximumQuantity": 1
     },
     {
       "itemId": "minor_healing_salve",
-      "dropChance": 0.5,
+      "dropChance": 0.6,
       "minimumQuantity": 0,
-      "maximumQuantity": 1
-    },
-    {
-      "itemId": "minor_healing_salve",
-      "dropChance": 0.5,
-      "minimumQuantity": 0,
-      "maximumQuantity": 1
+      "maximumQuantity": 2
     }
   ]
 }

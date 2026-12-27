@@ -1,0 +1,23 @@
+{
+  "id": "wooden_buckler",
+  "displayName": "Wooden Buckler",
+  "type": "ARMOR",
+  "spriteId": "wooden_buckler",
+  "maximumStackSize": 1,
+  "equipmentSlot": "HAND_OFF",
+  "weaponProfile": null,
+  "armorProfile": {
+    "deflections": {
+      "PHYSICAL": 1
+    },
+    "resistances": {
+      "PHYSICAL": 15,
+      "LIGHTNING": 20,
+      "FIRE": -20
+    },
+    "reductions": {},
+    "broadSkillId": "armor",
+    "specificSkillId": "shields",
+    "defaultDurability": 80
+  }
+}
