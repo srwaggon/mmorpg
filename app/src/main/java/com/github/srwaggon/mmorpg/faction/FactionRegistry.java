@@ -13,13 +13,13 @@ public class FactionRegistry {
   public FactionRegistry(Repository<Faction, String> factionRepository) {
     this.factionRepository = factionRepository;
     for (Faction faction : factionRepository.findAll()) {
-      factionsById.put(faction.getId(), faction);
+      factionsById.put(faction.id(), faction);
     }
   }
 
   public void registerOrUpdate(Faction faction) {
     factionRepository.save(faction);
-    factionsById.put(faction.getId(), faction);
+    factionsById.put(faction.id(), faction);
   }
 
   public boolean isAllowedToHurt(FactionMembership source, FactionMembership target) {
@@ -32,7 +32,7 @@ public class FactionRegistry {
 
   public boolean isAllowedToHurt(String sourceFactionId, String targetFactionId) {
     Faction source  = factionsById.get(sourceFactionId);
-    return source != null && source.getHostileFactionIds().contains(targetFactionId);
+    return source != null && source.hostileFactionIds().contains(targetFactionId);
   }
 
   public Collection<Faction> all() {

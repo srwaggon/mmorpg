@@ -103,7 +103,7 @@ public class Main {
     JsonRepository<ActorTemplate, String> actorTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, ActorTemplate.class, ActorTemplate::getId);
     seedLoader.seedIfEmpty(actorTemplateRepository, ActorTemplate.class, "/seed/actors");
 
-    JsonRepository<Faction, String> factionRepository = new JsonRepository<>(objectMapper, dataDirectory, Faction.class, Faction::getId);
+    JsonRepository<Faction, String> factionRepository = new JsonRepository<>(objectMapper, dataDirectory, Faction.class, Faction::id);
     seedLoader.seedIfEmpty(factionRepository, Faction.class, "/seed/factions");
     FactionRegistry factionRegistry = new FactionRegistry(factionRepository);
 
