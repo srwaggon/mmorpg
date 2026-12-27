@@ -20,7 +20,7 @@
       "height": 1.0,
       "renderWidth": 32.0,
       "renderHeight": 32.0,
-      "requiredAmmunitionId": "wooden_arrow"
+      "requiredAmmunitionType": "ARROW"
     }
   }
 }

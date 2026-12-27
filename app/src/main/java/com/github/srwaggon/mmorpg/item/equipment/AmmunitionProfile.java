@@ -4,6 +4,7 @@ import com.github.srwaggon.mmorpg.simulation.combat.DamageType;
 import jakarta.annotation.Nullable;
 
 public record AmmunitionProfile(
+    @Nullable AmmunitionType ammunitionType,
     int bonusDamage,
     @Nullable DamageType damageTypeOverride,
     @Nullable String spriteIdOverride,

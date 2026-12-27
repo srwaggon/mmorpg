@@ -1,6 +1,6 @@
 package com.github.srwaggon.mmorpg.item.equipment;
 
-import jakarta.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public record ProjectileProfile(
     String spriteId,
@@ -9,7 +9,7 @@ public record ProjectileProfile(
     float height,
     float renderWidth,
     float renderHeight,
-    @Nullable String requiredAmmunitionId
+    @Nullable AmmunitionType requiredAmmunitionType
 ) {
   public ProjectileProfile {
     if (spriteId == null || spriteId.isBlank()) {

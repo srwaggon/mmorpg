@@ -1,0 +1,15 @@
+{
+  "id": "stone_bullet",
+  "displayName": "Stone Bullet",
+  "type": "AMMUNITION",
+  "spriteId": "bullet",
+  "maximumStackSize": 50,
+  "equipmentSlot": "AMMUNITION",
+  "ammunitionProfile": {
+    "ammunitionType": "BULLET",
+    "bonusDamage": 0,
+    "damageTypeOverride": null,
+    "spriteIdOverride": null,
+    "speedMultiplier": 1.0
+  }
+}

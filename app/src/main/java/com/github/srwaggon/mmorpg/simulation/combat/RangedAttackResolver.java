@@ -4,6 +4,7 @@ import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.actor.controller.packet.AttackResolver;
 import com.github.srwaggon.mmorpg.item.ItemDefinition;
 import com.github.srwaggon.mmorpg.item.equipment.AmmunitionProfile;
+import com.github.srwaggon.mmorpg.item.equipment.AmmunitionType;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
 import com.github.srwaggon.mmorpg.item.equipment.ProjectileProfile;
 import com.github.srwaggon.mmorpg.item.equipment.WeaponProfile;
@@ -50,7 +51,7 @@ public class RangedAttackResolver implements AttackResolver {
     }
 
     ProjectileProfile projectileProfile = weaponOptional.get().projectileProfile();
-    Optional<AmmunitionProfile> ammoProfile = resolveAndConsumeAmmunition(attacker, projectileProfile.requiredAmmunitionId());
+    Optional<AmmunitionProfile> ammoProfile = resolveAndConsumeAmmunition(attacker, projectileProfile.requiredAmmunitionType());
     if (requiresAmmunition(projectileProfile) && ammoProfile.isEmpty()) {
       return;
     }
@@ -97,26 +98,51 @@ public class RangedAttackResolver implements AttackResolver {
   }
 
   private boolean requiresAmmunition(ProjectileProfile projectileProfile) {
-    return projectileProfile.requiredAmmunitionId() != null
-        && !projectileProfile.requiredAmmunitionId().isBlank();
+    return projectileProfile.requiredAmmunitionType() != null;
   }
 
-  private Optional<AmmunitionProfile> resolveAndConsumeAmmunition(Actor attacker, String requiredAmmunitionId) {
-    if (requiredAmmunitionId == null || requiredAmmunitionId.isBlank()) {
+  private Optional<AmmunitionProfile> resolveAndConsumeAmmunition(Actor attacker, AmmunitionType requiredAmmunitionType) {
+    if (requiredAmmunitionType == null) {
       return Optional.empty();
     }
     Optional<ItemStack> ammoSlot = attacker.getEquipment().itemInSlot(EquipmentSlot.AMMUNITION);
-    if (ammoSlot.isEmpty() || !ammoSlot.get().item().id().equals(requiredAmmunitionId)) {
+    if (!matchesAmmunitionType(ammoSlot, requiredAmmunitionType)) {
+      if (!attacker.getEquipment().equipMatchingAmmunition(requiredAmmunitionType)) {
       return Optional.empty();
     }
+      ammoSlot = attacker.getEquipment().itemInSlot(EquipmentSlot.AMMUNITION);
+    }
+
+    if (!matchesAmmunitionType(ammoSlot, requiredAmmunitionType)) {
+      return Optional.empty();
+    }
+
     ItemDefinition ammoDefinition = ammoSlot.get().item();
     if (!attacker.getEquipment().consumeEquipped(EquipmentSlot.AMMUNITION, attacker.inventory, 1)) {
       return Optional.empty();
     }
+
+    if (attacker.getEquipment().itemInSlot(EquipmentSlot.AMMUNITION).isEmpty()) {
+      attacker.getEquipment().equipMatchingAmmunition(requiredAmmunitionType);
+    }
+
     attacker.inventoryDirty = true;
     AmmunitionProfile profile = ammoDefinition.ammunitionProfile() != null
         ? ammoDefinition.ammunitionProfile()
-        : new AmmunitionProfile(0, null, null, 1.0f);
+        : new AmmunitionProfile(requiredAmmunitionType, 0, null, null, 1.0f);
     return Optional.of(profile);
   }
+
+  private boolean matchesAmmunitionType(
+      Optional<ItemStack> ammoSlot,
+      AmmunitionType requiredAmmunitionType
+  ) {
+    return ammoSlot
+        .map(ItemStack::item)
+        .map(ItemDefinition::ammunitionProfile)
+        .map(AmmunitionProfile::ammunitionType)
+        .filter(type -> type == requiredAmmunitionType)
+        .isPresent();
+  }
+
 }

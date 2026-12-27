@@ -125,4 +125,27 @@ public class InPlaceEquipmentLoadout implements EquipmentLoadout {
     return true;
   }
 
+  @Override
+  public boolean equipMatchingAmmunition(AmmunitionType requiredType) {
+    if (requiredType == null) {
+      return false;
+    }
+    for (int slotIndex = 0; slotIndex < inventory.capacity(); slotIndex++) {
+      Optional<ItemStack> candidateOptional = inventory.itemAt(slotIndex);
+      if (candidateOptional.isEmpty()) {
+        continue;
+      }
+      ItemStack candidate = candidateOptional.get();
+      if (candidate.item().equipmentSlot() != EquipmentSlot.AMMUNITION) {
+        continue;
+      }
+      AmmunitionProfile profile = candidate.item().ammunitionProfile();
+      if (profile != null && profile.ammunitionType() == requiredType) {
+        bagSlotByEquipmentSlot.put(EquipmentSlot.AMMUNITION, slotIndex);
+        return true;
+      }
+    }
+    return false;
+  }
+
 }

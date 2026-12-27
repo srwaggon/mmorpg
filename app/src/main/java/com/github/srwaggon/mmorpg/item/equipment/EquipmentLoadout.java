@@ -85,4 +85,8 @@ public interface EquipmentLoadout {
   default boolean consumeEquipped(EquipmentSlot slot, Inventory inventory, int quantity) {
     return false;
   }
+
+  default boolean equipMatchingAmmunition(AmmunitionType requiredType) {
+    return false;
+  }
 }

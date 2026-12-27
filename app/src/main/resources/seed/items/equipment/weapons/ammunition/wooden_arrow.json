@@ -6,6 +6,7 @@
   "maximumStackSize": 50,
   "equipmentSlot": "AMMUNITION",
   "ammunitionProfile": {
+    "ammunitionType": "ARROW",
     "bonusDamage": 0,
     "damageTypeOverride": null,
     "spriteIdOverride": null,
