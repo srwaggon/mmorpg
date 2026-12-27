@@ -4,6 +4,7 @@ const DIRECTION_CYCLE_MS = 650;
 export class SpriteRegistry {
   constructor() {
     this.imagesBySheet = new Map();
+    this.pathsBySheet = new Map();
     this.spritesById = new Map();
   }
 
@@ -18,8 +19,12 @@ export class SpriteRegistry {
     const sheetEntries = Object.entries(manifest.sheets || {});
 
     await Promise.all(
-      sheetEntries.map(([sheetName, imagePath]) => this.#loadSheetImage(sheetName, imagePath))
+        sheetEntries.map(([sheetName, imagePath]) => {
+          this.pathsBySheet.set(sheetName, imagePath);
+          return this.#loadSheetImage(sheetName, imagePath);
+        })
     );
+
 
     for (const [spriteId, definition] of Object.entries(manifest.sprites || {})) {
       this.spritesById.set(spriteId, definition);
@@ -57,6 +62,7 @@ export class SpriteRegistry {
 
     return Array.from(grouped.entries()).map(([sheetName, sprites]) => ({
       sheetName,
+      sheetPath: this.pathsBySheet.get(sheetName) ?? "",
       sprites,
     }));
   }

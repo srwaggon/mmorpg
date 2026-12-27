@@ -1,13 +1,39 @@
 import {LAYER_TARGETS, TOOL_MODES} from "./tileBrush.js";
 
 const DIRECTIONAL_OR_WALK_SUFFIX = /_(WALK|UP|DOWN|LEFT|RIGHT)(_|$)/;
+const SHEETS_PREFIX = "assets/sheets/";
+
+function extractDirectorySegments(sheetPath) {
+  if (!sheetPath) {
+    return [];
+  }
+  const normalized = sheetPath.replace(/\\/g, "/");
+  const withoutPrefix = normalized.startsWith(SHEETS_PREFIX)
+      ? normalized.slice(SHEETS_PREFIX.length)
+      : normalized;
+  const parts = withoutPrefix.split("/").filter(Boolean);
+  return parts.length > 1 ? parts.slice(0, -1) : [];
+}
+
+function matchesPrefix(segments, prefixSegments) {
+  if (prefixSegments.length > segments.length) {
+    return false;
+  }
+  for (let index = 0; index < prefixSegments.length; index++) {
+    if (segments[index] !== prefixSegments[index]) {
+      return false;
+    }
+  }
+  return true;
+}
 
 export class SpriteGridPanel {
   constructor(spriteRegistry, editorState) {
     this.spriteRegistry = spriteRegistry;
     this.state = editorState;
     this.sheets = [];
-    this.selectedSheetIndex = -1;
+    this.selectedSegments = [];
+    this.selectedSheetName = "";
 
     this.root = document.createElement("div");
     this.root.className = "sprite-palette-section sprite-palette-section--grow";
@@ -24,12 +50,32 @@ export class SpriteGridPanel {
   #buildDom() {
     const header = document.createElement("div");
     header.className = "sprite-palette-header";
-    header.textContent = "SPRITE PALETTE";
+
+    const title = document.createElement("span");
+    title.textContent = "SPRITE PALETTE";
+
+    this.resetButton = document.createElement("button");
+    this.resetButton.type = "button";
+    this.resetButton.className = "sprite-palette-link-btn";
+    this.resetButton.textContent = "Reset";
+    this.resetButton.title = "Clear folder and sheet filters";
+    this.resetButton.addEventListener("click", () => {
+      this.selectedSegments = [];
+      this.selectedSheetName = "";
+      this.#rebuildFilterControls();
+      this.resetButton.blur();
+    });
+
+    header.append(title, this.resetButton);
+
+    this.directorySelectsContainer = document.createElement("div");
+    this.directorySelectsContainer.className = "sprite-palette-section";
 
     this.sheetSelect = document.createElement("select");
     this.sheetSelect.className = "sprite-palette-select";
     this.sheetSelect.addEventListener("change", () => {
-      this.selectedSheetIndex = Number(this.sheetSelect.value);
+      this.selectedSheetName = this.sheetSelect.value;
+      this.#syncResetVisibility();
       this.#renderGrid();
       this.sheetSelect.blur();
     });
@@ -37,34 +83,120 @@ export class SpriteGridPanel {
     this.grid = document.createElement("div");
     this.grid.className = "sprite-palette-grid";
 
-    this.root.append(header, this.sheetSelect, this.grid);
+    this.root.append(header, this.directorySelectsContainer, this.sheetSelect, this.grid);
   }
 
   refresh() {
     this.sheets = this.spriteRegistry
         .getSheetsWithSprites()
-        .map(({sheetName, sprites}) => ({
+        .map(({sheetName, sheetPath, sprites}) => ({
           sheetName,
+          directorySegments: extractDirectorySegments(sheetPath),
           sprites: sprites.filter(({spriteId}) => !DIRECTIONAL_OR_WALK_SUFFIX.test(spriteId)),
         }))
         .filter((sheet) => sheet.sprites.length > 0);
 
+    this.selectedSegments = [];
+    this.selectedSheetName = "";
+    this.#rebuildFilterControls();
+  }
+
+  #rebuildFilterControls() {
+    this.#renderDirectorySelects();
+    this.#renderSheetSelect();
+    this.#syncResetVisibility();
+    this.#renderGrid();
+  }
+
+  #syncResetVisibility() {
+    this.resetButton.hidden = this.selectedSegments.length === 0 && this.selectedSheetName === "";
+  }
+
+  #collectChildFoldersAtDepth(prefixSegments) {
+    const depth = prefixSegments.length;
+    const folderNames = new Set();
+
+    for (const sheet of this.sheets) {
+      if (sheet.directorySegments.length > depth && matchesPrefix(sheet.directorySegments, prefixSegments)) {
+        folderNames.add(sheet.directorySegments[depth]);
+      }
+    }
+
+    return Array.from(folderNames).sort((first, second) => first.localeCompare(second));
+  }
+
+  #renderDirectorySelects() {
+    this.directorySelectsContainer.innerHTML = "";
+
+    for (let depth = 0; depth <= this.selectedSegments.length; depth++) {
+      const prefixSegments = this.selectedSegments.slice(0, depth);
+      const childFolders = this.#collectChildFoldersAtDepth(prefixSegments);
+
+      if (childFolders.length === 0) {
+        break;
+      }
+
+      const select = document.createElement("select");
+      select.className = "sprite-palette-select";
+
+      const allOption = document.createElement("option");
+      allOption.value = "";
+      allOption.textContent = depth === 0
+          ? "All Folders"
+          : `All in ${prefixSegments[depth - 1]}`;
+      select.appendChild(allOption);
+
+      for (const folderName of childFolders) {
+        const option = document.createElement("option");
+        option.value = folderName;
+        option.textContent = folderName;
+        select.appendChild(option);
+      }
+
+      select.value = this.selectedSegments[depth] ?? "";
+      select.addEventListener("change", () => {
+        const chosenFolder = select.value;
+        this.selectedSegments = chosenFolder
+            ? [...this.selectedSegments.slice(0, depth), chosenFolder]
+            : this.selectedSegments.slice(0, depth);
+        this.selectedSheetName = "";
+        this.#rebuildFilterControls();
+        select.blur();
+      });
+
+      this.directorySelectsContainer.appendChild(select);
+    }
+  }
+
+  #getDirectoryFilteredSheets() {
+    return this.sheets.filter((sheet) =>
+        matchesPrefix(sheet.directorySegments, this.selectedSegments)
+    );
+  }
+
+  #renderSheetSelect() {
+    const matchingSheets = this.#getDirectoryFilteredSheets();
+    const totalSpritesCount = matchingSheets.reduce((sum, sheet) => sum + sheet.sprites.length, 0);
+
     this.sheetSelect.innerHTML = "";
+
     const allOption = document.createElement("option");
-    allOption.value = "-1";
-    allOption.textContent = "All Sheets";
+    allOption.value = "";
+    allOption.textContent = `All Sheets (${totalSpritesCount})`;
     this.sheetSelect.appendChild(allOption);
 
-    this.sheets.forEach((sheet, index) => {
+    for (const sheet of matchingSheets) {
       const option = document.createElement("option");
-      option.value = String(index);
+      option.value = sheet.sheetName;
       option.textContent = `${sheet.sheetName} (${sheet.sprites.length})`;
       this.sheetSelect.appendChild(option);
-    });
+    }
 
-    this.selectedSheetIndex = -1;
-    this.sheetSelect.value = "-1";
-    this.#renderGrid();
+    const stillExists = matchingSheets.some((sheet) => sheet.sheetName === this.selectedSheetName);
+    if (!stillExists) {
+      this.selectedSheetName = "";
+    }
+    this.sheetSelect.value = this.selectedSheetName;
   }
 
   #syncFromState(state) {
@@ -81,9 +213,10 @@ export class SpriteGridPanel {
     this.grid.innerHTML = "";
     this.thumbnailEntries = [];
 
-    const visibleSprites = this.selectedSheetIndex === -1
-        ? this.sheets.flatMap((sheet) => sheet.sprites)
-        : (this.sheets[this.selectedSheetIndex]?.sprites ?? []);
+    const matchingSheets = this.#getDirectoryFilteredSheets();
+    const visibleSprites = this.selectedSheetName === ""
+        ? matchingSheets.flatMap((sheet) => sheet.sprites)
+        : (matchingSheets.find((sheet) => sheet.sheetName === this.selectedSheetName)?.sprites ?? []);
 
     for (const {spriteId} of visibleSprites) {
       const button = document.createElement("button");
@@ -123,5 +256,4 @@ export class SpriteGridPanel {
       this.spriteRegistry.renderThumbnail(thumb, spriteId, {nowMs});
     }
   }
-
 }
