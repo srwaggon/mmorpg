@@ -138,7 +138,7 @@ public class Main {
     WarpTileSystem warpTileSystem = new WarpTileSystem(teleportService);
     RespawnSystem respawnSystem = new RespawnSystem(teleportService);
 
-    JsonRepository<ChatChannel, String> chatChannelRepository = new JsonRepository<>(objectMapper, dataDirectory, ChatChannel.class, ChatChannel::getId);
+    JsonRepository<ChatChannel, String> chatChannelRepository = new JsonRepository<>(objectMapper, dataDirectory, ChatChannel.class, ChatChannel::id);
     seedLoader.seedIfEmpty(chatChannelRepository, ChatChannel.class, "/seed/chat");
     ChatService chatService = new ChatService(chatChannelRepository.findAll());
     CommandChain commandChain = new CommandChain(List.of(

@@ -26,7 +26,7 @@ public class ChatService {
   ) {
     this.channels = channelDefinitions.stream()
         .sorted(Comparator.comparingInt((ChatChannel def) ->
-            def.getCommandPrefix() == null ? 0 : def.getCommandPrefix().length()).reversed())
+            def.commandPrefix() == null ? 0 : def.commandPrefix().length()).reversed())
         .toList();
 
     this.defaultChannel = findById("SAY");
@@ -50,12 +50,12 @@ public class ChatService {
         : body;
 
     var packet = new ChatMessagePacket(
-        channel.getId(),
+        channel.id(),
         speaker.id,
         speaker.name,
-        channel.getColorHex(),
+        channel.colorHex(),
         sanitized,
-        channel.isShowSpeechBubble()
+        channel.showSpeechBubble()
     );
 
     Set<String> recipientIds = resolveListeners(gameState, speaker, channel).stream()
@@ -69,7 +69,7 @@ public class ChatService {
     if (recipient == null || text == null || text.isBlank()) {
       return;
     }
-    String colorHex = systemChannel != null ? systemChannel.getColorHex() : "#fbbf24";
+    String colorHex = systemChannel != null ? systemChannel.colorHex() : "#fbbf24";
     ChatMessagePacket packet = new ChatMessagePacket(
         "SYSTEM",
         "system",
@@ -84,10 +84,10 @@ public class ChatService {
 
   public void broadcastSystem(GameState gameState, String message) {
     var packet = new ChatMessagePacket(
-        systemChannel.getId(),
+        systemChannel.id(),
         "SYSTEM",
         "System",
-        systemChannel.getColorHex(),
+        systemChannel.colorHex(),
         message,
         false
     );
@@ -99,7 +99,7 @@ public class ChatService {
   }
 
   private List<Actor> resolveListeners(GameState gameState, Actor speaker, ChatChannel channel) {
-    return switch (channel.getScope()) {
+    return switch (channel.scope()) {
       case GLOBAL -> List.copyOf(gameState.actors());
       case MAP -> gameState.actors().stream()
           .filter(actor -> Objects.equals(actor.mapId, speaker.mapId))
@@ -117,7 +117,7 @@ public class ChatService {
       }
       case PROXIMITY -> gameState.actors().stream()
           .filter(actor -> Objects.equals(actor.mapId, speaker.mapId))
-          .filter(actor -> speaker.distance(actor) <= channel.getRangePixels())
+          .filter(actor -> speaker.distance(actor) <= channel.rangePixels())
           .toList();
     };
   }
@@ -125,7 +125,7 @@ public class ChatService {
   private ChatChannel resolveChannel(String input) {
     String lower = input.toLowerCase();
     for (ChatChannel channel : channels) {
-      String prefix = channel.getCommandPrefix();
+      String prefix = channel.commandPrefix();
       if (matchesPrefix(prefix, lower)) {
         return channel;
       }
@@ -134,7 +134,7 @@ public class ChatService {
   }
 
   private String stripPrefix(String input, ChatChannel channel) {
-    String prefix = channel.getCommandPrefix();
+    String prefix = channel.commandPrefix();
     if (matchesPrefix(prefix, input.toLowerCase())) {
       return input.substring(prefix.length()).trim();
     }
@@ -143,7 +143,7 @@ public class ChatService {
 
   private ChatChannel findById(String id) {
     return channels.stream()
-        .filter(channel -> id.equals(channel.getId()))
+        .filter(channel -> id.equals(channel.id()))
         .findFirst()
         .orElseThrow(() -> new IllegalStateException("Missing required chat channel seed: " + id));
   }
