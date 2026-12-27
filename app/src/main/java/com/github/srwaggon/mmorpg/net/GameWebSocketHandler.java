@@ -88,7 +88,7 @@ public class GameWebSocketHandler implements Broadcaster {
         List<ActorTemplateSummaryPacket> templates = actorTemplateRepository.findAll().stream()
             .map((ActorTemplate template) -> ActorTemplateSummaryPacket.from(
                 template,
-                actorTemplateRepository.relativeDirectoryOf(template.getId())
+                actorTemplateRepository.relativeDirectoryOf(template.id())
             ))
             .toList();
         sendPacket(context, new WelcomePacket(player.id, templates));

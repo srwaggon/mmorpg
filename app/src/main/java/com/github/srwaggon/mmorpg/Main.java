@@ -100,7 +100,7 @@ public class Main {
     SpriteManifestService spriteManifestService = new SpriteManifestService(objectMapper, config.isDev());
     spriteManifestService.getManifest(false);
 
-    JsonRepository<ActorTemplate, String> actorTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, ActorTemplate.class, ActorTemplate::getId);
+    JsonRepository<ActorTemplate, String> actorTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, ActorTemplate.class, ActorTemplate::id);
     seedLoader.seedIfEmpty(actorTemplateRepository, ActorTemplate.class, "/seed/actors");
 
     JsonRepository<Faction, String> factionRepository = new JsonRepository<>(objectMapper, dataDirectory, Faction.class, Faction::id);

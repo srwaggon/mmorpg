@@ -20,8 +20,8 @@ public class ActorFactory {
   }
 
   public Actor createFromTemplate(ActorTemplate template, ActorSpawn actorSpawn, String mapId) {
-    float spawnPixelX = actorSpawn.tileX() * TileMap.TILE_SIZE + (TileMap.TILE_SIZE - template.getWidth()) / 2f;
-    float spawnPixelY = actorSpawn.tileY() * TileMap.TILE_SIZE + (TileMap.TILE_SIZE - template.getHeight()) / 2f;
+    float spawnPixelX = actorSpawn.tileX() * TileMap.TILE_SIZE + (TileMap.TILE_SIZE - template.width()) / 2f;
+    float spawnPixelY = actorSpawn.tileY() * TileMap.TILE_SIZE + (TileMap.TILE_SIZE - template.height()) / 2f;
     String resolvedName = resolveActorName(template, actorSpawn);
 
 
@@ -33,59 +33,59 @@ public class ActorFactory {
     return new Actor()
         .withId(actorSpawn.spawnId())
         .withName(resolvedName)
-        .withFactions(template.getFactions())
+        .withFactions(template.factions())
         .withController(aiController)
 
         .withSpawnMapId(mapId)
         .withSpawnX(spawnPixelX)
         .withSpawnY(spawnPixelY)
-        .withRespawnDelayMs(template.getRespawnDelayMs())
+        .withRespawnDelayMs(template.respawnDelayMs())
 
         .withMapId(mapId)
         .withX(spawnPixelX)
         .withY(spawnPixelY)
 
-        .withHeight(template.getHeight())
-        .withWidth(template.getWidth())
+        .withHeight(template.height())
+        .withWidth(template.width())
 
-        .withMoveSpeed(template.getMoveSpeed() > 0f ? template.getMoveSpeed() : Actor.DEFAULT_MOVE_SPEED)
-        .withMovementStyle(template.getMovementStyle())
+        .withMoveSpeed(template.moveSpeed() > 0f ? template.moveSpeed() : Actor.DEFAULT_MOVE_SPEED)
+        .withMovementStyle(template.movementStyle())
 
-        .withAttackCooldownMs(template.getAttackCooldownMs())
-        .withAttackDamageMelee(template.getAttackDamageMelee())
-        .withAttackRangeMelee(template.getAttackRangeMelee())
+        .withAttackCooldownMs(template.attackCooldownMs())
+        .withAttackDamageMelee(template.attackDamageMelee())
+        .withAttackRangeMelee(template.attackRangeMelee())
 
-        .withHitPointsMaximum(template.getHitPointsMaximum())
-        .withHitPoints(template.getHitPointsMaximum())
-        .withBaseDeflections(template.getBaseDeflections())
-        .withBaseResistances(template.getBaseResistances())
-        .withBaseReductions(template.getBaseReductions())
+        .withHitPointsMaximum(template.hitPointsMaximum())
+        .withHitPoints(template.hitPointsMaximum())
+        .withBaseDeflections(template.baseDeflections())
+        .withBaseResistances(template.baseResistances())
+        .withBaseReductions(template.baseReductions())
 
-        .withLootTable(new LootTable(template.getLootTable()))
+        .withLootTable(new LootTable(template.lootTable()))
 
         .withRenderHeight(getEffectiveRenderHeight(template))
         .withRenderWidth(getEffectiveRenderWidth(template))
-        .withSpriteId(template.getSpriteId())
-        .withSpriteAnchor(template.getSpriteAnchor())
-        .withColor(template.getColor())
+        .withSpriteId(template.spriteId())
+        .withSpriteAnchor(template.spriteAnchor())
+        .withColor(template.color())
         ;
   }
 
   private static String resolveActorName(ActorTemplate template, ActorSpawn actorSpawn) {
     String override = actorSpawn.nameOverride();
-    return (override != null && !override.isBlank()) ? override.trim() : template.getName();
+    return (override != null && !override.isBlank()) ? override.trim() : template.name();
   }
 
 
   private static float getEffectiveRenderWidth(ActorTemplate template) {
-    return template.getRenderWidth() > 0f
-        ? template.getRenderWidth()
-        : template.getWidth();
+    return template.renderWidth() > 0f
+        ? template.renderWidth()
+        : template.width();
   }
 
   private static float getEffectiveRenderHeight(ActorTemplate template) {
-    return template.getRenderHeight() > 0f
-        ? template.getRenderHeight()
-        : template.getHeight();
+    return template.renderHeight() > 0f
+        ? template.renderHeight()
+        : template.height();
   }
 }

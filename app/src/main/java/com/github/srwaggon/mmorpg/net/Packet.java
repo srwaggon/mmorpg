@@ -109,19 +109,19 @@ public sealed interface Packet {
       int renderHeight
   ) {
     public static ActorTemplateSummaryPacket from(ActorTemplate template, String categoryPath) {
-      Set<String> factionIds = template.getFactions() != null
-          ? template.getFactions().factionIds()
+      Set<String> factionIds = template.factions() != null
+          ? template.factions().factionIds()
           : Set.of();
-      int width = Math.round(template.getRenderWidth() > 0f ? template.getRenderWidth() : template.getWidth());
-      int height = Math.round(template.getRenderHeight() > 0f ? template.getRenderHeight() : template.getHeight());
+      int width = Math.round(template.renderWidth() > 0f ? template.renderWidth() : template.width());
+      int height = Math.round(template.renderHeight() > 0f ? template.renderHeight() : template.height());
       return new ActorTemplateSummaryPacket(
-          template.getId(),
-          template.getName(),
+          template.id(),
+          template.name(),
           categoryPath == null ? "" : categoryPath,
           factionIds,
-          template.getRespawnDelayMs(),
-          template.getSpriteId(),
-          template.getColor(),
+          template.respawnDelayMs(),
+          template.spriteId(),
+          template.color(),
           width,
           height
       );
