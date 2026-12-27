@@ -2,6 +2,7 @@ package com.github.srwaggon.mmorpg.item;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
+import com.github.srwaggon.mmorpg.item.ground.GroundItem;
 import com.github.srwaggon.mmorpg.item.stack.ItemStack;
 import com.github.srwaggon.mmorpg.utility.Identities;
 import com.github.srwaggon.mmorpg.world.GameState;

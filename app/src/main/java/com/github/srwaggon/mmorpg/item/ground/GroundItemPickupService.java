@@ -1,4 +1,4 @@
-package com.github.srwaggon.mmorpg.item;
+package com.github.srwaggon.mmorpg.item.ground;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.item.stack.ItemStack;

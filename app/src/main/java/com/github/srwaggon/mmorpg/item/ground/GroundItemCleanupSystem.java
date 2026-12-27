@@ -1,4 +1,4 @@
-package com.github.srwaggon.mmorpg.item;
+package com.github.srwaggon.mmorpg.item.ground;
 
 import com.github.srwaggon.mmorpg.simulation.time.TickTask;
 import com.github.srwaggon.mmorpg.world.GameState;
