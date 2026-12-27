@@ -33,8 +33,16 @@ export class EffectManager {
               color: "#fbbf24",
               expiresAt: now + 1400
             });
+      } else if (event.kind === "BLOCK") {
+        this.floatingTexts.push(
+            {
+              x: event.x,
+              y: event.y - 22,
+              text: "BLOCK",
+              color: "#93c5fd",
+              expiresAt: now + 1200
+            });
       }
-
     }
   }
 

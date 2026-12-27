@@ -24,7 +24,28 @@ import java.util.Set;
 
 import jakarta.annotation.Nullable;
 
-import static com.github.srwaggon.mmorpg.net.Packet.*;
+import static com.github.srwaggon.mmorpg.net.Packet.AttackInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.BlockInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.ChatInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.ChatMessagePacket;
+import static com.github.srwaggon.mmorpg.net.Packet.DropItemInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.EquipItemInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.InventoryStatePacket;
+import static com.github.srwaggon.mmorpg.net.Packet.JoinErrorPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.JoinInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.MapDataPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.MoveInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.MoveInventoryItemInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.PickupItemInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.RangedAttackInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.SelectTargetInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.SetTilePropertyInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.SetTileSpawnInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.SetTileWarpInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.UnequipItemInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.UseItemInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.WelcomePacket;
+import static com.github.srwaggon.mmorpg.net.Packet.WorldStatePacket;
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 @JsonSubTypes({
@@ -272,11 +293,11 @@ public sealed interface Packet {
   @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "kind")
   @JsonSubTypes({
       @JsonSubTypes.Type(value = SlashEvent.class, name = "SLASH"),
+      @JsonSubTypes.Type(value = BlockEvent.class, name = "BLOCK"),
       @JsonSubTypes.Type(value = DamageEvent.class, name = "DAMAGE"),
       @JsonSubTypes.Type(value = ParryEvent.class, name = "PARRY"),
       @JsonSubTypes.Type(value = TileUpdatedEvent.class, name = "TILE_UPDATED"),
-      @JsonSubTypes.Type(value = MapSpawnsUpdatedEvent.class, name = "MAP_SPAWNS_UPDATED"),
-
+      @JsonSubTypes.Type(value = MapSpawnsUpdatedEvent.class, name = "MAP_SPAWNS_UPDATED")
   })
   sealed interface GameEvent {
     String mapId();
@@ -289,6 +310,13 @@ public sealed interface Packet {
       float y,
       float angle,
       float radius
+  ) implements GameEvent {}
+
+  record BlockEvent(
+      String mapId,
+      String defenderId,
+      float x,
+      float y
   ) implements GameEvent {}
 
   record DamageEvent(
