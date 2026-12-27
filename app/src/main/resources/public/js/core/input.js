@@ -140,9 +140,7 @@ export class InputController {
 
       const playerActor = getMyPlayer();
       if (playerActor) {
-        const direction = this.#directionTowardWorldPoint(playerActor, worldX, worldY);
-        this.facingDirection = direction;
-        onAttack(direction);
+        onAttack(playerActor.facing ?? this.facingDirection);
       }
     });
 
