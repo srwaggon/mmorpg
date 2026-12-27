@@ -1,4 +1,4 @@
-package com.github.srwaggon.mmorpg.social;
+package com.github.srwaggon.mmorpg.chat;
 
 public enum ChatScope {
   PROXIMITY,        // Only listeners within rangePixels on the same map (Whisper)

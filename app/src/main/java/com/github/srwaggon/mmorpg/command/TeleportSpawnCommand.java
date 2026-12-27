@@ -3,7 +3,7 @@ package com.github.srwaggon.mmorpg.command;
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.simulation.movement.TeleportDestination;
 import com.github.srwaggon.mmorpg.simulation.movement.TeleportService;
-import com.github.srwaggon.mmorpg.social.ChatService;
+import com.github.srwaggon.mmorpg.chat.ChatService;
 
 public class TeleportSpawnCommand implements ChatCommand {
 

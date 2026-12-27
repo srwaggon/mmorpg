@@ -1,7 +1,7 @@
 package com.github.srwaggon.mmorpg.simulation.time;
 
 import com.github.srwaggon.mmorpg.net.Packet;
-import com.github.srwaggon.mmorpg.social.ChatDeliveredEvent;
+import com.github.srwaggon.mmorpg.chat.ChatDeliveredEvent;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
 
 import java.util.List;

@@ -3,7 +3,7 @@ package com.github.srwaggon.mmorpg.actor;
 import com.github.srwaggon.mmorpg.actor.controller.SocketInputController;
 import com.github.srwaggon.mmorpg.actor.controller.packet.PacketDispatcher;
 import com.github.srwaggon.mmorpg.net.Packet;
-import com.github.srwaggon.mmorpg.social.ChatService;
+import com.github.srwaggon.mmorpg.chat.ChatService;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
 

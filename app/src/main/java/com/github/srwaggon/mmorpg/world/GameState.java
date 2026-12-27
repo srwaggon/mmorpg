@@ -4,7 +4,7 @@ import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.item.ground.GroundItem;
 import com.github.srwaggon.mmorpg.net.Packet;
 import com.github.srwaggon.mmorpg.simulation.combat.Projectile;
-import com.github.srwaggon.mmorpg.social.ChatDeliveredEvent;
+import com.github.srwaggon.mmorpg.chat.ChatDeliveredEvent;
 import com.github.srwaggon.mmorpg.world.map.PlayerMapChangedEvent;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
 

@@ -1,4 +1,4 @@
-package com.github.srwaggon.mmorpg.social;
+package com.github.srwaggon.mmorpg.chat;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.world.GameState;

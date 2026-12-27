@@ -2,7 +2,7 @@ package com.github.srwaggon.mmorpg.actor.controller.packet;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.command.CommandChain;
-import com.github.srwaggon.mmorpg.social.ChatService;
+import com.github.srwaggon.mmorpg.chat.ChatService;
 import com.github.srwaggon.mmorpg.world.GameState;
 
 import static com.github.srwaggon.mmorpg.net.Packet.ChatInputPacket;
