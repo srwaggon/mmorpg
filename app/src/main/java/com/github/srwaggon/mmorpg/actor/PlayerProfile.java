@@ -4,6 +4,7 @@ import com.github.srwaggon.mmorpg.faction.FactionMembership;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
 import com.github.srwaggon.mmorpg.item.stack.SavedItemStack;
 import com.github.srwaggon.mmorpg.persistence.Identifiable;
+import com.github.srwaggon.mmorpg.simulation.combat.DamageType;
 import com.github.srwaggon.mmorpg.simulation.movement.MovementStyle;
 
 import java.util.ArrayList;
@@ -26,28 +27,37 @@ public class PlayerProfile implements Identifiable<String> {
 
   private String id;
   private String name;
+  private FactionMembership factions;
+
+  private String spawnMapId;
+  private float spawnX;
+  private float spawnY;
+  private long respawnDelayMs;
+
   private String mapId;
   private float x;
   private float y;
+
+  public float moveSpeed = Actor.DEFAULT_MOVE_SPEED;
+  private MovementStyle movementStyle = MovementStyle.WalkingMovement.INSTANCE;
+
   private float width;
   private float height;
+
+  private int hitPoints;
+  private int hitPointsMaximum;
+  private Map<DamageType, Integer> baseResistances = new EnumMap<>(DamageType.class);
+
+  private List<SavedItemStack> inventorySlots = new ArrayList<>();
+
+  private Map<EquipmentSlot, String> equippedItemIds = new EnumMap<>(EquipmentSlot.class);
+  private Map<EquipmentSlot, Integer> equippedBagSlots = new EnumMap<>(EquipmentSlot.class);
+
   private String color;
   private String spriteId;
   private float renderWidth;
   private float renderHeight;
   private SpriteAnchor spriteAnchor;
-  private String spawnMapId;
-  private float spawnX;
-  private float spawnY;
-  private long respawnDelayMs;
-  private int hitPoints;
-  private int hitPointsMaximum;
-  private FactionMembership factions;
-  public float moveSpeed = Actor.DEFAULT_MOVE_SPEED;
-  private MovementStyle movementStyle = MovementStyle.WalkingMovement.INSTANCE;
-  private List<SavedItemStack> inventorySlots = new ArrayList<>();
-  private Map<EquipmentSlot, String> equippedItemIds = new EnumMap<>(EquipmentSlot.class);
-  private Map<EquipmentSlot, Integer> equippedBagSlots = new EnumMap<>(EquipmentSlot.class);
 
   public PlayerProfile() {}
 
@@ -288,5 +298,13 @@ public class PlayerProfile implements Identifiable<String> {
 
   public void setEquippedBagSlots(Map<EquipmentSlot, Integer> equippedBagSlots) {
     this.equippedBagSlots = equippedBagSlots;
+  }
+
+  public Map<DamageType, Integer> getBaseResistances() {
+    return baseResistances;
+  }
+
+  public void setBaseResistances(Map<DamageType, Integer> baseResistances) {
+    this.baseResistances = baseResistances == null || baseResistances.isEmpty() ? new EnumMap<>(DamageType.class) : new EnumMap<>(baseResistances);
   }
 }

@@ -52,15 +52,17 @@ public class ActorFactory {
         .withSpawnY(spawnPixelY)
         .withRespawnDelayMs(template.getRespawnDelayMs())
 
-        .withHitPointsMaximum(template.getHitPointsMaximum())
-        .withHitPoints(template.getHitPointsMaximum())
+        .withMoveSpeed(template.getMoveSpeed() > 0f ? template.getMoveSpeed() : Actor.DEFAULT_MOVE_SPEED)
+        .withMovementStyle(template.getMovementStyle())
 
         .withAttackCooldownMs(template.getAttackCooldownMs())
         .withAttackDamageMelee(template.getAttackDamageMelee())
         .withAttackRangeMelee(template.getAttackRangeMelee())
 
-        .withMoveSpeed(template.getMoveSpeed() > 0f ? template.getMoveSpeed() : Actor.DEFAULT_MOVE_SPEED)
-        .withMovementStyle(template.getMovementStyle())
+        .withHitPointsMaximum(template.getHitPointsMaximum())
+        .withHitPoints(template.getHitPointsMaximum())
+
+        .withBaseResistances(template.getBaseResistances())
 
         .withLootTable(new LootTable(template.getLootTable()))
         ;

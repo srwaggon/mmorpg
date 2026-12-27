@@ -44,7 +44,7 @@ public class CombatPacketHandlers {
               direction.isHorizontal() ? 4f : 1f,
               direction.stepX * 420f,
               direction.stepY * 420f,
-              18,
+              100,
               invocation.nowMs() + lifetime
           );
           invocation.gameState().addProjectile(projectile);

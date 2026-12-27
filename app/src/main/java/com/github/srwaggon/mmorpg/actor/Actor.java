@@ -2,14 +2,17 @@ package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.actor.controller.ActorController;
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
-import com.github.srwaggon.mmorpg.item.loot.LootTable;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentLoadout;
 import com.github.srwaggon.mmorpg.item.equipment.InPlaceEquipmentLoadout;
 import com.github.srwaggon.mmorpg.item.inventory.Inventory;
+import com.github.srwaggon.mmorpg.item.loot.LootTable;
+import com.github.srwaggon.mmorpg.simulation.combat.DamageType;
 import com.github.srwaggon.mmorpg.simulation.movement.MovementStyle;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.SizedMovable;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
+
+import java.util.Map;
 
 public class Actor implements SizedMovable {
 
@@ -23,33 +26,29 @@ public class Actor implements SizedMovable {
   public FactionMembership factions = FactionMembership.empty();
   public ActorController controller;
 
-  public float x;
-  public float y;
-  public String mapId;
-  public float velocityX;
-  public float velocityY;
-  public CardinalDirection facing = CardinalDirection.DOWN;
-
-  public float moveSpeed = DEFAULT_MOVE_SPEED;
-  public MovementStyle movementStyle = MovementStyle.WalkingMovement.INSTANCE;
-
-  public float width = DEFAULT_SIZE;
-  public float height = DEFAULT_SIZE;
-
-  public String spriteId;
-  public float renderWidth = DEFAULT_SIZE;
-  public float renderHeight = DEFAULT_SIZE;
-  public SpriteAnchor spriteAnchor = SpriteAnchor.BOTTOM_CENTER;
-  public String color;
-
   public String spawnMapId;
   public float spawnX;
   public float spawnY;
   public long respawnDelayMs = 5000L;
   public long respawnAtMs;
 
+  public String mapId;
+  public float x;
+  public float y;
+
+  public CardinalDirection facing = CardinalDirection.DOWN;
+  public float velocityX;
+  public float velocityY;
+  public float moveSpeed = DEFAULT_MOVE_SPEED;
+  public MovementStyle movementStyle = MovementStyle.WalkingMovement.INSTANCE;
+  private String lastWarpTileKey;
+
+  public float width = DEFAULT_SIZE;
+  public float height = DEFAULT_SIZE;
+
   public int hitPoints;
   public int hitPointsMaximum;
+  public Map<DamageType, Integer> baseResistances = Map.of();
 
   public float attackCooldownMs = 1000;
   public int attackDamageMelee = 1;
@@ -57,13 +56,18 @@ public class Actor implements SizedMovable {
   public long lastAttackTimeMs;
 
   public String targetActorId;
-  private String lastWarpTileKey;
+
+  public LootTable lootTable = LootTable.EMPTY;
 
   public boolean inventoryDirty = true;
   public Inventory inventory = new Inventory(DEFAULT_INVENTORY_CAPACITY);
   public EquipmentLoadout equipment = new InPlaceEquipmentLoadout(inventory);
 
-  public LootTable lootTable = LootTable.EMPTY;
+  public String color;
+  public String spriteId;
+  public float renderWidth = DEFAULT_SIZE;
+  public float renderHeight = DEFAULT_SIZE;
+  public SpriteAnchor spriteAnchor = SpriteAnchor.BOTTOM_CENTER;
 
   public Actor() {}
 
@@ -500,4 +504,21 @@ public class Actor implements SizedMovable {
   public boolean hasDirtyInventory() {
     return inventoryDirty;
   }
+
+  public Map<DamageType, Integer> getBaseResistances() {
+    return baseResistances;
+  }
+
+  public int baseResistanceFor(DamageType damageType) {
+    if (damageType == null || baseResistances == null) {
+      return 0;
+    }
+    return baseResistances.getOrDefault(damageType, 0);
+  }
+
+  public Actor withBaseResistances(Map<DamageType, Integer> baseResistances) {
+    this.baseResistances = baseResistances == null ? Map.of() : Map.copyOf(baseResistances);
+    return this;
+  }
+
 }

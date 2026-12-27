@@ -11,13 +11,19 @@
   "factions": [
     "monster"
   ],
-  "hitPointsMaximum": 10,
+  "hitPointsMaximum": 10000,
   "respawnDelayMs": 10000,
   "attackDamageMelee": 1,
   "attackRangeMelee": 16,
   "attackCooldownMs": 3000,
   "moveSpeed": 10,
   "movementStyle": "WALKING",
+  "baseResistances": {
+    "PHYSICAL": 200,
+    "FROST": 50,
+    "FIRE": -40,
+    "LIGHTNING": -25
+  },
   "lootTable": [
     {
       "itemId": "rusty_dagger",

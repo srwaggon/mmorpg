@@ -24,31 +24,35 @@ public class PlayerProfileSerializer {
     PlayerProfile profile = new PlayerProfile();
     profile.setId(actor.id);
     profile.setName(actor.name);
-    profile.setColor(actor.color);
-    profile.setMapId(actor.mapId);
-    profile.setX(actor.x);
-    profile.setY(actor.y);
+    profile.setFactions(actor.factions);
+
+    profile.setSpawnMapId(actor.spawnMapId);
+    profile.setSpawnX(actor.spawnX);
+    profile.setSpawnY(actor.spawnY);
+
+    profile.setMapId(actor.isAlive() ? actor.mapId : actor.spawnMapId);
+    profile.setX(actor.isAlive() ? actor.x : actor.spawnX);
+    profile.setY(actor.isAlive() ? actor.y : actor.spawnY);
+    profile.setMoveSpeed(actor.moveSpeed);
+    profile.setMovementStyle(actor.movementStyle);
+
     profile.setWidth(actor.width);
     profile.setHeight(actor.height);
+
+    profile.setColor(actor.color);
     profile.setSpriteId(actor.spriteId);
     profile.setRenderWidth(actor.renderWidth);
     profile.setRenderHeight(actor.renderHeight);
     profile.setSpriteAnchor(actor.spriteAnchor);
-    profile.setSpawnMapId(actor.spawnMapId);
-    profile.setSpawnX(actor.spawnX);
-    profile.setSpawnY(actor.spawnY);
-    profile.setHitPoints(actor.hitPoints);
+
     profile.setHitPointsMaximum(actor.hitPointsMaximum);
-    profile.setFactions(actor.factions);
-    profile.setMoveSpeed(actor.moveSpeed);
-    profile.setMovementStyle(actor.movementStyle);
+    profile.setHitPoints(actor.isAlive() ? actor.hitPoints : actor.hitPointsMaximum);
+    profile.setBaseResistances(actor.baseResistances);
+
     profile.setInventorySlots(inventorySerializer.serialize(actor.inventory));
 //    profile.setEquippedItemIds(equipmentSerializer.serialize(actor.equipment));
     profile.setEquippedBagSlots(equipmentSerializer.serialize(actor.equipment));
-    profile.setMapId(actor.isAlive() ? actor.mapId : actor.spawnMapId);
-    profile.setX(actor.isAlive() ? actor.x : actor.spawnX);
-    profile.setY(actor.isAlive() ? actor.y : actor.spawnY);
-    profile.setHitPoints(actor.isAlive() ? actor.hitPoints : actor.hitPointsMaximum);
+
     return profile;
   }
 
@@ -59,29 +63,35 @@ public class PlayerProfileSerializer {
     EquipmentLoadout equipmentLoadout = equipmentSerializer.hydrate(profile.getEquippedBagSlots(), inventory);
     return new Actor()
         .withId(profile.getId())
-        .withColor(profile.getColor())
-        .withController(null)
-        .withFactions(profile.getFactions())
-        .withHitPointsMaximum(profile.getHitPointsMaximum())
-        .withHitPoints(profile.getHitPoints())
-        .withMoveSpeed(profile.getMoveSpeed())
-        .withMovementStyle(profile.getMovementStyle())
         .withName(profile.getName())
-        .withRespawnDelayMs(profile.getRespawnDelayMs())
-        .withRenderWidth(profile.getRenderWidth())
-        .withRenderHeight(profile.getRenderHeight())
+        .withFactions(profile.getFactions())
+
         .withSpawnMapId(profile.getSpawnMapId())
         .withSpawnX(profile.getSpawnX())
         .withSpawnY(profile.getSpawnY())
-        .withSpriteId(profile.getSpriteId())
-        .withWidth(profile.getWidth())
-        .withHeight(profile.getHeight())
+        .withRespawnDelayMs(profile.getRespawnDelayMs())
+
         .withMapId(profile.getMapId())
         .withX(profile.getX())
         .withY(profile.getY())
+
+        .withMoveSpeed(profile.getMoveSpeed())
+        .withMovementStyle(profile.getMovementStyle())
+        .withController(null)
+
+        .withWidth(profile.getWidth())
+        .withHeight(profile.getHeight())
+
+        .withHitPointsMaximum(profile.getHitPointsMaximum())
+        .withHitPoints(profile.getHitPoints())
+
+        .withColor(profile.getColor())
+        .withSpriteId(profile.getSpriteId())
+        .withRenderWidth(profile.getRenderWidth())
+        .withRenderHeight(profile.getRenderHeight())
+
         .withInventory(inventory)
         .withEquipment(equipmentLoadout)
         ;
   }
-
 }

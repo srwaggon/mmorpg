@@ -3,9 +3,11 @@ package com.github.srwaggon.mmorpg.actor;
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
 import com.github.srwaggon.mmorpg.item.loot.LootDropEntry;
 import com.github.srwaggon.mmorpg.persistence.Identifiable;
+import com.github.srwaggon.mmorpg.simulation.combat.DamageType;
 import com.github.srwaggon.mmorpg.simulation.movement.MovementStyle;
 
 import java.util.List;
+import java.util.Map;
 
 public class ActorTemplate implements Identifiable<String> {
   private String id;
@@ -24,9 +26,14 @@ public class ActorTemplate implements Identifiable<String> {
   private int hitPointsMaximum;
   private long respawnDelayMs;
 
+  public float moveSpeed = Actor.DEFAULT_MOVE_SPEED;
+  private MovementStyle movementStyle = MovementStyle.WalkingMovement.INSTANCE;
+
   private long attackCooldownMs;
   private int attackDamageMelee;
   private float attackRangeMelee;
+
+  private Map<DamageType, Integer> baseResistances = Map.of();
 
   private List<LootDropEntry> lootTable = List.of();
 
@@ -150,39 +157,40 @@ public class ActorTemplate implements Identifiable<String> {
     return attackRangeMelee;
   }
 
-  public ActorTemplate withAttackRangeMelee(float attackRangeMelee) {
+  public void setAttackRangeMelee(float attackRangeMelee) {
     this.attackRangeMelee = attackRangeMelee;
-    return this;
   }
-
-  public float moveSpeed = Actor.DEFAULT_MOVE_SPEED;
 
   public float getMoveSpeed() {
     return moveSpeed;
   }
 
-  public ActorTemplate withMoveSpeed(float moveSpeed) {
+  public void setMoveSpeed(float moveSpeed) {
     this.moveSpeed = moveSpeed;
-    return this;
   }
-
-  private MovementStyle movementStyle = MovementStyle.WalkingMovement.INSTANCE;
 
   public MovementStyle getMovementStyle() {
     return movementStyle;
   }
 
-  public ActorTemplate withMovementStyle(MovementStyle movementStyle) {
+  public void setMovementStyle(MovementStyle movementStyle) {
     this.movementStyle = movementStyle != null ? movementStyle : MovementStyle.WalkingMovement.INSTANCE;
-    return this;
   }
 
   public List<LootDropEntry> getLootTable() {
     return lootTable;
   }
 
-  public ActorTemplate withLootTable(List<LootDropEntry> lootTable) {
+  public void setLootTable(List<LootDropEntry> lootTable) {
     this.lootTable = lootTable;
-    return this;
   }
+
+  public Map<DamageType, Integer> getBaseResistances() {
+    return baseResistances;
+  }
+
+  public void setBaseResistances(Map<DamageType, Integer> baseResistances) {
+    this.baseResistances = baseResistances == null ? Map.of() : Map.copyOf(baseResistances);
+  }
+
 }

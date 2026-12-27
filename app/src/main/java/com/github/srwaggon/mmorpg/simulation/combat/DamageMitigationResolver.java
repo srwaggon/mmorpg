@@ -19,9 +19,10 @@ public class DamageMitigationResolver {
   }
 
   public int totalResistanceRating(Actor target, DamageType damageType) {
+    int innateResistance = target.baseResistanceFor(damageType);
     int equipmentResistance = target.getEquipment().totalResistance(damageType);
     // Future hooks: actor innate resistances, skill levels (light/heavy armor, poise), attributes, active effects
-    return equipmentResistance;
+    return innateResistance + equipmentResistance;
   }
 
   private float calculateMultiplier(int totalRating) {
