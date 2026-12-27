@@ -66,9 +66,10 @@ public class MeleeResolver implements AttackResolver {
       if (!targetingPolicy.isAllowedToHurt(attacker, target)) {
         continue;
       }
+
       if (isHit(attacker, direction, target, attackRangeMelee)) {
         attacker.targetActorId = target.id;
-        combatHit.apply(gameState, target, direction, damage, damageType, nowMs);
+        combatHit.apply(gameState, attacker, target, direction, damage, damageType, nowMs);
       }
     }
   }

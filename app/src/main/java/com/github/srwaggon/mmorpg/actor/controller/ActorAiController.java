@@ -16,6 +16,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public class ActorAiController implements ActorController {
 
   public static final float MOVEMENT_SPEED = 0.55f;
+  private static final float SPAWN_RETURN_TOLERANCE = 4f;
   private final float wanderRange = 140f;
   private final float aggroRange = 180f;
   private final float leashRange = 260f;
@@ -24,6 +25,7 @@ public class ActorAiController implements ActorController {
   private final MeleeResolver meleeResolver;
 
   public long nextWanderMs = 0L;
+  private boolean returningToSpawn = false;
 
   public ActorAiController(
       TargetingPolicy targetingPolicy,
@@ -38,16 +40,53 @@ public class ActorAiController implements ActorController {
     if (!actor.isAlive()) {
       return;
     }
-    float distFromSpawn = Distance.between(actor.x, actor.y, actor.spawnX, actor.spawnY);
-    Optional<Actor> target = findNearestTarget(gameState, actor);
+    float distFromSpawn = Distance.between(actor.centerX(), actor.centerY(), actor.spawnX, actor.spawnY);
 
-    if (target.isPresent() && distFromSpawn < leashRange) {
-      engageTarget(gameState, actor, target.get(), nowMs);
-    } else if (distFromSpawn > wanderRange) {
-      steerToward(actor, actor.spawnX, actor.spawnY, 0.5f);
-    } else if (nowMs >= nextWanderMs) {
-      pickRandomWander(actor, nowMs);
+    if (distFromSpawn >= leashRange) {
+      returningToSpawn = true;
+      actor.clearTarget();
     }
+
+    if (returningToSpawn) {
+      if (distFromSpawn <= SPAWN_RETURN_TOLERANCE) {
+        returningToSpawn = false;
+        actor.velocityX = 0f;
+        actor.velocityY = 0f;
+      } else {
+        steerToward(actor, actor.spawnX, actor.spawnY, MOVEMENT_SPEED);
+        return;
+      }
+    }
+
+    Optional<Actor> target = resolveTarget(gameState, actor);
+
+    if (target.isPresent()) {
+      Actor activeTarget = target.get();
+      actor.setTargetActorId(activeTarget.id);
+      engageTarget(gameState, actor, activeTarget, nowMs);
+    } else {
+      actor.clearTarget();
+      if (distFromSpawn > wanderRange) {
+        steerToward(actor, actor.spawnX, actor.spawnY, 0.5f);
+      } else if (nowMs >= nextWanderMs) {
+        pickRandomWander(actor, nowMs);
+      }
+    }
+  }
+
+  private Optional<Actor> resolveTarget(GameState gameState, Actor actor) {
+    Optional<Actor> existingThreatTarget = actor.threatTable.resolveHighestThreatTarget(
+        gameState,
+        actor,
+        targetingPolicy
+    );
+    if (existingThreatTarget.isPresent()) {
+      return existingThreatTarget;
+    }
+
+    Optional<Actor> nearbyTarget = findNearestTarget(gameState, actor);
+    nearbyTarget.ifPresent(candidate -> actor.threatTable.recordThreat(candidate.id, 1));
+    return nearbyTarget;
   }
 
   public void engageTarget(GameState gameState, Actor actor, Actor target, long nowMs) {

@@ -68,9 +68,12 @@ public class ProjectileSystem {
       Optional<Actor> struckTarget = findStruckTarget(gameState, projectile);
       if (struckTarget.isPresent()) {
         Actor target = struckTarget.get();
-        gameState.findActor(projectile.ownerId).ifPresent(owner -> owner.setTargetActorId(target.id));
+        Actor attacker = gameState.findActor(projectile.ownerId).orElse(null);
+        if (attacker != null) {
+          attacker.setTargetActorId(target.id);
+        }
         DamageType damageType = projectile.damageType;
-        combatHit.apply(gameState, target, projectile.facing, projectile.damage, damageType, nowMs);
+        combatHit.apply(gameState, attacker, target, projectile.facing, projectile.damage, damageType, nowMs);
         return true;
       }
     }

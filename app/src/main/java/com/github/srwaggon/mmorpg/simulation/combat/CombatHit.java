@@ -5,6 +5,8 @@ import com.github.srwaggon.mmorpg.simulation.movement.collision.Knockback;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
 
+import org.jetbrains.annotations.Nullable;
+
 import static com.github.srwaggon.mmorpg.net.Packet.BlockEvent;
 import static com.github.srwaggon.mmorpg.net.Packet.DamageEvent;
 import static com.github.srwaggon.mmorpg.net.Packet.ParryEvent;
@@ -27,6 +29,7 @@ public class CombatHit {
 
   public void apply(
       GameState gameState,
+      @Nullable Actor attacker,
       Actor target,
       CardinalDirection direction,
       int rawDamage,
@@ -50,6 +53,10 @@ public class CombatHit {
     int finalDamage = outcome.finalDamage();
     target.hitPoints = Math.max(0, target.hitPoints - finalDamage);
     gameState.emit(new DamageEvent(target.mapId, target.id, finalDamage, target.centerX(), target.y));
+
+    if (attacker != null && attacker != target && target.isAlive()) {
+      target.threatTable.recordThreat(attacker.id, Math.max(1, finalDamage));
+    }
 
     Knockback.apply(target, direction, gameState);
 

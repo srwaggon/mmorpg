@@ -8,6 +8,7 @@ import com.github.srwaggon.mmorpg.item.equipment.InPlaceEquipmentLoadout;
 import com.github.srwaggon.mmorpg.item.inventory.Inventory;
 import com.github.srwaggon.mmorpg.item.loot.LootTable;
 import com.github.srwaggon.mmorpg.simulation.combat.DamageType;
+import com.github.srwaggon.mmorpg.simulation.combat.ThreatTable;
 import com.github.srwaggon.mmorpg.simulation.movement.MovementStyle;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.SizedMovable;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
@@ -69,6 +70,7 @@ public class Actor implements SizedMovable {
   public long blockCooldownUntilMs;
 
   public String targetActorId;
+  public final ThreatTable threatTable = new ThreatTable();
 
   public LootTable lootTable = LootTable.EMPTY;
 
@@ -164,10 +166,6 @@ public class Actor implements SizedMovable {
     this.blockCooldownUntilMs = 0L;
     this.respawnAtMs = 0L;
     clearTarget();
-  }
-
-  public void clearTarget() {
-    this.targetActorId = null;
   }
 
   public Actor withId(String id) {
@@ -300,6 +298,11 @@ public class Actor implements SizedMovable {
   public Actor withTargetActorId(String targetActorId) {
     this.targetActorId = targetActorId;
     return this;
+  }
+
+  public void clearTarget() {
+    this.targetActorId = null;
+    this.threatTable.clear();
   }
 
   @Override
