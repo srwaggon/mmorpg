@@ -48,7 +48,9 @@ public class Actor implements SizedMovable {
 
   public int hitPoints;
   public int hitPointsMaximum;
+  public Map<DamageType, Integer> baseDeflections = Map.of();
   public Map<DamageType, Integer> baseResistances = Map.of();
+  public Map<DamageType, Integer> baseReductions = Map.of();
 
   public float attackCooldownMs = 1000;
   public int attackDamageMelee = 1;
@@ -505,6 +507,22 @@ public class Actor implements SizedMovable {
     return inventoryDirty;
   }
 
+  public Map<DamageType, Integer> getBaseDeflections() {
+    return baseDeflections;
+  }
+
+  public int baseDeflectionFor(DamageType damageType) {
+    if (damageType == null || baseDeflections == null) {
+      return 0;
+    }
+    return baseDeflections.getOrDefault(damageType, 0);
+  }
+
+  public Actor withBaseDeflections(Map<DamageType, Integer> baseDeflections) {
+    this.baseDeflections = baseDeflections == null ? Map.of() : Map.copyOf(baseDeflections);
+    return this;
+  }
+
   public Map<DamageType, Integer> getBaseResistances() {
     return baseResistances;
   }
@@ -518,6 +536,22 @@ public class Actor implements SizedMovable {
 
   public Actor withBaseResistances(Map<DamageType, Integer> baseResistances) {
     this.baseResistances = baseResistances == null ? Map.of() : Map.copyOf(baseResistances);
+    return this;
+  }
+
+  public Map<DamageType, Integer> getBaseReductions() {
+    return baseReductions;
+  }
+
+  public int baseReductionFor(DamageType damageType) {
+    if (damageType == null || baseReductions == null) {
+      return 0;
+    }
+    return baseReductions.getOrDefault(damageType, 0);
+  }
+
+  public Actor withBaseReductions(Map<DamageType, Integer> baseReductions) {
+    this.baseReductions = baseReductions == null ? Map.of() : Map.copyOf(baseReductions);
     return this;
   }
 

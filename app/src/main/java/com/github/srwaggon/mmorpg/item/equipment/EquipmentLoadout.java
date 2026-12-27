@@ -37,6 +37,18 @@ public interface EquipmentLoadout {
 
   default void onInventorySlotsSwapped(int firstSlotIndex, int secondSlotIndex) {}
 
+  default int totalDeflection(DamageType damageType) {
+    int total = 0;
+    for (EquipmentSlot slot : EquipmentSlot.values()) {
+      total += itemInSlot(slot)
+          .map(ItemStack::item)
+          .map(ItemDefinition::armorProfile)
+          .map(profile -> profile.deflectionFor(damageType))
+          .orElse(0);
+    }
+    return total;
+  }
+
   default int totalResistance(DamageType damageType) {
     int total = 0;
     for (EquipmentSlot slot : EquipmentSlot.values()) {
@@ -49,5 +61,16 @@ public interface EquipmentLoadout {
     return total;
   }
 
+  default int totalReduction(DamageType damageType) {
+    int total = 0;
+    for (EquipmentSlot slot : EquipmentSlot.values()) {
+      total += itemInSlot(slot)
+          .map(ItemStack::item)
+          .map(ItemDefinition::armorProfile)
+          .map(profile -> profile.reductionFor(damageType))
+          .orElse(0);
+    }
+    return total;
+  }
 
 }

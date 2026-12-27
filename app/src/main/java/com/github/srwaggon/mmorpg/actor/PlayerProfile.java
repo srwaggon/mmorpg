@@ -46,7 +46,9 @@ public class PlayerProfile implements Identifiable<String> {
 
   private int hitPoints;
   private int hitPointsMaximum;
+  private Map<DamageType, Integer> baseDeflections = new EnumMap<>(DamageType.class);
   private Map<DamageType, Integer> baseResistances = new EnumMap<>(DamageType.class);
+  private Map<DamageType, Integer> baseReductions = new EnumMap<>(DamageType.class);
 
   private List<SavedItemStack> inventorySlots = new ArrayList<>();
 
@@ -210,6 +212,34 @@ public class PlayerProfile implements Identifiable<String> {
     this.hitPointsMaximum = hitPointsMaximum;
   }
 
+  public Map<DamageType, Integer> getBaseDeflections() {
+    return baseDeflections;
+  }
+
+  public void setBaseDeflections(Map<DamageType, Integer> baseDeflections) {
+    this.baseDeflections = baseDeflections == null || baseDeflections.isEmpty()
+        ? new EnumMap<>(DamageType.class)
+        : new EnumMap<>(baseDeflections);
+  }
+
+  public Map<DamageType, Integer> getBaseResistances() {
+    return baseResistances;
+  }
+
+  public void setBaseResistances(Map<DamageType, Integer> baseResistances) {
+    this.baseResistances = baseResistances == null || baseResistances.isEmpty() ? new EnumMap<>(DamageType.class) : new EnumMap<>(baseResistances);
+  }
+
+  public Map<DamageType, Integer> getBaseReductions() {
+    return baseReductions;
+  }
+
+  public void setBaseReductions(Map<DamageType, Integer> baseReductions) {
+    this.baseReductions = baseReductions == null || baseReductions.isEmpty()
+        ? new EnumMap<>(DamageType.class)
+        : new EnumMap<>(baseReductions);
+  }
+
   public String getSpriteId() {
     return spriteId;
   }
@@ -249,7 +279,6 @@ public class PlayerProfile implements Identifiable<String> {
   public void setFactions(FactionMembership factions) {
     this.factions = factions;
   }
-
 
   public float getMoveSpeed() {
     return moveSpeed;
@@ -298,13 +327,5 @@ public class PlayerProfile implements Identifiable<String> {
 
   public void setEquippedBagSlots(Map<EquipmentSlot, Integer> equippedBagSlots) {
     this.equippedBagSlots = equippedBagSlots;
-  }
-
-  public Map<DamageType, Integer> getBaseResistances() {
-    return baseResistances;
-  }
-
-  public void setBaseResistances(Map<DamageType, Integer> baseResistances) {
-    this.baseResistances = baseResistances == null || baseResistances.isEmpty() ? new EnumMap<>(DamageType.class) : new EnumMap<>(baseResistances);
   }
 }

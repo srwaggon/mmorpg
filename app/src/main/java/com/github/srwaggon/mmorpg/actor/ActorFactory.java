@@ -36,21 +36,17 @@ public class ActorFactory {
         .withFactions(template.getFactions())
         .withController(aiController)
 
-        .withHeight(template.getHeight())
-        .withWidth(template.getWidth())
-        .withRenderHeight(getEffectiveRenderHeight(template))
-        .withRenderWidth(getEffectiveRenderWidth(template))
-        .withSpriteId(template.getSpriteId())
-        .withSpriteAnchor(template.getSpriteAnchor())
-        .withColor(template.getColor())
-
-        .withMapId(mapId)
-        .withX(spawnPixelX)
-        .withY(spawnPixelY)
         .withSpawnMapId(mapId)
         .withSpawnX(spawnPixelX)
         .withSpawnY(spawnPixelY)
         .withRespawnDelayMs(template.getRespawnDelayMs())
+
+        .withMapId(mapId)
+        .withX(spawnPixelX)
+        .withY(spawnPixelY)
+
+        .withHeight(template.getHeight())
+        .withWidth(template.getWidth())
 
         .withMoveSpeed(template.getMoveSpeed() > 0f ? template.getMoveSpeed() : Actor.DEFAULT_MOVE_SPEED)
         .withMovementStyle(template.getMovementStyle())
@@ -61,10 +57,17 @@ public class ActorFactory {
 
         .withHitPointsMaximum(template.getHitPointsMaximum())
         .withHitPoints(template.getHitPointsMaximum())
-
+        .withBaseDeflections(template.getBaseDeflections())
         .withBaseResistances(template.getBaseResistances())
+        .withBaseReductions(template.getBaseReductions())
 
         .withLootTable(new LootTable(template.getLootTable()))
+
+        .withRenderHeight(getEffectiveRenderHeight(template))
+        .withRenderWidth(getEffectiveRenderWidth(template))
+        .withSpriteId(template.getSpriteId())
+        .withSpriteAnchor(template.getSpriteAnchor())
+        .withColor(template.getColor())
         ;
   }
 

@@ -14,17 +14,16 @@ public class ActorTemplate implements Identifiable<String> {
   private String name;
   private FactionMembership factions;
 
+  private long respawnDelayMs;
+
   private float width;
   private float height;
 
-  private String spriteId;
-  private float renderWidth;
-  private float renderHeight;
-  private SpriteAnchor spriteAnchor;
-  private String color;
-
   private int hitPointsMaximum;
-  private long respawnDelayMs;
+
+  private Map<DamageType, Integer> baseDeflections = Map.of();
+  private Map<DamageType, Integer> baseResistances = Map.of();
+  private Map<DamageType, Integer> baseReductions = Map.of();
 
   public float moveSpeed = Actor.DEFAULT_MOVE_SPEED;
   private MovementStyle movementStyle = MovementStyle.WalkingMovement.INSTANCE;
@@ -33,9 +32,13 @@ public class ActorTemplate implements Identifiable<String> {
   private int attackDamageMelee;
   private float attackRangeMelee;
 
-  private Map<DamageType, Integer> baseResistances = Map.of();
-
   private List<LootDropEntry> lootTable = List.of();
+
+  private String spriteId;
+  private float renderWidth;
+  private float renderHeight;
+  private SpriteAnchor spriteAnchor;
+  private String color;
 
   public ActorTemplate() {}
 
@@ -185,12 +188,28 @@ public class ActorTemplate implements Identifiable<String> {
     this.lootTable = lootTable;
   }
 
+  public Map<DamageType, Integer> getBaseDeflections() {
+    return baseDeflections;
+  }
+
+  public void setBaseDeflections(Map<DamageType, Integer> baseDeflections) {
+    this.baseDeflections = baseDeflections == null ? Map.of() : Map.copyOf(baseDeflections);
+  }
+
   public Map<DamageType, Integer> getBaseResistances() {
     return baseResistances;
   }
 
   public void setBaseResistances(Map<DamageType, Integer> baseResistances) {
     this.baseResistances = baseResistances == null ? Map.of() : Map.copyOf(baseResistances);
+  }
+
+  public Map<DamageType, Integer> getBaseReductions() {
+    return baseReductions;
+  }
+
+  public void setBaseReductions(Map<DamageType, Integer> baseReductions) {
+    this.baseReductions = baseReductions == null ? Map.of() : Map.copyOf(baseReductions);
   }
 
 }

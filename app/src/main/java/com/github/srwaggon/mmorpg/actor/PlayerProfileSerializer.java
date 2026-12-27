@@ -39,19 +39,21 @@ public class PlayerProfileSerializer {
     profile.setWidth(actor.width);
     profile.setHeight(actor.height);
 
+    profile.setHitPointsMaximum(actor.hitPointsMaximum);
+    profile.setHitPoints(actor.isAlive() ? actor.hitPoints : actor.hitPointsMaximum);
+    profile.setBaseDeflections(actor.baseDeflections);
+    profile.setBaseResistances(actor.baseResistances);
+    profile.setBaseReductions(actor.baseReductions);
+
+    profile.setInventorySlots(inventorySerializer.serialize(actor.inventory));
+//    profile.setEquippedItemIds(equipmentSerializer.serialize(actor.equipment));
+    profile.setEquippedBagSlots(equipmentSerializer.serialize(actor.equipment));
+
     profile.setColor(actor.color);
     profile.setSpriteId(actor.spriteId);
     profile.setRenderWidth(actor.renderWidth);
     profile.setRenderHeight(actor.renderHeight);
     profile.setSpriteAnchor(actor.spriteAnchor);
-
-    profile.setHitPointsMaximum(actor.hitPointsMaximum);
-    profile.setHitPoints(actor.isAlive() ? actor.hitPoints : actor.hitPointsMaximum);
-    profile.setBaseResistances(actor.baseResistances);
-
-    profile.setInventorySlots(inventorySerializer.serialize(actor.inventory));
-//    profile.setEquippedItemIds(equipmentSerializer.serialize(actor.equipment));
-    profile.setEquippedBagSlots(equipmentSerializer.serialize(actor.equipment));
 
     return profile;
   }
@@ -84,6 +86,9 @@ public class PlayerProfileSerializer {
 
         .withHitPointsMaximum(profile.getHitPointsMaximum())
         .withHitPoints(profile.getHitPoints())
+        .withBaseDeflections(profile.getBaseDeflections())
+        .withBaseResistances(profile.getBaseResistances())
+        .withBaseReductions(profile.getBaseReductions())
 
         .withColor(profile.getColor())
         .withSpriteId(profile.getSpriteId())

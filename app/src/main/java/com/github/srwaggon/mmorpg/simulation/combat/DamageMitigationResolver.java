@@ -12,17 +12,34 @@ public class DamageMitigationResolver {
       return 0;
     }
 
+    int afterDeflection = Math.max(0, rawDamage - totalDeflection(target, damageType));
+
     int totalRating = totalResistanceRating(target, damageType);
-    float multiplier = calculateMultiplier(totalRating);
-    int mitigatedDamage = Math.round(rawDamage * multiplier);
-    return Math.max(MINIMUM_DAMAGE_FLOOR, mitigatedDamage);
+    float afterResistance = afterDeflection * calculateMultiplier(totalRating);
+
+    int finalDamage = Math.round(afterResistance) - totalReduction(target, damageType);
+    return Math.max(MINIMUM_DAMAGE_FLOOR, finalDamage);
+  }
+
+  public int totalDeflection(Actor target, DamageType damageType) {
+    int innateDeflection = target.baseDeflectionFor(damageType);
+    int equipmentDeflection = target.getEquipment().totalDeflection(damageType);
+    // Future hooks: active blocking/parry stance, heavy armor deflection bonuses, active buffs
+    return innateDeflection + equipmentDeflection;
   }
 
   public int totalResistanceRating(Actor target, DamageType damageType) {
     int innateResistance = target.baseResistanceFor(damageType);
     int equipmentResistance = target.getEquipment().totalResistance(damageType);
-    // Future hooks: actor innate resistances, skill levels (light/heavy armor, poise), attributes, active effects
+    // Future hooks: skill levels (light/heavy armor, poise), raw attributes, active buffs/debuffs
     return innateResistance + equipmentResistance;
+  }
+
+  public int totalReduction(Actor target, DamageType damageType) {
+    int innateReduction = target.baseReductionFor(damageType);
+    int equipmentReduction = target.getEquipment().totalReduction(damageType);
+    // Future hooks: rare mastery milestones, stoneskin/ward consumables, active buffs
+    return innateReduction + equipmentReduction;
   }
 
   private float calculateMultiplier(int totalRating) {
