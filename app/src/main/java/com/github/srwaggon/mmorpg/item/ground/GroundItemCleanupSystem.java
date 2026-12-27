@@ -8,6 +8,6 @@ public class GroundItemCleanupSystem implements TickTask {
   public void run(GameState gameState, float deltaSeconds, long nowMs) {
     gameState.groundItems().stream()
         .filter(groundItem -> groundItem.isExpired(nowMs))
-        .forEach(groundItem -> gameState.removeGroundItem(groundItem.id));
+        .forEach(groundItem -> gameState.removeGroundItem(groundItem.id()));
   }
 }

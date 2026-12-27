@@ -254,13 +254,13 @@ public sealed interface Packet {
   ) {
     public static GroundItemStatePacket from(GroundItem groundItem) {
       return new GroundItemStatePacket(
-          groundItem.id,
-          groundItem.stack.item().id(),
-          groundItem.stack.item().displayName(),
-          groundItem.stack.item().spriteId(),
-          groundItem.stack.quantity(),
-          Math.round(groundItem.x),
-          Math.round(groundItem.y)
+          groundItem.id(),
+          groundItem.stack().item().id(),
+          groundItem.stack().item().displayName(),
+          groundItem.stack().item().spriteId(),
+          groundItem.stack().quantity(),
+          Math.round(groundItem.x()),
+          Math.round(groundItem.y())
       );
     }
   }

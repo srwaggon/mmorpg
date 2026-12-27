@@ -121,7 +121,7 @@ public class GameState {
   }
 
   public void addGroundItem(GroundItem groundItem) {
-    groundItems.put(groundItem.id, groundItem);
+    groundItems.put(groundItem.id(), groundItem);
   }
 
   public Optional<GroundItem> findGroundItem(String groundItemId) {
@@ -138,14 +138,14 @@ public class GameState {
 
   public List<GroundItem> groundItemsOnMap(String mapId) {
     return groundItems.values().stream()
-        .filter(groundItem -> groundItem.mapId.equals(mapId))
+        .filter(groundItem -> groundItem.mapId().equals(mapId))
         .toList();
   }
 
   public Map<String, List<Packet.GroundItemStatePacket>> groundItemsByMap() {
     return groundItems().stream()
         .collect(Collectors.groupingBy(
-            groundItem -> groundItem.mapId,
+            groundItem -> groundItem.mapId(),
             Collectors.mapping(Packet.GroundItemStatePacket::from, Collectors.toList())));
   }
 
