@@ -32,22 +32,25 @@ import static com.github.srwaggon.mmorpg.net.Packet.AttackInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.BlockInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.ChatInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.ChatMessagePacket;
+import static com.github.srwaggon.mmorpg.net.Packet.ClosePropSessionInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.ContainerClosedPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.ContainerStatePacket;
 import static com.github.srwaggon.mmorpg.net.Packet.DropItemInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.EquipItemInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.InteractInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.InventoryStatePacket;
-import static com.github.srwaggon.mmorpg.net.Packet.JoinErrorPacket;
-import static com.github.srwaggon.mmorpg.net.Packet.JoinInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.MapDataPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.MoveInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.MoveInventoryItemInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.PickupItemInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.PlacePropInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.RemovePropInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.SelectTargetInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.SetTilePropertyInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.SetTileSpawnInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.SetTileWarpInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.StationStatePacket;
+import static com.github.srwaggon.mmorpg.net.Packet.TransferContainerItemInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.UnequipItemInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.UseItemInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.WelcomePacket;
@@ -60,7 +63,7 @@ import static com.github.srwaggon.mmorpg.net.Packet.WorldStatePacket;
     @JsonSubTypes.Type(value = ContainerStatePacket.class, name = "CONTAINER_STATE"),
     @JsonSubTypes.Type(value = ContainerClosedPacket.class, name = "CONTAINER_CLOSED"),
     @JsonSubTypes.Type(value = InventoryStatePacket.class, name = "INVENTORY_STATE"),
-    @JsonSubTypes.Type(value = JoinInputPacket.class, name = "JOIN"),
+    @JsonSubTypes.Type(value = JoinErrorPacket.class, name = "JOIN_ERROR"),
     @JsonSubTypes.Type(value = MapDataPacket.class, name = "MAP_DATA"),
     @JsonSubTypes.Type(value = StationStatePacket.class, name = "STATION_STATE"),
     @JsonSubTypes.Type(value = WelcomePacket.class, name = "WELCOME"),
@@ -73,10 +76,12 @@ import static com.github.srwaggon.mmorpg.net.Packet.WorldStatePacket;
     @JsonSubTypes.Type(value = DropItemInputPacket.class, name = "DROP_ITEM"),
     @JsonSubTypes.Type(value = EquipItemInputPacket.class, name = "EQUIP_ITEM"),
     @JsonSubTypes.Type(value = InteractInputPacket.class, name = "INTERACT"),
-    @JsonSubTypes.Type(value = JoinErrorPacket.class, name = "JOIN_ERROR"),
+    @JsonSubTypes.Type(value = JoinInputPacket.class, name = "JOIN"),
     @JsonSubTypes.Type(value = MoveInputPacket.class, name = "MOVE"),
     @JsonSubTypes.Type(value = MoveInventoryItemInputPacket.class, name = "MOVE_INVENTORY_ITEM"),
     @JsonSubTypes.Type(value = PickupItemInputPacket.class, name = "PICKUP_ITEM"),
+    @JsonSubTypes.Type(value = PlacePropInputPacket.class, name = "PLACE_PROP"),
+    @JsonSubTypes.Type(value = RemovePropInputPacket.class, name = "REMOVE_PROP"),
     @JsonSubTypes.Type(value = SelectTargetInputPacket.class, name = "SELECT_TARGET"),
     @JsonSubTypes.Type(value = SetTilePropertyInputPacket.class, name = "SET_TILE_PROPERTIES"),
     @JsonSubTypes.Type(value = SetTileSpawnInputPacket.class, name = "SET_TILE_SPAWN"),
@@ -245,6 +250,38 @@ public sealed interface Packet {
     }
   }
 
+  record JoinErrorPacket(String reason) implements Packet {}
+
+  record GroundItemStatePacket(
+      String id,
+      String itemId,
+      String displayName,
+      String spriteId,
+      int quantity,
+      int x,
+      int y
+  ) {
+    public static GroundItemStatePacket from(GroundItem groundItem) {
+      return new GroundItemStatePacket(
+          groundItem.id(),
+          groundItem.stack().item().id(),
+          groundItem.stack().item().displayName(),
+          groundItem.stack().item().spriteId(),
+          groundItem.stack().quantity(),
+          Math.round(groundItem.x()),
+          Math.round(groundItem.y())
+      );
+    }
+  }
+
+  record MapDataPacket(
+      String mapId,
+      int tileSize,
+      WorldCoordinate worldCoordinate,
+      Tile[][] tiles,
+      List<ActorSpawn> spawns
+  ) implements Packet {}
+
   record ProjectileStatePacket(
       String id,
       String spriteId,
@@ -270,38 +307,6 @@ public sealed interface Packet {
       );
     }
   }
-
-  record GroundItemStatePacket(
-      String id,
-      String itemId,
-      String displayName,
-      String spriteId,
-      int quantity,
-      int x,
-      int y
-  ) {
-    public static GroundItemStatePacket from(GroundItem groundItem) {
-      return new GroundItemStatePacket(
-          groundItem.id(),
-          groundItem.stack().item().id(),
-          groundItem.stack().item().displayName(),
-          groundItem.stack().item().spriteId(),
-          groundItem.stack().quantity(),
-          Math.round(groundItem.x()),
-          Math.round(groundItem.y())
-      );
-    }
-  }
-
-  record JoinInputPacket(String playerName) implements Packet {}
-
-  record MapDataPacket(
-      String mapId,
-      int tileSize,
-      WorldCoordinate worldCoordinate,
-      Tile[][] tiles,
-      List<ActorSpawn> spawns
-  ) implements Packet {}
 
   record PropStatePacket(
       String id,
@@ -352,7 +357,8 @@ public sealed interface Packet {
 
   record WelcomePacket(
       String id,
-      List<ActorRecordSummaryPacket> actorTemplates
+      List<ActorRecordSummaryPacket> actorTemplates,
+      List<PropDefinition> propDefinitions
   ) implements Packet {}
 
   record WorldStatePacket(
@@ -445,7 +451,7 @@ public sealed interface Packet {
 
   record InteractInputPacket(@Nullable String targetPropId) implements Packet {}
 
-  record JoinErrorPacket(String reason) implements Packet {}
+  record JoinInputPacket(String playerName) implements Packet {}
 
   record MoveInputPacket(float dx, float dy) implements Packet {}
 
@@ -453,6 +459,17 @@ public sealed interface Packet {
                                       @Nullable Integer quantity) implements Packet {}
 
   record PickupItemInputPacket(String groundItemId) implements Packet {}
+
+  record PlacePropInputPacket(
+      String definitionId,
+      float x,
+      float y,
+      @Nullable String customText
+  ) implements Packet {}
+
+  record RemovePropInputPacket(
+      String propId
+  ) implements Packet {}
 
   record SelectTargetInputPacket(String targetActorId) implements Packet {}
 

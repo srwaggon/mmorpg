@@ -1,9 +1,10 @@
-import {TOOL_MODES} from "./tileBrush.js";
-import {createSegmentedControl} from "./segmentedControl.js";
-import {TileBrushPanel} from "./tileBrushPanel.js";
-import {WarpConfigPanel} from "./warpConfigPanel.js";
+import {PropConfigPanel} from "./propConfigPanel.js";
 import {SpawnConfigPanel} from "./spawnConfigPanel.js";
 import {SpriteGridPanel} from "./spriteGridPanel.js";
+import {TOOL_MODES} from "./tileBrush.js";
+import {TileBrushPanel} from "./tileBrushPanel.js";
+import {WarpConfigPanel} from "./warpConfigPanel.js";
+import {createSegmentedControl} from "./segmentedControl.js";
 
 function ensureStylesheetLoaded() {
   if (document.getElementById("sprite-palette-stylesheet")) {
@@ -20,6 +21,7 @@ const TOOL_MODE_OPTIONS = [
   {value: TOOL_MODES.PAINT, label: "Paint", title: "Paint tile sprites and collision flags"},
   {value: TOOL_MODES.WARP, label: "Warp", title: "Place or clear tile warps"},
   {value: TOOL_MODES.SPAWN, label: "Spawn", title: "Place or remove NPC/monster spawns"},
+  {value: TOOL_MODES.PROP, label: "Prop", title: "Place or remove world props"}
 ];
 
 export class SpritePaletteDrawer {
@@ -43,12 +45,14 @@ export class SpritePaletteDrawer {
     this.spawnConfigPanel = new SpawnConfigPanel(spriteRegistry, editorState);
     this.tileBrushPanel = new TileBrushPanel(spriteRegistry, editorState, presetStorage);
     this.spriteGridPanel = new SpriteGridPanel(spriteRegistry, editorState);
+    this.propConfigPanel = new PropConfigPanel(spriteRegistry, editorState);
 
     this.container.append(
         header,
         toolModeControl.element,
         this.warpConfigPanel.element,
         this.spawnConfigPanel.element,
+        this.propConfigPanel.element,
         this.tileBrushPanel.element,
         this.spriteGridPanel.element
     );
@@ -69,6 +73,7 @@ export class SpritePaletteDrawer {
     this.tileBrushPanel.renderAnimations(nowMs);
     this.spriteGridPanel.renderAnimations(nowMs);
     this.spawnConfigPanel.renderAnimations(nowMs);
+    this.propConfigPanel.renderAnimations(nowMs);
   }
 
 }

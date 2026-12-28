@@ -1,5 +1,6 @@
 package com.github.srwaggon.mmorpg.actor.controller.packet;
 
+import com.github.srwaggon.mmorpg.net.Packet;
 import com.github.srwaggon.mmorpg.world.map.MapEditorService;
 
 import static com.github.srwaggon.mmorpg.net.Packet.SetTilePropertyInputPacket;
@@ -52,6 +53,28 @@ public final class MapEditorPacketHandlers {
                   invocation.packet().targetTileY()
               )
           );
-        });
+        })
+        .register(Packet.PlacePropInputPacket.class, invocation ->
+            invocation.gameState().getMap(invocation.actor().mapId).ifPresent(tileMap ->
+                mapEditorService.placeProp(
+                    tileMap,
+                    invocation.packet().definitionId(),
+                    invocation.packet().x(),
+                    invocation.packet().y(),
+                    invocation.packet().customText()
+                )
+            )
+        )
+        .register(Packet.RemovePropInputPacket.class, invocation ->
+            invocation.gameState().getMap(invocation.actor().mapId).ifPresent(tileMap ->
+                mapEditorService.removeProp(
+                    tileMap,
+                    invocation.packet().propId()
+                )
+            )
+        )
+
+
+    ;
   }
 }

@@ -15,12 +15,18 @@ export class MapEditor {
     isJoined,
     screenToWorld,
     getCurrentMap,
+    getProps,
+    onPlaceProp,
+    onRemoveProp,
     onSetTileWarp,
     onSetTileSpawn,
     onSetTileProperties,
   }) {
     this.canvas = canvas;
     this.state = editorState;
+    this.getProps = getProps;
+    this.onPlaceProp = onPlaceProp;
+    this.onRemoveProp = onRemoveProp;
     this.isPainting = false;
     this.isEraseStroke = false;
     this.lastPaintedKey = null;
@@ -122,6 +128,11 @@ export class MapEditor {
         return;
       }
 
+      if (this.state.toolMode === TOOL_MODES.PROP) {
+        this.#applyPropClick(mouseEvent, screenToWorld, getCurrentMap)
+        return;
+      }
+
       this.isPainting = true;
       this.isEraseStroke = mouseEvent.button === 2;
       this.lastPaintedKey = null;
@@ -198,6 +209,11 @@ export class MapEditor {
       return;
     }
 
+    if (this.state.toolMode === TOOL_MODES.PROP) {
+      const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
+      this.state.samplePropFromWorld(this.#findPropAt(worldX, worldY));
+      return;
+    }
 
     this.state.sampleTile(sampledTile, !mouseEvent.shiftKey);
   }
@@ -291,6 +307,77 @@ export class MapEditor {
       nameOverride: trimmedName || null,
     });
   }
+
+  #applyPropClick(mouseEvent, screenToWorld, getCurrentMap) {
+    const currentMap = getCurrentMap();
+    if (!currentMap) {
+      return;
+    }
+
+    const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
+
+    if (mouseEvent.button === 2) {
+      const clickedProp = this.#findPropAt(worldX, worldY);
+      if (clickedProp && this.onRemoveProp) {
+        this.onRemoveProp(clickedProp.id);
+      }
+      return;
+    }
+
+    const {definitionId, customText, snapToGrid} = this.state.propSelection;
+    const trimmedDefinitionId = (definitionId || "").trim();
+    if (!trimmedDefinitionId || !this.onPlaceProp) {
+      return;
+    }
+
+    const shouldSnap = Boolean(snapToGrid) && !mouseEvent.shiftKey;
+    const tileSize = currentMap.tileSize || 16;
+    const placeX = shouldSnap
+        ? Math.floor(worldX / tileSize) * tileSize + tileSize / 2
+        : Math.round(worldX);
+    const placeY = shouldSnap
+        ? (Math.floor(worldY / tileSize) + 1) * tileSize
+        : Math.round(worldY);
+
+    const trimmedCustomText = (customText || "").trim();
+    this.onPlaceProp(trimmedDefinitionId, placeX, placeY, trimmedCustomText || null);
+  }
+
+  #findPropAt(worldX, worldY) {
+    const props = this.getProps ? this.getProps() : [];
+    if (!Array.isArray(props)) {
+      return null;
+    }
+
+    const sortedByDepth = [...props].sort((first, second) => first.y - second.y);
+    for (let index = sortedByDepth.length - 1; index >= 0; index -= 1) {
+      const prop = sortedByDepth[index];
+      if (!prop) {
+        continue;
+      }
+
+      const width = prop.renderWidth || 16;
+      const height = prop.renderHeight || 16;
+      const drawX = prop.x - width / 2;
+      const drawY = prop.spriteAnchor === "BOTTOM_CENTER"
+          ? prop.y - height
+          : prop.spriteAnchor === "TOP_LEFT"
+              ? prop.y
+              : prop.y - height / 2;
+
+      if (
+          worldX >= drawX &&
+          worldX <= drawX + width &&
+          worldY >= drawY &&
+          worldY <= drawY + height
+      ) {
+        return prop;
+      }
+    }
+
+    return null;
+  }
+
 
 
   #updateHoverAndApply(mouseEvent, screenToWorld, getCurrentMap, onSetTileProperties) {

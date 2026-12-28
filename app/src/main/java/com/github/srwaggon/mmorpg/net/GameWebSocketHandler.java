@@ -7,6 +7,8 @@ import com.github.srwaggon.mmorpg.simulation.time.Broadcaster;
 import com.github.srwaggon.mmorpg.chat.ChatDeliveredEvent;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
+import com.github.srwaggon.mmorpg.world.prop.PropDefinition;
+import com.github.srwaggon.mmorpg.world.prop.PropRegistry;
 
 import java.util.HashMap;
 import java.util.List;
@@ -38,17 +40,20 @@ public class GameWebSocketHandler implements Broadcaster {
   private final PlayerSessionManager sessionManager;
   private final PacketCodec packetCodec;
   private final JsonRepository<ActorRecord, String> actorRepository;
+  private final PropRegistry propRegistry;
 
   public GameWebSocketHandler(
       GameState gameState,
       PlayerSessionManager sessionManager,
       PacketCodec packetCodec,
-      JsonRepository<ActorRecord, String> actorRepository
+      JsonRepository<ActorRecord, String> actorRepository,
+      PropRegistry propRegistry
   ) {
     this.gameState = gameState;
     this.sessionManager = sessionManager;
     this.packetCodec = packetCodec;
     this.actorRepository = actorRepository;
+    this.propRegistry = propRegistry;
   }
 
   public void configure(WsConfig wsConfig) {
@@ -84,14 +89,18 @@ public class GameWebSocketHandler implements Broadcaster {
     switch (sessionManager.join(rawName)) {
       case PlayerSessionManager.JoinResult.Success(var player, var initialMap) -> {
         context.attribute(PLAYER_ID_ATTRIBUTE, player.id);
+
         sessionsByPlayerId.put(player.id, context);
+
         List<ActorRecordSummaryPacket> records = actorRepository.findAll().stream()
             .map((ActorRecord record) -> ActorRecordSummaryPacket.from(
                 record,
                 actorRepository.relativeDirectoryOf(record.id())
             ))
             .toList();
-        sendPacket(context, new WelcomePacket(player.id, records));
+
+        List<PropDefinition> propDefinitions = propRegistry.allDefinitions();
+        sendPacket(context, new WelcomePacket(player.id, records, propDefinitions));
         sendMapData(context, initialMap);
         player.inventoryDirty = false;
         sendPacket(context, InventoryStatePacket.from(player));

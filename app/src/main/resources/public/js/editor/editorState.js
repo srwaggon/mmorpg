@@ -23,7 +23,12 @@ export class EditorState {
       templateId: "",
       nameOverride: "",
     };
-
+    this.propDefinitions = [];
+    this.propSelection = {
+      definitionId: "",
+      customText: "",
+      snapToGrid: true,
+    };
   }
 
   subscribe(listener) {
@@ -252,6 +257,52 @@ export class EditorState {
     this.spawnSelection = {
       templateId: existingSpawn.templateId ?? this.spawnSelection.templateId,
       nameOverride: existingSpawn.nameOverride ?? "",
+    };
+    this.#notify();
+  }
+
+  setPropDefinitions(definitions) {
+    this.propDefinitions = Array.isArray(definitions) ? definitions : [];
+    if (!this.propSelection.definitionId && this.propDefinitions.length > 0) {
+      this.propSelection = {
+        ...this.propSelection,
+        definitionId: this.propDefinitions[0].id,
+      };
+    }
+    this.#notify();
+  }
+
+  selectPropDefinition(definitionId) {
+    this.propSelection = {
+      ...this.propSelection,
+      definitionId,
+    };
+    this.#notify();
+  }
+
+  setPropCustomText(customText) {
+    this.propSelection = {
+      ...this.propSelection,
+      customText,
+    };
+    this.#notify();
+  }
+
+  setPropSnapToGrid(snapToGrid) {
+    this.propSelection = {
+      ...this.propSelection,
+      snapToGrid: Boolean(snapToGrid),
+    };
+    this.#notify();
+  }
+
+  samplePropFromWorld(existingProp) {
+    if (!existingProp) {
+      return;
+    }
+    this.propSelection = {
+      ...this.propSelection,
+      definitionId: existingProp.definitionId ?? this.propSelection.definitionId,
     };
     this.#notify();
   }

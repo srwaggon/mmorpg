@@ -93,6 +93,14 @@ export class GameNetwork {
     this.#send({type: "PICKUP_ITEM", groundItemId});
   }
 
+  sendPlaceProp(definitionId, x, y, customText = null) {
+    this.#send({type: "PLACE_PROP", definitionId, x, y, customText});
+  }
+
+  sendRemoveProp(propId) {
+    this.#send({type: "REMOVE_PROP", propId});
+  }
+
   sendSelectTarget(targetActorId) {
     this.#send({type: "SELECT_TARGET", targetActorId});
   }

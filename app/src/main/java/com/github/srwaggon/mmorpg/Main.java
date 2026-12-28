@@ -41,7 +41,6 @@ import com.github.srwaggon.mmorpg.item.inventory.InventoryActionService;
 import com.github.srwaggon.mmorpg.item.inventory.InventorySerializer;
 import com.github.srwaggon.mmorpg.item.loot.LootDropSpawner;
 import com.github.srwaggon.mmorpg.net.GameWebSocketHandler;
-import com.github.srwaggon.mmorpg.net.Packet;
 import com.github.srwaggon.mmorpg.net.PacketCodec;
 import com.github.srwaggon.mmorpg.persistence.ClasspathSeedLoader;
 import com.github.srwaggon.mmorpg.persistence.JsonRepository;
@@ -100,6 +99,10 @@ import java.util.concurrent.TimeUnit;
 import io.javalin.Javalin;
 import io.javalin.http.staticfiles.Location;
 
+import static com.github.srwaggon.mmorpg.net.Packet.ClosePropSessionInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.InteractInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.TransferContainerItemInputPacket;
+
 public class Main {
 
   static void main(String[] args) {
@@ -142,6 +145,7 @@ public class Main {
     PropSessionService propSessionService = new PropSessionService(gameState);
     PropInteractionService propInteractionService = new PropInteractionService(propInteractionConstraintEvaluator, chatService, harvestHandler, propDestructibleHandler, propSessionService);
     PropContainerService propContainerService = new PropContainerService(propInteractionConstraintEvaluator, propSessionService);
+    PropContainerInitializer propContainerInitializer = new PropContainerInitializer(itemRegistry);
 
     LootDropSpawner lootDropSpawner = new LootDropSpawner(itemRegistry);
     AttackCooldownResolver attackCooldownResolver = new AttackCooldownResolver();
@@ -172,7 +176,7 @@ public class Main {
     WorldAtlas worldAtlas = new WorldAtlas();
     worldAtlas.indexAll(tileMapRepository);
 
-    MapEditorService mapEditorService = new MapEditorService(mapService, actorRepository, actorFactory);
+    MapEditorService mapEditorService = new MapEditorService(mapService, actorRepository, actorFactory, propRegistry, propContainerInitializer);
     MapGenerator mapGenerator = new MapGenerator(mapService, tileMapRepository, worldAtlas);
     MapTransitionSystem mapTransitionSystem = new MapTransitionSystem(mapGenerator);
     TeleportService teleportService = new TeleportService(mapGenerator, clock);
@@ -205,17 +209,16 @@ public class Main {
     InventoryPacketHandlers.registerAll(packetDispatcherBuilder, groundItemPickupService, inventoryActionService);
     MapEditorPacketHandlers.registerAll(packetDispatcherBuilder, mapEditorService);
     MovementPacketHandlers.registerAll(packetDispatcherBuilder);
-    packetDispatcherBuilder.register(Packet.InteractInputPacket.class, new InteractionInputPacketHandler(propInteractionService));
-    packetDispatcherBuilder.register(Packet.ClosePropSessionInputPacket.class, (invocation) -> propSessionService.closeAllSessions(invocation.actor()));
-    packetDispatcherBuilder.register(Packet.TransferContainerItemInputPacket.class, invocation -> propContainerService.transfer(invocation.gameState(), invocation.actor(), invocation.packet()));
+    packetDispatcherBuilder.register(InteractInputPacket.class, new InteractionInputPacketHandler(propInteractionService));
+    packetDispatcherBuilder.register(ClosePropSessionInputPacket.class, (invocation) -> propSessionService.closeAllSessions(invocation.actor()));
+    packetDispatcherBuilder.register(TransferContainerItemInputPacket.class, invocation -> propContainerService.transfer(invocation.gameState(), invocation.actor(), invocation.packet()));
     PacketDispatcher packetDispatcher = packetDispatcherBuilder.build();
 
     PlayerSessionManager playerSessionManager = new PlayerSessionManager(gameState, playerService, chatService, packetDispatcher, clock);
-    GameWebSocketHandler gameWebSocketHandler = new GameWebSocketHandler(gameState, playerSessionManager, packetCodec, actorRepository);
+    GameWebSocketHandler gameWebSocketHandler = new GameWebSocketHandler(gameState, playerSessionManager, packetCodec, actorRepository, propRegistry);
     Broadcaster broadcaster = gameWebSocketHandler;
 
-    PropContainerInitializer containerInitializer = new PropContainerInitializer(itemRegistry);
-    MapLoader mapLoader = new MapLoader(actorRepository, tileMapRepository, tilePalette, actorFactory, worldAtlas, propRegistry, containerInitializer);
+    MapLoader mapLoader = new MapLoader(actorRepository, tileMapRepository, tilePalette, actorFactory, worldAtlas, propRegistry, propContainerInitializer);
     gameState.setMapFaultHandler(mapId -> mapLoader.loadMap(gameState, mapId));
 
     MapUnloader mapUnloader = new MapUnloader(60_000L);
@@ -234,7 +237,7 @@ public class Main {
         .addTask(new PeriodicTask(30_000L, clock.millis(), (state, delta, nowMs) -> playerService.saveAll(gameState)))
         .addTask(new PeriodicTask(10_000L, clock.millis(), (state, delta, nowMs) -> mapUnloader.unloadIdleMaps(state, nowMs)))
         .addTask(new GroundItemCleanupSystem())
-        .addTask(new PropRespawnSystem(containerInitializer))
+        .addTask(new PropRespawnSystem(propContainerInitializer))
         .addTask(new PropSessionSystem(propInteractionConstraintEvaluator, propSessionService))
         .addTask(new SnapshotBroadcastTask(broadcaster));
 

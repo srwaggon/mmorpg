@@ -132,6 +132,7 @@ const network = new GameNetwork(
       onWelcome: (welcomeMessage) => {
         playerActorId = welcomeMessage.id;
         editorState.setActorTemplates(welcomeMessage.actorTemplates);
+        editorState.setPropDefinitions(welcomeMessage.propDefinitions);
         loginError.textContent = "";
         loginOverlay.style.display = "none";
         canvas.focus();
@@ -144,12 +145,15 @@ const presetStorage = new PresetStorage();
 
 
 const editor = new MapEditor(canvas, editorState, {
-  isJoined: () => playerActorId !== null && !chat.isTyping,
-  screenToWorld: (screenX, screenY) => camera.screenToWorld(screenX, screenY),
   getCurrentMap: () => currentMap,
+  getProps: () => props,
+  isJoined: () => playerActorId !== null && !chat.isTyping,
+  onPlaceProp: (definitionId, x, y, customText) => network.sendPlaceProp(definitionId, x, y, customText),
+  onRemoveProp: (propId) => network.sendRemoveProp(propId),
   onSetTileProperties: (tileX, tileY, properties) => network.sendSetTileProperties(tileX, tileY, properties),
   onSetTileSpawn: (tileX, tileY, spawnConfig) => network.sendSetTileSpawn(tileX, tileY, spawnConfig),
-  onSetTileWarp: (tileX, tileY, warpTarget) => network.sendSetTileWarp(tileX, tileY, warpTarget)
+  onSetTileWarp: (tileX, tileY, warpTarget) => network.sendSetTileWarp(tileX, tileY, warpTarget),
+  screenToWorld: (screenX, screenY) => camera.screenToWorld(screenX, screenY),
 });
 
 const paletteDrawer = new SpritePaletteDrawer(sprites, editorState, presetStorage);

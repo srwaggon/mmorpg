@@ -1,8 +1,9 @@
-export const TOOL_MODES = Object.freeze({
+export const TOOL_MODES = {
   PAINT: "PAINT",
   WARP: "WARP",
   SPAWN: "SPAWN",
-});
+  PROP: "PROP",
+};
 
 export const WARP_ADDRESS_MODES = Object.freeze({
   WORLD: "WORLD",

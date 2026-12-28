@@ -2,8 +2,8 @@ package com.github.srwaggon.mmorpg.world.map;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.actor.ActorFactory;
-import com.github.srwaggon.mmorpg.actor.ActorSpawn;
 import com.github.srwaggon.mmorpg.actor.ActorRecord;
+import com.github.srwaggon.mmorpg.actor.ActorSpawn;
 import com.github.srwaggon.mmorpg.net.Packet;
 import com.github.srwaggon.mmorpg.persistence.Repository;
 import com.github.srwaggon.mmorpg.utility.Identities;
@@ -11,6 +11,10 @@ import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.WarpTarget;
 import com.github.srwaggon.mmorpg.world.WorldCoordinate;
 import com.github.srwaggon.mmorpg.world.map.tile.Tile;
+import com.github.srwaggon.mmorpg.world.prop.Prop;
+import com.github.srwaggon.mmorpg.world.prop.PropDefinition;
+import com.github.srwaggon.mmorpg.world.prop.PropRegistry;
+import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropContainerInitializer;
 
 import org.jspecify.annotations.Nullable;
 
@@ -21,17 +25,23 @@ import static com.github.srwaggon.mmorpg.net.Packet.TileUpdatedEvent;
 
 public class MapEditorService {
   private final MapService mapService;
-  private Repository<ActorRecord, String> actorRepository;
-  private ActorFactory actorFactory;
+  private final Repository<ActorRecord, String> actorRepository;
+  private final ActorFactory actorFactory;
+  private final PropRegistry propRegistry;
+  private final PropContainerInitializer propContainerInitializer;
 
   public MapEditorService(
       MapService mapService,
       Repository<ActorRecord, String> actorRepository,
-      ActorFactory actorFactory
+      ActorFactory actorFactory,
+      PropRegistry propRegistry,
+      PropContainerInitializer propContainerInitializer
   ) {
     this.mapService = mapService;
     this.actorRepository = actorRepository;
     this.actorFactory = actorFactory;
+    this.propRegistry = propRegistry;
+    this.propContainerInitializer = propContainerInitializer;
   }
 
   public Optional<Tile> setTileProperties(
@@ -161,6 +171,45 @@ public class MapEditorService {
     gameState.emit(new TileUpdatedEvent(tileMap.id, tileX, tileY, updatedTile));
     return Optional.of(updatedTile);
   }
+
+  public Optional<Prop> placeProp(
+      TileMap tileMap,
+      String definitionId,
+      float x,
+      float y,
+      @Nullable String customText
+  ) {
+    if (definitionId == null || definitionId.isBlank()) {
+      return Optional.empty();
+    }
+
+    Optional<PropDefinition> definitionOptional = propRegistry.findById(definitionId.trim());
+    if (definitionOptional.isEmpty()) {
+      return Optional.empty();
+    }
+
+    String normalizedText = (customText == null || customText.isBlank()) ? null : customText.trim();
+    String propId = Identities.newUnique("prop-" + definitionId.trim() + "-", "");
+    Prop prop = new Prop(propId, tileMap.id, definitionOptional.get(), x, y, normalizedText);
+    propContainerInitializer.populateInitialItems(prop);
+
+    tileMap.addProp(prop);
+    mapService.save(tileMap);
+    return Optional.of(prop);
+  }
+
+  public boolean removeProp(TileMap tileMap, String propId) {
+    if (propId == null || propId.isBlank()) {
+      return false;
+    }
+
+    boolean removed = tileMap.removePropById(propId.trim());
+    if (removed) {
+      mapService.save(tileMap);
+    }
+    return removed;
+  }
+
 
 
 }
