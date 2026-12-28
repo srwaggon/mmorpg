@@ -130,7 +130,7 @@ public class Main {
     RangedAttackResolver rangedAttackResolver = new RangedAttackResolver(attackCooldownResolver, attackDamageResolver, attackDamageTypeResolver, attackRangeResolver);
     ProjectileSystem projectileSystem = new ProjectileSystem(targetingPolicy, combatHit);
 
-    ActorFactory actorFactory = new ActorFactory(actorSerializer, targetingPolicy, attackRangeResolver, meleeResolver, rangedAttackResolver);
+    ActorFactory actorFactory = new ActorFactory(actorSerializer, targetingPolicy, attackRangeResolver, meleeResolver, rangedAttackResolver, attackCooldownResolver);
 
     JsonRepository<TileTemplate, String> tileTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, TileTemplate.class, TileTemplate::id);
     seedLoader.seedIfEmpty(tileTemplateRepository, TileTemplate.class, "/seed/tiles");
