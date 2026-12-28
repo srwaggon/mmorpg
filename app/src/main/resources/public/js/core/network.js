@@ -56,6 +56,10 @@ export class GameNetwork {
     this.#send({type: "EQUIP_ITEM", inventorySlotIndex});
   }
 
+  sendInteract(targetPropId = null) {
+    this.#send({type: "INTERACT", targetPropId});
+  }
+
   sendJoin(playerName) {
     this.#send({type: "JOIN", playerName});
   }

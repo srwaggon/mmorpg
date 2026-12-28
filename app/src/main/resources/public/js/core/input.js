@@ -42,10 +42,12 @@ export class InputController {
     getActors,
     getMyPlayer,
     getGroundItems,
+    getProps,
     isEnabled,
     isEditorActive,
     onAttack,
     onBlock = () => {},
+    onInteract = () => {},
     onMove,
     onPickupItem = () => {},
     onSelectTarget,
@@ -59,6 +61,7 @@ export class InputController {
     this.facingDirection = "DOWN";
     this.isBlocking = false;
     this.getGroundItems = getGroundItems;
+    this.getProps = getProps;
 
     const releaseBlock = () => {
       if (!this.isBlocking) {
@@ -74,6 +77,7 @@ export class InputController {
       }
 
       if (keyboardEvent.code === "KeyF") {
+        onInteract(null);
         onPickupItem(null);
         return;
       }
@@ -119,7 +123,9 @@ export class InputController {
         return;
       }
 
-      if (mouseEvent.button !== 0) {
+      const clickedProp = this.#findPropAt(worldX, worldY);
+      if (clickedProp) {
+        onInteract(clickedProp.id);
         return;
       }
 
@@ -164,14 +170,50 @@ export class InputController {
 
   #findGroundItemAt(worldX, worldY) {
     const groundItems = this.getGroundItems();
-    for (let index = groundItems.length - 1; index >= 0; index--) {
-      const groundItem = groundItems[index];
+    for (let i = groundItems.length - 1; i >= 0; i--) {
+      const groundItem = groundItems[i];
       if (Math.hypot(worldX - groundItem.x, worldY - groundItem.y) <= 14) {
         return groundItem;
       }
     }
     return null;
   }
+
+  #findPropAt(worldX, worldY) {
+    const props = this.getProps();
+    if (!Array.isArray(props)) {
+      return null;
+    }
+
+    // Iterate backwards so overlapping props favor the top-most rendered entry.
+    for (let index = props.length - 1; index >= 0; index -= 1) {
+      const prop = props[index];
+      if (!prop) {
+        continue;
+      }
+
+      const width = prop.renderWidth || 16;
+      const height = prop.renderHeight || 16;
+      const drawX = prop.x - width / 2;
+      const drawY = prop.spriteAnchor === "BOTTOM_CENTER"
+          ? prop.y - height
+          : prop.spriteAnchor === "TOP_LEFT"
+              ? prop.y
+              : prop.y - height / 2;
+
+      if (
+          worldX >= drawX &&
+          worldX <= drawX + width &&
+          worldY >= drawY &&
+          worldY <= drawY + height
+      ) {
+        return prop;
+      }
+    }
+
+    return null;
+  }
+
 
   #emitMovement(onMove) {
     let dx = 0;

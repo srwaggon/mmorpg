@@ -2,6 +2,8 @@ package com.github.srwaggon.mmorpg.world.prop;
 
 import com.github.srwaggon.mmorpg.world.SpriteAnchor;
 import com.github.srwaggon.mmorpg.world.prop.profile.CollisionProfile;
+import com.github.srwaggon.mmorpg.world.prop.profile.InteractionProfile;
+import com.github.srwaggon.mmorpg.world.prop.profile.SignProfile;
 
 import org.jspecify.annotations.Nullable;
 
@@ -14,7 +16,9 @@ public record PropDefinition(
     int renderWidth,
     int renderHeight,
     SpriteAnchor anchor,
-    @Nullable CollisionProfile collisionProfile
+    @Nullable CollisionProfile collisionProfile,
+    @Nullable InteractionProfile interactionProfile,
+    @Nullable SignProfile signProfile
 ) {
   public PropDefinition {
     Objects.requireNonNull(id, "id must not be null");
@@ -28,5 +32,9 @@ public record PropDefinition(
 
   public boolean hasSolidCollision() {
     return collisionProfile != null && collisionProfile.blocksWalking();
+  }
+
+  public boolean isInteractable() {
+    return interactionProfile != null;
   }
 }

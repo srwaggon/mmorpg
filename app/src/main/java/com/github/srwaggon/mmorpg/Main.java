@@ -12,6 +12,7 @@ import com.github.srwaggon.mmorpg.actor.PlayerSessionManager;
 import com.github.srwaggon.mmorpg.actor.RespawnSystem;
 import com.github.srwaggon.mmorpg.actor.controller.packet.ChatPacketHandlers;
 import com.github.srwaggon.mmorpg.actor.controller.packet.CombatPacketHandlers;
+import com.github.srwaggon.mmorpg.actor.controller.packet.InteractionInputPacketHandler;
 import com.github.srwaggon.mmorpg.actor.controller.packet.InventoryPacketHandlers;
 import com.github.srwaggon.mmorpg.actor.controller.packet.MapEditorPacketHandlers;
 import com.github.srwaggon.mmorpg.actor.controller.packet.MovementPacketHandlers;
@@ -38,6 +39,7 @@ import com.github.srwaggon.mmorpg.item.inventory.InventoryActionService;
 import com.github.srwaggon.mmorpg.item.inventory.InventorySerializer;
 import com.github.srwaggon.mmorpg.item.loot.LootDropSpawner;
 import com.github.srwaggon.mmorpg.net.GameWebSocketHandler;
+import com.github.srwaggon.mmorpg.net.Packet;
 import com.github.srwaggon.mmorpg.net.PacketCodec;
 import com.github.srwaggon.mmorpg.persistence.ClasspathSeedLoader;
 import com.github.srwaggon.mmorpg.persistence.JsonRepository;
@@ -73,6 +75,8 @@ import com.github.srwaggon.mmorpg.world.map.TileMapRecord;
 import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
 import com.github.srwaggon.mmorpg.world.map.tile.TileTemplate;
 import com.github.srwaggon.mmorpg.world.prop.PropRegistry;
+import com.github.srwaggon.mmorpg.world.prop.interaction.PropInteractionConstraintEvaluator;
+import com.github.srwaggon.mmorpg.world.prop.interaction.PropInteractionService;
 
 import java.nio.file.Path;
 import java.time.Clock;
@@ -154,6 +158,10 @@ public class Main {
     JsonRepository<ChatChannel, String> chatChannelRepository = new JsonRepository<>(objectMapper, dataDirectory, ChatChannel.class, ChatChannel::id);
     seedLoader.seedIfEmpty(chatChannelRepository, ChatChannel.class, "/seed/chat");
     ChatService chatService = new ChatService(chatChannelRepository.findAll());
+
+    PropInteractionConstraintEvaluator constraintEvaluator = new PropInteractionConstraintEvaluator();
+    PropInteractionService propInteractionService = new PropInteractionService(constraintEvaluator, chatService);
+
     List<ChatCommand> registeredCommands = new ArrayList<>();
     registeredCommands.addAll(List.of(
         new HelpCommand(() -> registeredCommands, chatService),
@@ -179,6 +187,7 @@ public class Main {
     InventoryPacketHandlers.registerAll(packetDispatcherBuilder, groundItemPickupService, inventoryActionService);
     MapEditorPacketHandlers.registerAll(packetDispatcherBuilder, mapEditorService);
     MovementPacketHandlers.registerAll(packetDispatcherBuilder);
+    packetDispatcherBuilder.register(Packet.InteractInputPacket.class, new InteractionInputPacketHandler(propInteractionService));
     PacketDispatcher packetDispatcher = packetDispatcherBuilder.build();
 
     PlayerSessionManager playerSessionManager = new PlayerSessionManager(gameState, playerService, chatService, packetDispatcher, clock);

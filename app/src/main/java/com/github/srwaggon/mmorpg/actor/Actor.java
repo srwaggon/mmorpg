@@ -35,6 +35,7 @@ public class Actor implements SizedMovable {
   public static final long PARRY_WINDOW_MS = 250L;
   public static final float PARRY_HASTE_REDUCTION_RATIO = 0.40f;
   public static final float PARRY_HASTE_MINIMUM_REMAINING_RATIO = 0.20f;
+  public static final float DEFAULT_INTERACTION_REACH = 16f;
 
   public String id;
   public String name;
@@ -60,6 +61,8 @@ public class Actor implements SizedMovable {
 
   public float width = DEFAULT_SIZE;
   public float height = DEFAULT_SIZE;
+
+  public float interactionReach = DEFAULT_INTERACTION_REACH;
 
   public int hitPoints;
   public int hitPointsMaximum;
@@ -431,6 +434,15 @@ public class Actor implements SizedMovable {
     return isAlive()
         && !(movementStyle instanceof MovementStyle.StationaryMovement)
         && (velocityX != 0f || velocityY != 0f);
+  }
+
+  public float getInteractionReach() {
+    return interactionReach;
+  }
+
+  public Actor withInteractionReach(float interactionReach) {
+    this.interactionReach = interactionReach;
+    return this;
   }
 
   public int getHitPoints() {

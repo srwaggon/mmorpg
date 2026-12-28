@@ -26,6 +26,7 @@ import java.util.Set;
 
 import jakarta.annotation.Nullable;
 
+import static com.github.srwaggon.mmorpg.net.Packet.*;
 import static com.github.srwaggon.mmorpg.net.Packet.AttackInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.BlockInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.ChatInputPacket;
@@ -63,6 +64,7 @@ import static com.github.srwaggon.mmorpg.net.Packet.WorldStatePacket;
     @JsonSubTypes.Type(value = ChatInputPacket.class, name = "CHAT"),
     @JsonSubTypes.Type(value = DropItemInputPacket.class, name = "DROP_ITEM"),
     @JsonSubTypes.Type(value = EquipItemInputPacket.class, name = "EQUIP_ITEM"),
+    @JsonSubTypes.Type(value = InteractInputPacket.class, name = "INTERACT"),
     @JsonSubTypes.Type(value = JoinErrorPacket.class, name = "JOIN_ERROR"),
     @JsonSubTypes.Type(value = MoveInputPacket.class, name = "MOVE"),
     @JsonSubTypes.Type(value = MoveInventoryItemInputPacket.class, name = "MOVE_INVENTORY_ITEM"),
@@ -321,7 +323,6 @@ public sealed interface Packet {
     }
   }
 
-
   record WelcomePacket(
       String id,
       List<ActorRecordSummaryPacket> actorTemplates
@@ -412,6 +413,8 @@ public sealed interface Packet {
   record DropItemInputPacket(int inventorySlotIndex, int quantity) implements Packet {}
 
   record EquipItemInputPacket(int inventorySlotIndex) implements Packet {}
+
+  record InteractInputPacket(@Nullable String targetPropId) implements Packet {}
 
   record JoinErrorPacket(String reason) implements Packet {}
 
