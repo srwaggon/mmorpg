@@ -70,7 +70,7 @@ export class WorldState {
       if (
           gameEvent.kind === "MAP_SPAWNS_UPDATED" &&
           this.currentMap &&
-          gameEvent.mapId === this.currentMap.mapId
+          this.currentMap.mapId === this.currentMap.mapId
       ) {
         this.currentMap.spawns = gameEvent.spawns;
       }
@@ -102,6 +102,37 @@ export class WorldState {
 
   toggleInterpolation() {
     this.interpolator.toggle();
+  }
+
+  findActorAt(worldX, worldY) {
+    const actors = this.getSampledActors();
+    for (let index = actors.length - 1; index >= 0; index -= 1) {
+      const actor = actors[index];
+      if (!actor) {
+        continue;
+      }
+      const width = actor.width ?? 0;
+      const height = actor.height ?? 0;
+      if (
+          worldX >= actor.x &&
+          worldX <= actor.x + width &&
+          worldY >= actor.y &&
+          worldY <= actor.y + height
+      ) {
+        return actor;
+      }
+    }
+    return null;
+  }
+
+  findGroundItemAt(worldX, worldY, radius = 14) {
+    for (let index = this.groundItems.length - 1; index >= 0; index -= 1) {
+      const groundItem = this.groundItems[index];
+      if (groundItem && Math.hypot(worldX - groundItem.x, worldY - groundItem.y) <= radius) {
+        return groundItem;
+      }
+    }
+    return null;
   }
 
   findPropAt(worldX, worldY) {

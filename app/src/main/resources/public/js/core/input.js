@@ -11,34 +11,7 @@ function angleToCardinal(angleRadians) {
   return "LEFT";
 }
 
-function findActorAtWorldPoint(actors, worldX, worldY) {
-  if (!Array.isArray(actors)) {
-    return null;
-  }
-
-  // Iterate backwards so overlapping actors favor the top-most rendered entry.
-  for (let i = actors.length - 1; i >= 0; i -= 1) {
-    const actor = actors[i];
-    if (!actor) {
-      continue;
-    }
-    const width = actor.width ?? 0;
-    const height = actor.height ?? 0;
-    if (
-        worldX >= actor.x &&
-        worldX <= actor.x + width &&
-        worldY >= actor.y &&
-        worldY <= actor.y + height
-    ) {
-      return actor;
-    }
-  }
-
-  return null;
-}
-
-const noop = () => {
-};
+const noop = () => {};
 
 export class InputController {
   constructor(canvas, {
@@ -129,13 +102,13 @@ export class InputController {
         return;
       }
 
-      const hitActor = findActorAtWorldPoint(this.worldState.getSampledActors(), worldX, worldY);
+      const hitActor = this.worldState.findActorAt(worldX, worldY);
       if (hitActor) {
         onSelectTarget?.(hitActor.id);
         return;
       }
 
-      const clickedGroundItem = this.#findGroundItemAt(worldX, worldY);
+      const clickedGroundItem = this.worldState.findGroundItemAt(worldX, worldY);
       if (clickedGroundItem) {
         onPickupItem(clickedGroundItem.id);
         return;
@@ -158,23 +131,6 @@ export class InputController {
     canvas.addEventListener("contextmenu", (mouseEvent) => {
       mouseEvent.preventDefault();
     });
-  }
-
-  #directionTowardWorldPoint(playerActor, worldX, worldY) {
-    const centerX = playerActor.x + (playerActor.width ?? 0) / 2;
-    const centerY = playerActor.y + (playerActor.height ?? 0) / 2;
-    return angleToCardinal(Math.atan2(worldY - centerY, worldX - centerX));
-  }
-
-  #findGroundItemAt(worldX, worldY) {
-    const groundItems = this.worldState.groundItems;
-    for (let i = groundItems.length - 1; i >= 0; i--) {
-      const groundItem = groundItems[i];
-      if (Math.hypot(worldX - groundItem.x, worldY - groundItem.y) <= 14) {
-        return groundItem;
-      }
-    }
-    return null;
   }
 
   #emitMovement(onMove) {
