@@ -1,9 +1,8 @@
-import {
-  TOOL_MODES,
-  WARP_ADDRESS_MODES,
-  buildTilePropertyPayload,
-  hasPaintableEffect,
-} from "./tileBrush.js";
+import {TOOL_MODES} from "./tileBrush.js";
+import {PaintTool} from "./tools/paintTool.js";
+import {PropTool} from "./tools/propTool.js";
+import {SpawnTool} from "./tools/spawnTool.js";
+import {WarpTool} from "./tools/warpTool.js";
 
 function isTypingInFormField(event) {
   const tagName = event.target?.tagName;
@@ -23,22 +22,16 @@ export class MapEditor {
   }) {
     this.canvas = canvas;
     this.state = editorState;
-    this.onPlaceProp = onPlaceProp;
-    this.onRemoveProp = onRemoveProp;
     this.worldState = worldState;
-    this.isPainting = false;
-    this.isEraseStroke = false;
-    this.lastPaintedKey = null;
+    this.toolsByMode = {
+      [TOOL_MODES.PAINT]: new PaintTool(editorState, {onSetTileProperties}),
+      [TOOL_MODES.WARP]: new WarpTool(editorState, {onSetTileWarp}),
+      [TOOL_MODES.SPAWN]: new SpawnTool(editorState, {onSetTileSpawn}),
+      [TOOL_MODES.PROP]: new PropTool(editorState, {worldState, onPlaceProp, onRemoveProp}),
+    };
 
     this.#bindKeyboardShortcuts(isJoined);
-    this.#bindCanvasPointerEvents(
-        canvas,
-        isJoined,
-        screenToWorld,
-        onSetTileWarp,
-        onSetTileProperties,
-        onSetTileSpawn
-    );
+    this.#bindCanvasPointerEvents(canvas, isJoined, screenToWorld);
   }
 
   get enabled() {
@@ -62,6 +55,10 @@ export class MapEditor {
     return this.state.actorTemplates.find((template) => template.id === selectedId) ?? null;
   }
 
+  get #activeTool() {
+    return this.toolsByMode[this.state.toolMode] ?? null;
+  }
+
   #bindKeyboardShortcuts(isJoined) {
     window.addEventListener("keydown", (keyboardEvent) => {
       if (!isJoined() || isTypingInFormField(keyboardEvent)) {
@@ -69,7 +66,7 @@ export class MapEditor {
       }
 
       if (keyboardEvent.code === "KeyE") {
-        this.#resetStroke();
+        this.#activeTool?.onPointerUp?.();
         this.state.toggleEnabled();
         if (this.state.enabled) {
           this.state.seedDefaultWarpLocation(this.worldState.currentMap);
@@ -78,20 +75,18 @@ export class MapEditor {
     });
   }
 
-  #bindCanvasPointerEvents(
-      canvas,
-      isJoined,
-      screenToWorld,
-      onSetTileWarp,
-      onSetTileProperties,
-      onSetTileSpawn
-  ) {
+  #bindCanvasPointerEvents(canvas, isJoined, screenToWorld) {
     canvas.addEventListener("mousemove", (mouseEvent) => {
       if (!this.state.enabled || !isJoined()) {
         this.state.setHoveredTile(null);
         return;
       }
-      this.#updateHoverAndApply(mouseEvent, screenToWorld, onSetTileProperties);
+      const context = this.#buildPointerContext(mouseEvent, screenToWorld);
+      if (!context) {
+        return;
+      }
+      this.state.setHoveredTile(context.tileCoordinate);
+      this.#activeTool?.onPointerMove?.(mouseEvent, context);
     });
 
     canvas.addEventListener("auxclick", (mouseEvent) => {
@@ -105,9 +100,14 @@ export class MapEditor {
         return;
       }
 
+      const context = this.#buildPointerContext(mouseEvent, screenToWorld);
+      if (!context) {
+        return;
+      }
+
       if (this.#isEyedropperClick(mouseEvent)) {
         mouseEvent.preventDefault();
-        this.#sampleAtCursor(mouseEvent, screenToWorld);
+        this.#activeTool?.onSample?.(mouseEvent, context);
         return;
       }
 
@@ -115,29 +115,12 @@ export class MapEditor {
         return;
       }
 
-      if (this.state.toolMode === TOOL_MODES.WARP) {
-        this.#applyWarpClick(mouseEvent, screenToWorld, onSetTileWarp);
-        return;
-      }
-
-      if (this.state.toolMode === TOOL_MODES.SPAWN) {
-        this.#applySpawnClick(mouseEvent, screenToWorld, onSetTileSpawn);
-        return;
-      }
-
-      if (this.state.toolMode === TOOL_MODES.PROP) {
-        this.#applyPropClick(mouseEvent, screenToWorld)
-        return;
-      }
-
-      this.isPainting = true;
-      this.isEraseStroke = mouseEvent.button === 2;
-      this.lastPaintedKey = null;
-      this.#updateHoverAndApply(mouseEvent, screenToWorld, onSetTileProperties);
+      this.state.setHoveredTile(context.tileCoordinate);
+      this.#activeTool?.onPointerDown?.(mouseEvent, context);
     });
 
     window.addEventListener("mouseup", () => {
-      this.#resetStroke();
+      this.#activeTool?.onPointerUp?.();
     });
 
     canvas.addEventListener("mouseleave", () => {
@@ -145,229 +128,38 @@ export class MapEditor {
     });
   }
 
-  #resetStroke() {
-    this.isPainting = false;
-    this.isEraseStroke = false;
-    this.lastPaintedKey = null;
-  }
-
   #isEyedropperClick(mouseEvent) {
     return mouseEvent.button === 1 || (mouseEvent.button === 0 && mouseEvent.altKey);
   }
 
-  #resolveTileCoordinate(mouseEvent, screenToWorld, currentMap) {
-    const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
-    const tileX = Math.floor(worldX / currentMap.tileSize);
-    const tileY = Math.floor(worldY / currentMap.tileSize);
-
-    if (
-        tileY < 0 ||
-        tileY >= currentMap.tiles.length ||
-        tileX < 0 ||
-        tileX >= currentMap.tiles[0].length
-    ) {
+  #buildPointerContext(mouseEvent, screenToWorld) {
+    const currentMap = this.worldState.currentMap;
+    if (!currentMap) {
       return null;
     }
 
+    const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
+    const tileX = Math.floor(worldX / currentMap.tileSize);
+    const tileY = Math.floor(worldY / currentMap.tileSize);
+    const inBounds =
+        tileY >= 0 &&
+        tileY < currentMap.tiles.length &&
+        tileX >= 0 &&
+        tileX < currentMap.tiles[0].length;
+
+    const tileCoordinate = inBounds
+        ? {tileX, tileY, worldX: Math.round(worldX), worldY: Math.round(worldY)}
+        : null;
+    const sampledTile = tileCoordinate
+        ? currentMap.tiles[tileCoordinate.tileY]?.[tileCoordinate.tileX] ?? null
+        : null;
+
     return {
-      tileX,
-      tileY,
-      worldX: Math.round(worldX),
-      worldY: Math.round(worldY),
-    };
-  }
-
-  #sampleAtCursor(mouseEvent, screenToWorld) {
-    const currentMap = this.worldState.currentMap;
-    if (!currentMap) {
-      return;
-    }
-
-    const coordinate = this.#resolveTileCoordinate(mouseEvent, screenToWorld, currentMap);
-    if (!coordinate) {
-      return;
-    }
-
-    const sampledTile = currentMap.tiles[coordinate.tileY]?.[coordinate.tileX];
-    if (!sampledTile) {
-      return;
-    }
-
-    if (this.state.toolMode === TOOL_MODES.WARP) {
-      this.state.sampleWarpFromTile(sampledTile, currentMap, coordinate.tileX, coordinate.tileY);
-      return;
-    }
-
-    if (this.state.toolMode === TOOL_MODES.SPAWN) {
-      const existingSpawn = (currentMap.spawns ?? []).find(
-          (spawn) => spawn.tileX === coordinate.tileX && spawn.tileY === coordinate.tileY
-      );
-      this.state.sampleSpawnFromTile(existingSpawn);
-      return;
-    }
-
-    if (this.state.toolMode === TOOL_MODES.PROP) {
-      const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
-      this.state.samplePropFromWorld(this.worldState.findPropAt(worldX, worldY));
-      return;
-    }
-
-    this.state.sampleTile(sampledTile, !mouseEvent.shiftKey);
-  }
-
-  #applyWarpClick(mouseEvent, screenToWorld, onSetTileWarp) {
-    const currentMap = this.worldState.currentMap;
-    if (!currentMap || !onSetTileWarp) {
-      return;
-    }
-
-    const coordinate = this.#resolveTileCoordinate(mouseEvent, screenToWorld, currentMap);
-    if (!coordinate) {
-      return;
-    }
-
-    if (mouseEvent.button === 2) {
-      onSetTileWarp(coordinate.tileX, coordinate.tileY, null);
-      return;
-    }
-
-    const {
-      addressMode,
-      worldId,
+      currentMap,
       worldX,
       worldY,
-      targetMapId,
-      targetTileX,
-      targetTileY,
-    } = this.state.warpDestination;
-
-    if (!Number.isFinite(targetTileX) || !Number.isFinite(targetTileY)) {
-      return;
-    }
-
-    if (addressMode === WARP_ADDRESS_MODES.MAP_ID) {
-      const trimmedMapId = (targetMapId || "").trim();
-      if (!trimmedMapId) {
-        return;
-      }
-      onSetTileWarp(coordinate.tileX, coordinate.tileY, {
-        targetMapId: trimmedMapId,
-        worldCoordinate: null,
-        targetTileX: Math.trunc(targetTileX),
-        targetTileY: Math.trunc(targetTileY),
-      });
-      return;
-    }
-
-    const trimmedWorldId = (worldId || "").trim();
-    if (!trimmedWorldId || !Number.isFinite(worldX) || !Number.isFinite(worldY)) {
-      return;
-    }
-
-    onSetTileWarp(coordinate.tileX, coordinate.tileY, {
-      targetMapId: null,
-      worldCoordinate: {
-        worldId: trimmedWorldId,
-        x: Math.trunc(worldX),
-        y: Math.trunc(worldY),
-      },
-      targetTileX: Math.trunc(targetTileX),
-      targetTileY: Math.trunc(targetTileY),
-    });
-  }
-
-  #applySpawnClick(mouseEvent, screenToWorld, onSetTileSpawn) {
-    const currentMap = this.worldState.currentMap;
-    if (!currentMap || !onSetTileSpawn) {
-      return;
-    }
-
-    const coordinate = this.#resolveTileCoordinate(mouseEvent, screenToWorld, currentMap);
-    if (!coordinate) {
-      return;
-    }
-
-    if (mouseEvent.button === 2) {
-      onSetTileSpawn(coordinate.tileX, coordinate.tileY, null);
-      return;
-    }
-
-    const {templateId, nameOverride} = this.state.spawnSelection;
-    const trimmedTemplateId = (templateId || "").trim();
-    if (!trimmedTemplateId) {
-      return;
-    }
-
-    const trimmedName = (nameOverride || "").trim();
-    onSetTileSpawn(coordinate.tileX, coordinate.tileY, {
-      templateId: trimmedTemplateId,
-      nameOverride: trimmedName || null,
-    });
-  }
-
-  #applyPropClick(mouseEvent, screenToWorld) {
-    const currentMap = this.worldState.currentMap;
-    if (!currentMap) {
-      return;
-    }
-
-    const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
-
-    if (mouseEvent.button === 2) {
-      const clickedProp = this.worldState.findPropAt(worldX, worldY);
-      if (clickedProp && this.onRemoveProp) {
-        this.onRemoveProp(clickedProp.id);
-      }
-      return;
-    }
-
-    const {definitionId, customText, snapToGrid} = this.state.propSelection;
-    const trimmedDefinitionId = (definitionId || "").trim();
-    if (!trimmedDefinitionId || !this.onPlaceProp) {
-      return;
-    }
-
-    const shouldSnap = Boolean(snapToGrid) && !mouseEvent.shiftKey;
-    const tileSize = currentMap.tileSize || 16;
-    const placeX = shouldSnap
-        ? Math.floor(worldX / tileSize) * tileSize + tileSize / 2
-        : Math.round(worldX);
-    const placeY = shouldSnap
-        ? (Math.floor(worldY / tileSize) + 1) * tileSize
-        : Math.round(worldY);
-
-    const trimmedCustomText = (customText || "").trim();
-    this.onPlaceProp(trimmedDefinitionId, placeX, placeY, trimmedCustomText || null);
-  }
-
-  #updateHoverAndApply(mouseEvent, screenToWorld, onSetTileProperties) {
-    const currentMap = this.worldState.currentMap;
-    if (!currentMap) {
-      return;
-    }
-
-    const coordinate = this.#resolveTileCoordinate(mouseEvent, screenToWorld, currentMap);
-    this.state.setHoveredTile(coordinate);
-
-    if (!coordinate || !this.isPainting || !onSetTileProperties) {
-      return;
-    }
-
-    if (this.state.toolMode !== TOOL_MODES.PAINT) {
-      return;
-    }
-
-    const payload = buildTilePropertyPayload(this.state.brush, {
-      isEraseStroke: this.isEraseStroke,
-    });
-    if (!hasPaintableEffect(payload)) {
-      return;
-    }
-
-    const strokeKey = `${coordinate.tileX},${coordinate.tileY}:${JSON.stringify(payload)}`;
-    if (strokeKey !== this.lastPaintedKey) {
-      this.lastPaintedKey = strokeKey;
-      onSetTileProperties(coordinate.tileX, coordinate.tileY, payload);
-    }
+      tileCoordinate,
+      sampledTile,
+    };
   }
 }
