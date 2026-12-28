@@ -4,10 +4,8 @@ import com.github.srwaggon.mmorpg.actor.ActorRecord;
 import com.github.srwaggon.mmorpg.actor.PlayerSessionManager;
 import com.github.srwaggon.mmorpg.persistence.JsonRepository;
 import com.github.srwaggon.mmorpg.simulation.time.Broadcaster;
-import com.github.srwaggon.mmorpg.chat.ChatDeliveredEvent;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
-import com.github.srwaggon.mmorpg.world.prop.PropDefinition;
 import com.github.srwaggon.mmorpg.world.prop.PropRegistry;
 
 import java.util.HashMap;
@@ -89,18 +87,14 @@ public class GameWebSocketHandler implements Broadcaster {
     switch (sessionManager.join(rawName)) {
       case PlayerSessionManager.JoinResult.Success(var player, var initialMap) -> {
         context.attribute(PLAYER_ID_ATTRIBUTE, player.id);
-
         sessionsByPlayerId.put(player.id, context);
-
         List<ActorRecordSummaryPacket> records = actorRepository.findAll().stream()
             .map((ActorRecord record) -> ActorRecordSummaryPacket.from(
                 record,
                 actorRepository.relativeDirectoryOf(record.id())
             ))
             .toList();
-
-        List<PropDefinition> propDefinitions = propRegistry.allDefinitions();
-        sendPacket(context, new WelcomePacket(player.id, records, propDefinitions));
+        sendPacket(context, new WelcomePacket(player.id, records, propRegistry.allDefinitions()));
         sendMapData(context, initialMap);
         player.inventoryDirty = false;
         sendPacket(context, InventoryStatePacket.from(player));
@@ -126,18 +120,10 @@ public class GameWebSocketHandler implements Broadcaster {
   }
 
   @Override
-  public void sendMapData(String actorId, TileMap tileMap) {
+  public void sendPacket(String actorId, Packet packet) {
     WsContext session = sessionsByPlayerId.get(actorId);
-    if (session != null && tileMap != null) {
-      sendMapData(session, tileMap);
-    }
-  }
-
-  @Override
-  public void sendInventoryState(String actorId, InventoryStatePacket inventoryState) {
-    WsContext session = sessionsByPlayerId.get(actorId);
-    if (session != null && inventoryState != null) {
-      sendPacket(session, inventoryState);
+    if (session != null && packet != null) {
+      sendPacket(session, packet);
     }
   }
 
@@ -188,28 +174,10 @@ public class GameWebSocketHandler implements Broadcaster {
     });
   }
 
-  @Override
-  public void deliverChat(List<ChatDeliveredEvent> chatEvents) {
-    for (ChatDeliveredEvent event : chatEvents) {
-      packetCodec.encode(event.message()).ifPresent(json -> {
-        event.recipientActorIds().forEach(playerId -> sendToPlayer(playerId, json));
-      });
-    }
-  }
-
   private void sendToPlayer(String playerId, String json) {
     WsContext session = sessionsByPlayerId.get(playerId);
     if (session != null && json != null && isOpen(session)) {
       session.send(json);
     }
   }
-
-  @Override
-  public void sendPacket(String actorId, Packet packet) {
-    WsContext session = sessionsByPlayerId.get(actorId);
-    if (session != null && packet != null) {
-      sendPacket(session, packet);
-    }
-  }
-
 }

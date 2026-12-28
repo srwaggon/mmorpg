@@ -1,28 +1,16 @@
 package com.github.srwaggon.mmorpg.world.prop.interaction;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
-import com.github.srwaggon.mmorpg.item.inventory.Inventory;
-import com.github.srwaggon.mmorpg.item.stack.ItemStack;
-import com.github.srwaggon.mmorpg.net.Packet.ContainerClosedPacket;
-import com.github.srwaggon.mmorpg.net.Packet.ContainerStatePacket;
-import com.github.srwaggon.mmorpg.net.Packet.InventorySlotStatePacket;
-import com.github.srwaggon.mmorpg.net.Packet.StationStatePacket;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
 import com.github.srwaggon.mmorpg.world.prop.profile.ContainerProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.StationProfile;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-
 public class PropSessionService {
 
   private final GameState gameState;
 
-  public PropSessionService(
-      GameState gameState
-  ) {
+  public PropSessionService(GameState gameState) {
     this.gameState = gameState;
   }
 
@@ -48,7 +36,13 @@ public class PropSessionService {
     }
 
     actor.activeStationPropId = prop.id();
-    gameState.emitToActor(actor.id, new StationStatePacket(prop.id(), profile.stationType(), profile.tier(), prop.definition().displayName()));
+    gameState.emitPropSessionEvent(new PropSessionEvent.StationChanged(
+        actor.id,
+        prop.id(),
+        profile.stationType(),
+        profile.tier(),
+        prop.definition().displayName()
+    ));
     return true;
   }
 
@@ -58,7 +52,7 @@ public class PropSessionService {
     }
     String closedPropId = actor.openContainerPropId;
     actor.openContainerPropId = null;
-    gameState.emitToActor(actor.id, new ContainerClosedPacket(closedPropId));
+    gameState.emitPropSessionEvent(new PropSessionEvent.ContainerClosed(actor.id, closedPropId));
   }
 
   public void clearStation(Actor actor) {
@@ -66,7 +60,7 @@ public class PropSessionService {
       return;
     }
     actor.activeStationPropId = null;
-    gameState.emitToActor(actor.id, new StationStatePacket(null, null, 0, null));
+    gameState.emitPropSessionEvent(new PropSessionEvent.StationChanged(actor.id, null, null, 0, null));
   }
 
   public void closeAllSessions(Actor actor) {
@@ -74,14 +68,13 @@ public class PropSessionService {
     clearStation(actor);
   }
 
-  public void broadcastContainerSnapshotToViewers(GameState gameState, Prop prop) {
+  public void broadcastContainerSnapshotToViewers(GameState state, Prop prop) {
     if (prop.containerInventory().isEmpty()) {
       return;
     }
-    ContainerStatePacket packet = buildContainerPacket(prop);
-    for (Actor viewer : gameState.actorsOnMap(prop.mapId())) {
+    for (Actor viewer : state.actorsOnMap(prop.mapId())) {
       if (prop.id().equals(viewer.openContainerPropId)) {
-        gameState.emitToActor(viewer.id, packet);
+        state.emitPropSessionEvent(new PropSessionEvent.ContainerUpdated(viewer.id, prop));
       }
     }
   }
@@ -90,26 +83,6 @@ public class PropSessionService {
     if (prop.containerInventory().isEmpty()) {
       return;
     }
-    gameState.emitToActor(actor.id, buildContainerPacket(prop));
-  }
-
-  private ContainerStatePacket buildContainerPacket(Prop prop) {
-    ContainerProfile profile = Objects.requireNonNull(prop.definition().containerProfile());
-    Inventory inventory = prop.containerInventory().orElseThrow();
-    List<InventorySlotStatePacket> slotPackets = new ArrayList<>();
-    List<ItemStack> rawSlots = inventory.slotsSnapshot();
-    for (int index = 0; index < rawSlots.size(); index++) {
-      ItemStack stack = rawSlots.get(index);
-      if (stack != null) {
-        slotPackets.add(InventorySlotStatePacket.from(index, stack, false));
-      }
-    }
-    return new ContainerStatePacket(
-        prop.id(),
-        prop.definition().displayName(),
-        profile.allowDeposits(),
-        inventory.capacity(),
-        slotPackets
-    );
+    gameState.emitPropSessionEvent(new PropSessionEvent.ContainerUpdated(actor.id, prop));
   }
 }
