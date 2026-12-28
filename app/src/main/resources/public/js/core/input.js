@@ -37,31 +37,29 @@ function findActorAtWorldPoint(actors, worldX, worldY) {
   return null;
 }
 
+const noop = () => {
+};
+
 export class InputController {
   constructor(canvas, {
-    getActors,
-    getMyPlayer,
-    getGroundItems,
-    getProps,
     isEnabled,
     isEditorActive,
     onAttack,
-    onBlock = () => {},
-    onInteract = () => {},
+    onBlock = noop,
+    onInteract = noop,
     onMove,
-    onPickupItem = () => {},
+    onPickupItem = noop,
     onSelectTarget,
     onToggleHitboxes,
-    onToggleInterpolation,
     screenToWorld,
+    worldState,
   }) {
     this.keys = {};
     this.lastDx = 0;
     this.lastDy = 0;
     this.facingDirection = "DOWN";
     this.isBlocking = false;
-    this.getGroundItems = getGroundItems;
-    this.getProps = getProps;
+    this.worldState = worldState;
 
     const releaseBlock = () => {
       if (!this.isBlocking) {
@@ -83,7 +81,7 @@ export class InputController {
       }
 
       if (keyboardEvent.code === "KeyI") {
-        onToggleInterpolation();
+        this.worldState.toggleInterpolation();
         return;
       }
 
@@ -125,13 +123,13 @@ export class InputController {
 
       const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
 
-      const clickedProp = this.#findPropAt(worldX, worldY);
+      const clickedProp = this.worldState.findPropAt(worldX, worldY);
       if (clickedProp) {
         onInteract(clickedProp.id);
         return;
       }
 
-      const hitActor = findActorAtWorldPoint(getActors?.(), worldX, worldY);
+      const hitActor = findActorAtWorldPoint(this.worldState.getSampledActors(), worldX, worldY);
       if (hitActor) {
         onSelectTarget?.(hitActor.id);
         return;
@@ -143,7 +141,7 @@ export class InputController {
         return;
       }
 
-      const playerActor = getMyPlayer();
+      const playerActor = this.worldState.getPlayerActor();
       if (playerActor) {
         onAttack(playerActor.facing ?? this.facingDirection);
       }
@@ -169,7 +167,7 @@ export class InputController {
   }
 
   #findGroundItemAt(worldX, worldY) {
-    const groundItems = this.getGroundItems();
+    const groundItems = this.worldState.groundItems;
     for (let i = groundItems.length - 1; i >= 0; i--) {
       const groundItem = groundItems[i];
       if (Math.hypot(worldX - groundItem.x, worldY - groundItem.y) <= 14) {
@@ -178,42 +176,6 @@ export class InputController {
     }
     return null;
   }
-
-  #findPropAt(worldX, worldY) {
-    const props = this.getProps();
-    if (!Array.isArray(props)) {
-      return null;
-    }
-
-    // Iterate backwards so overlapping props favor the top-most rendered entry.
-    for (let index = props.length - 1; index >= 0; index -= 1) {
-      const prop = props[index];
-      if (!prop) {
-        continue;
-      }
-
-      const width = prop.renderWidth || 16;
-      const height = prop.renderHeight || 16;
-      const drawX = prop.x - width / 2;
-      const drawY = prop.spriteAnchor === "BOTTOM_CENTER"
-          ? prop.y - height
-          : prop.spriteAnchor === "TOP_LEFT"
-              ? prop.y
-              : prop.y - height / 2;
-
-      if (
-          worldX >= drawX &&
-          worldX <= drawX + width &&
-          worldY >= drawY &&
-          worldY <= drawY + height
-      ) {
-        return prop;
-      }
-    }
-
-    return null;
-  }
-
 
   #emitMovement(onMove) {
     let dx = 0;

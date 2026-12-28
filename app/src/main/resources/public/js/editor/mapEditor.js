@@ -14,29 +14,27 @@ export class MapEditor {
   constructor(canvas, editorState, {
     isJoined,
     screenToWorld,
-    getCurrentMap,
-    getProps,
     onPlaceProp,
     onRemoveProp,
     onSetTileWarp,
     onSetTileSpawn,
     onSetTileProperties,
+    worldState,
   }) {
     this.canvas = canvas;
     this.state = editorState;
-    this.getProps = getProps;
     this.onPlaceProp = onPlaceProp;
     this.onRemoveProp = onRemoveProp;
+    this.worldState = worldState;
     this.isPainting = false;
     this.isEraseStroke = false;
     this.lastPaintedKey = null;
 
-    this.#bindKeyboardShortcuts(isJoined, getCurrentMap);
+    this.#bindKeyboardShortcuts(isJoined);
     this.#bindCanvasPointerEvents(
         canvas,
         isJoined,
         screenToWorld,
-        getCurrentMap,
         onSetTileWarp,
         onSetTileProperties,
         onSetTileSpawn
@@ -64,7 +62,7 @@ export class MapEditor {
     return this.state.actorTemplates.find((template) => template.id === selectedId) ?? null;
   }
 
-  #bindKeyboardShortcuts(isJoined, getCurrentMap) {
+  #bindKeyboardShortcuts(isJoined) {
     window.addEventListener("keydown", (keyboardEvent) => {
       if (!isJoined() || isTypingInFormField(keyboardEvent)) {
         return;
@@ -74,7 +72,7 @@ export class MapEditor {
         this.#resetStroke();
         this.state.toggleEnabled();
         if (this.state.enabled) {
-          this.state.seedDefaultWarpLocation(getCurrentMap());
+          this.state.seedDefaultWarpLocation(this.worldState.currentMap);
         }
       }
     });
@@ -84,7 +82,6 @@ export class MapEditor {
       canvas,
       isJoined,
       screenToWorld,
-      getCurrentMap,
       onSetTileWarp,
       onSetTileProperties,
       onSetTileSpawn
@@ -94,7 +91,7 @@ export class MapEditor {
         this.state.setHoveredTile(null);
         return;
       }
-      this.#updateHoverAndApply(mouseEvent, screenToWorld, getCurrentMap, onSetTileProperties);
+      this.#updateHoverAndApply(mouseEvent, screenToWorld, onSetTileProperties);
     });
 
     canvas.addEventListener("auxclick", (mouseEvent) => {
@@ -110,7 +107,7 @@ export class MapEditor {
 
       if (this.#isEyedropperClick(mouseEvent)) {
         mouseEvent.preventDefault();
-        this.#sampleAtCursor(mouseEvent, screenToWorld, getCurrentMap);
+        this.#sampleAtCursor(mouseEvent, screenToWorld);
         return;
       }
 
@@ -119,24 +116,24 @@ export class MapEditor {
       }
 
       if (this.state.toolMode === TOOL_MODES.WARP) {
-        this.#applyWarpClick(mouseEvent, screenToWorld, getCurrentMap, onSetTileWarp);
+        this.#applyWarpClick(mouseEvent, screenToWorld, onSetTileWarp);
         return;
       }
 
       if (this.state.toolMode === TOOL_MODES.SPAWN) {
-        this.#applySpawnClick(mouseEvent, screenToWorld, getCurrentMap, onSetTileSpawn);
+        this.#applySpawnClick(mouseEvent, screenToWorld, onSetTileSpawn);
         return;
       }
 
       if (this.state.toolMode === TOOL_MODES.PROP) {
-        this.#applyPropClick(mouseEvent, screenToWorld, getCurrentMap)
+        this.#applyPropClick(mouseEvent, screenToWorld)
         return;
       }
 
       this.isPainting = true;
       this.isEraseStroke = mouseEvent.button === 2;
       this.lastPaintedKey = null;
-      this.#updateHoverAndApply(mouseEvent, screenToWorld, getCurrentMap, onSetTileProperties);
+      this.#updateHoverAndApply(mouseEvent, screenToWorld, onSetTileProperties);
     });
 
     window.addEventListener("mouseup", () => {
@@ -180,8 +177,8 @@ export class MapEditor {
     };
   }
 
-  #sampleAtCursor(mouseEvent, screenToWorld, getCurrentMap) {
-    const currentMap = getCurrentMap();
+  #sampleAtCursor(mouseEvent, screenToWorld) {
+    const currentMap = this.worldState.currentMap;
     if (!currentMap) {
       return;
     }
@@ -211,15 +208,15 @@ export class MapEditor {
 
     if (this.state.toolMode === TOOL_MODES.PROP) {
       const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
-      this.state.samplePropFromWorld(this.#findPropAt(worldX, worldY));
+      this.state.samplePropFromWorld(this.worldState.findPropAt(worldX, worldY));
       return;
     }
 
     this.state.sampleTile(sampledTile, !mouseEvent.shiftKey);
   }
 
-  #applyWarpClick(mouseEvent, screenToWorld, getCurrentMap, onSetTileWarp) {
-    const currentMap = getCurrentMap();
+  #applyWarpClick(mouseEvent, screenToWorld, onSetTileWarp) {
+    const currentMap = this.worldState.currentMap;
     if (!currentMap || !onSetTileWarp) {
       return;
     }
@@ -279,8 +276,8 @@ export class MapEditor {
     });
   }
 
-  #applySpawnClick(mouseEvent, screenToWorld, getCurrentMap, onSetTileSpawn) {
-    const currentMap = getCurrentMap();
+  #applySpawnClick(mouseEvent, screenToWorld, onSetTileSpawn) {
+    const currentMap = this.worldState.currentMap;
     if (!currentMap || !onSetTileSpawn) {
       return;
     }
@@ -308,8 +305,8 @@ export class MapEditor {
     });
   }
 
-  #applyPropClick(mouseEvent, screenToWorld, getCurrentMap) {
-    const currentMap = getCurrentMap();
+  #applyPropClick(mouseEvent, screenToWorld) {
+    const currentMap = this.worldState.currentMap;
     if (!currentMap) {
       return;
     }
@@ -317,7 +314,7 @@ export class MapEditor {
     const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
 
     if (mouseEvent.button === 2) {
-      const clickedProp = this.#findPropAt(worldX, worldY);
+      const clickedProp = this.worldState.findPropAt(worldX, worldY);
       if (clickedProp && this.onRemoveProp) {
         this.onRemoveProp(clickedProp.id);
       }
@@ -343,45 +340,8 @@ export class MapEditor {
     this.onPlaceProp(trimmedDefinitionId, placeX, placeY, trimmedCustomText || null);
   }
 
-  #findPropAt(worldX, worldY) {
-    const props = this.getProps ? this.getProps() : [];
-    if (!Array.isArray(props)) {
-      return null;
-    }
-
-    const sortedByDepth = [...props].sort((first, second) => first.y - second.y);
-    for (let index = sortedByDepth.length - 1; index >= 0; index -= 1) {
-      const prop = sortedByDepth[index];
-      if (!prop) {
-        continue;
-      }
-
-      const width = prop.renderWidth || 16;
-      const height = prop.renderHeight || 16;
-      const drawX = prop.x - width / 2;
-      const drawY = prop.spriteAnchor === "BOTTOM_CENTER"
-          ? prop.y - height
-          : prop.spriteAnchor === "TOP_LEFT"
-              ? prop.y
-              : prop.y - height / 2;
-
-      if (
-          worldX >= drawX &&
-          worldX <= drawX + width &&
-          worldY >= drawY &&
-          worldY <= drawY + height
-      ) {
-        return prop;
-      }
-    }
-
-    return null;
-  }
-
-
-
-  #updateHoverAndApply(mouseEvent, screenToWorld, getCurrentMap, onSetTileProperties) {
-    const currentMap = getCurrentMap();
+  #updateHoverAndApply(mouseEvent, screenToWorld, onSetTileProperties) {
+    const currentMap = this.worldState.currentMap;
     if (!currentMap) {
       return;
     }
