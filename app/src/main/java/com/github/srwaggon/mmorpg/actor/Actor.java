@@ -63,6 +63,8 @@ public class Actor implements SizedMovable {
   public float height = DEFAULT_SIZE;
 
   public float interactionReach = DEFAULT_INTERACTION_REACH;
+  public @Nullable String openContainerPropId;
+  public @Nullable String activeStationPropId;
 
   public int hitPoints;
   public int hitPointsMaximum;
@@ -154,10 +156,15 @@ public class Actor implements SizedMovable {
     this.hitPoints = 0;
     this.velocityX = 0;
     this.velocityY = 0;
+
+    this.openContainerPropId = null;
+    this.activeStationPropId = null;
+
     this.stopBlocking();
     this.blockCooldownUntilMs = 0L;
-    this.respawnAtMs = respawnTimeMs + respawnDelayMs;
     clearTarget();
+
+    this.respawnAtMs = respawnTimeMs + respawnDelayMs;
   }
 
   public Actor respawn() {
@@ -172,11 +179,16 @@ public class Actor implements SizedMovable {
     this.velocityX = 0;
     this.velocityY = 0;
     this.facing = CardinalDirection.DOWN;
+
+    this.openContainerPropId = null;
+    this.activeStationPropId = null;
+
     this.hitPoints = this.hitPointsMaximum;
     this.stopBlocking();
     this.blockCooldownUntilMs = 0L;
-    this.respawnAtMs = 0L;
     clearTarget();
+
+    this.respawnAtMs = 0L;
   }
 
   public Actor withId(String id) {

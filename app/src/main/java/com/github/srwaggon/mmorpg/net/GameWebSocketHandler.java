@@ -194,4 +194,13 @@ public class GameWebSocketHandler implements Broadcaster {
       session.send(json);
     }
   }
+
+  @Override
+  public void sendPacket(String actorId, Packet packet) {
+    WsContext session = sessionsByPlayerId.get(actorId);
+    if (session != null && packet != null) {
+      sendPacket(session, packet);
+    }
+  }
+
 }

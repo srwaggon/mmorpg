@@ -1,13 +1,16 @@
 package com.github.srwaggon.mmorpg.world.prop;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.github.srwaggon.mmorpg.world.SpriteAnchor;
 import com.github.srwaggon.mmorpg.world.prop.profile.CollisionProfile;
+import com.github.srwaggon.mmorpg.world.prop.profile.ContainerProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.DestructibleProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.HarvestableProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.InteractionProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.SignProfile;
+import com.github.srwaggon.mmorpg.world.prop.profile.StationProfile;
 
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
@@ -22,8 +25,9 @@ public record PropDefinition(
     @Nullable InteractionProfile interactionProfile,
     @Nullable SignProfile signProfile,
     @Nullable HarvestableProfile harvestableProfile,
-    @Nullable DestructibleProfile destructibleProfile
-    ) {
+    @Nullable DestructibleProfile destructibleProfile,
+    @Nullable ContainerProfile containerProfile,
+    @Nullable StationProfile stationProfile) {
   public PropDefinition {
     Objects.requireNonNull(id, "id must not be null");
     Objects.requireNonNull(displayName, "displayName must not be null");
@@ -38,6 +42,7 @@ public record PropDefinition(
     return collisionProfile != null && collisionProfile.blocksWalking();
   }
 
+  @JsonIgnore
   public boolean isInteractable() {
     return interactionProfile != null;
   }

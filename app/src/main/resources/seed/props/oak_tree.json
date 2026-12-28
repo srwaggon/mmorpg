@@ -1,0 +1,16 @@
+{
+  "id": "oak_tree",
+  "displayName": "Oak Tree",
+  "spriteId": "oak_tree",
+  "renderWidth": 32,
+  "renderHeight": 48,
+  "anchor": "BOTTOM_CENTER",
+  "collisionProfile": {
+    "offsetX": -8,
+    "offsetY": -16,
+    "width": 16,
+    "height": 16,
+    "blocksWalking": true,
+    "blocksProjectiles": true
+  }
+}

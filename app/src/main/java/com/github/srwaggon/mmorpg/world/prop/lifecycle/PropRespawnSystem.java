@@ -10,6 +10,14 @@ import java.util.Optional;
 
 public class PropRespawnSystem implements TickTask {
 
+  private final PropContainerInitializer containerInitializer;
+
+  public PropRespawnSystem(
+      PropContainerInitializer containerInitializer
+  ) {
+    this.containerInitializer = containerInitializer;
+  }
+
   @Override
   public void run(GameState gameState, float deltaSeconds, long nowMs) {
     for (String mapId : gameState.mapIds()) {
@@ -22,6 +30,7 @@ public class PropRespawnSystem implements TickTask {
             continue;
           }
           prop.restore();
+          containerInitializer.populateInitialItems(prop);
         }
       });
     }

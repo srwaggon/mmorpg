@@ -123,13 +123,13 @@ export class InputController {
         return;
       }
 
+      const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
+
       const clickedProp = this.#findPropAt(worldX, worldY);
       if (clickedProp) {
         onInteract(clickedProp.id);
         return;
       }
-
-      const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
 
       const hitActor = findActorAtWorldPoint(getActors?.(), worldX, worldY);
       if (hitActor) {

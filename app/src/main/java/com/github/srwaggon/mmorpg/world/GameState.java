@@ -32,9 +32,12 @@ public class GameState {
 
   private final List<GameEvent> pendingEvents = new ArrayList<>();
   private final List<ChatDeliveredEvent> pendingChatEvents = new ArrayList<>();
+  private final List<DirectPacketEvent> pendingDirectPackets = new ArrayList<>();
   private final List<PlayerMapChangedEvent> pendingPlayerMapChangedEvents = new ArrayList<>();
 
   private Function<String, Optional<TileMap>> mapFaultHandler;
+
+  public record DirectPacketEvent(String recipientActorId, Packet packet) {}
 
   public GameState() {
     this(id -> Optional.empty());
@@ -214,5 +217,17 @@ public class GameState {
   public Map<String, List<GameEvent>> eventsByMap() {
     return drainEvents().stream()
         .collect(Collectors.groupingBy(GameEvent::mapId, Collectors.toList()));
+  }
+
+  public void emitToActor(String actorId, Packet packet) {
+    if (actorId != null && packet != null) {
+      pendingDirectPackets.add(new DirectPacketEvent(actorId, packet));
+    }
+  }
+
+  public List<DirectPacketEvent> drainDirectPackets() {
+    List<DirectPacketEvent> drained = List.copyOf(pendingDirectPackets);
+    pendingDirectPackets.clear();
+    return drained;
   }
 }

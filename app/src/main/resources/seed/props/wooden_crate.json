@@ -1,0 +1,46 @@
+{
+  "id": "wooden_crate",
+  "displayName": "Wooden Crate",
+  "spriteId": "wooden_crate",
+  "renderWidth": 20,
+  "renderHeight": 22,
+  "anchor": "BOTTOM_CENTER",
+  "collisionProfile": {
+    "offsetX": -8,
+    "offsetY": -14,
+    "width": 16,
+    "height": 14,
+    "blocksWalking": true,
+    "blocksProjectiles": true
+  },
+  "interactionProfile": {
+    "rangeMode": "ACTOR_REACH",
+    "extraReachMargin": 0,
+    "minRange": 0,
+    "maxRange": 0,
+    "requireFacing": false,
+    "promptLabel": "Smash"
+  },
+  "destructibleProfile": {
+    "maxHitPoints": 3,
+    "toolRequirement": {
+      "mode": "NONE",
+      "location": "EQUIPPED",
+      "durabilityCost": 0,
+      "enhancementYieldMultiplier": 1.0
+    },
+    "drops": [
+      {
+        "itemId": "minor_healing_salve",
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "dropChance": 1.0
+      }
+    ],
+    "depletionProfile": {
+      "mode": "DISAPPEAR",
+      "blocksWalkingWhenDepleted": false,
+      "respawnDurationMs": null
+    }
+  }
+}

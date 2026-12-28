@@ -1,0 +1,31 @@
+{
+  "id": "wooden_sign",
+  "displayName": "Town Signpost",
+  "spriteId": "wooden_sign",
+  "renderWidth": 16,
+  "renderHeight": 24,
+  "anchor": "BOTTOM_CENTER",
+  "collisionProfile": {
+    "offsetX": -6,
+    "offsetY": -10,
+    "width": 12,
+    "height": 10,
+    "blocksWalking": true,
+    "blocksProjectiles": false
+  },
+  "interactionProfile": {
+    "rangeMode": "ACTOR_REACH",
+    "extraReachMargin": 4,
+    "minRange": 0,
+    "maxRange": 0,
+    "requireFacing": true,
+    "promptLabel": "Read"
+  },
+  "signProfile": {
+    "lines": [
+      "Welcome to the realm!",
+      "Press [F] or click props to interact."
+    ],
+    "showSpeechBubble": false
+  }
+}

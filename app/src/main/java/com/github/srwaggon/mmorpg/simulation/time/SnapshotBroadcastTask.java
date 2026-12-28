@@ -33,6 +33,8 @@ public class SnapshotBroadcastTask implements TickTask {
 
     broadcaster.broadcastByMap(buildSnapshotByMap(gameState));
     broadcaster.deliverChat(gameState.drainChatEvents());
+    gameState.drainDirectPackets()
+        .forEach(event -> broadcaster.sendPacket(event.recipientActorId(), event.packet()));
 
     flushDirtyInventories(gameState);
   }

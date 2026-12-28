@@ -1,6 +1,7 @@
 {
   "id": "wooden_arrow",
   "displayName": "Wooden Arrow",
+  "tags": ["equipment", "ammunition", "arrow"],
   "type": "AMMUNITION",
   "spriteId": "arrow",
   "maximumStackSize": 50,

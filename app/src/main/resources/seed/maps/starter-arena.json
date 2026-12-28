@@ -16,6 +16,15 @@
     { "spawnId" : "spawn-armored_skeleton-ebe61746", "templateId" : "armored_skeleton", "tileX" : 20, "tileY" : 3 },
     { "spawnId" : "spawn-ember_wisp-604bcb21", "templateId" : "ember_wisp", "tileX" : 4, "tileY" : 13 }
   ],
+  "props": [
+    { "id": "prop_tree_1", "definitionId": "oak_tree", "x": 160, "y": 144 },
+    { "id": "prop_sign_1", "definitionId": "wooden_sign", "x": 208, "y": 160, "customText": "Custom Sign Override: Chest to the east!" },
+    { "id": "prop_bush_1", "definitionId": "berry_bush", "x": 240, "y": 160 },
+    { "id": "prop_vein_1", "definitionId": "copper_vein", "x": 272, "y": 160 },
+    { "id": "prop_crate_1", "definitionId": "wooden_crate", "x": 208, "y": 208 },
+    { "id": "prop_chest_1", "definitionId": "wooden_chest", "x": 240, "y": 208 },
+    { "id": "prop_forge_1", "definitionId": "blacksmith_forge", "x": 280, "y": 208 }
+  ],
   "rows": [
     "#########################",
     "#.......................#",

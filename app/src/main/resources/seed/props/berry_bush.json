@@ -1,0 +1,48 @@
+{
+  "id": "berry_bush",
+  "displayName": "Wild Berry Bush",
+  "spriteId": "berry_bush_full",
+  "renderWidth": 20,
+  "renderHeight": 20,
+  "anchor": "BOTTOM_CENTER",
+  "collisionProfile": {
+    "offsetX": -8,
+    "offsetY": -12,
+    "width": 16,
+    "height": 12,
+    "blocksWalking": true,
+    "blocksProjectiles": false
+  },
+  "interactionProfile": {
+    "rangeMode": "ACTOR_REACH",
+    "extraReachMargin": 0,
+    "minRange": 0,
+    "maxRange": 0,
+    "requireFacing": false,
+    "promptLabel": "Forage"
+  },
+  "harvestableProfile": {
+    "maxCharges": 3,
+    "toolRequirement": {
+      "mode": "NONE",
+      "location": "EQUIPPED",
+      "durabilityCost": 0,
+      "enhancementYieldMultiplier": 1.0
+    },
+    "yields": [
+      {
+        "itemId": "minor_healing_salve",
+        "minQuantity": 1,
+        "maxQuantity": 2,
+        "dropChance": 1.0
+      }
+    ],
+    "grantDirectlyToInventory": true,
+    "depletionProfile": {
+      "mode": "SWITCH_SPRITE",
+      "depletedSpriteId": "berry_bush_empty",
+      "blocksWalkingWhenDepleted": true,
+      "respawnDurationMs": 15000
+    }
+  }
+}

@@ -1,0 +1,52 @@
+.container-drawer {
+    order: 0;
+    width: 268px;
+    max-height: calc(100vh - 24px);
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid rgba(250, 204, 21, 0.55);
+    border-radius: 6px;
+    color: #f8fafc;
+    font-family: monospace;
+    font-size: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    user-select: none;
+}
+
+.container-drawer.is-open {
+    display: flex;
+}
+
+.container-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #facc15;
+    font-weight: bold;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    padding-bottom: 4px;
+}
+
+.container-title-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.container-mode-badge {
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 9px;
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #38bdf8;
+}
+
+.container-mode-badge.is-loot-only {
+    background: rgba(250, 204, 21, 0.16);
+    border-color: rgba(250, 204, 21, 0.45);
+    color: #facc15;
+}

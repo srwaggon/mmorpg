@@ -13,6 +13,7 @@ import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
 import com.github.srwaggon.mmorpg.world.prop.PropPlacement;
 import com.github.srwaggon.mmorpg.world.prop.PropRegistry;
+import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropContainerInitializer;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -41,7 +42,8 @@ public record TileMapRecord(
 
   public TileMap toTileMap(
       TilePalette tilePalette,
-      PropRegistry propRegistry
+      PropRegistry propRegistry,
+      PropContainerInitializer containerInitializer
   ) {
     Tile[][] resolvedTiles = hasStructuredGrid()
         ? TileGridCodec.decode(legend, grid)
@@ -55,21 +57,25 @@ public record TileMapRecord(
     if (neighbors != null) {
       neighbors.forEach(tileMap::connectNeighbor);
     }
-    hydrateProps(tileMap, propRegistry);
+    hydrateProps(tileMap, propRegistry, containerInitializer);
     return tileMap;
   }
 
-  private void hydrateProps(TileMap tileMap, PropRegistry propRegistry) {
+  private void hydrateProps(TileMap tileMap, PropRegistry propRegistry, PropContainerInitializer containerInitializer) {
     for (PropPlacement placement : props) {
       propRegistry.findById(placement.definitionId()).ifPresent(definition ->
-          tileMap.addProp(new Prop(
-              placement.id(),
-              tileMap.id,
-              definition,
-              placement.x(),
-              placement.y(),
-              placement.customText()
-          ))
+          {
+            Prop prop = new Prop(
+                placement.id(),
+                tileMap.id,
+                definition,
+                placement.x(),
+                placement.y(),
+                placement.customText()
+            );
+            tileMap.addProp(prop);
+            containerInitializer.populateInitialItems(prop);
+          }
       );
     }
   }

@@ -20,31 +20,39 @@ function ensureStylesheetLoaded() {
 
 export class InventoryDrawer {
   constructor(spriteRegistry, {
+    getDraggedContainerSlot = () => null,
+    consumeDraggedContainerSlot = () => null,
     isJoined,
     onDropSlot,
     onMoveSlot,
+    onReceiveFromContainer = () => {},
     onUnequipSlot,
     onUseOrEquipSlot,
   }) {
     ensureStylesheetLoaded();
 
+    this.getDraggedContainerSlot = getDraggedContainerSlot;
+    this.consumeDraggedContainerSlot = consumeDraggedContainerSlot;
     this.sprites = spriteRegistry;
     this.isJoined = isJoined;
     this.onDropSlot = onDropSlot;
     this.onUnequipSlot = onUnequipSlot;
     this.onMoveSlot = onMoveSlot;
+    this.onReceiveFromContainer = onReceiveFromContainer;
     this.onUseOrEquipSlot = onUseOrEquipSlot;
 
     this.enabled = false;
     this.capacity = 20;
     this.slotsByIndex = new Map();
     this.equippedBySlot = new Map();
+    this.draggedSlotIndex = null;
     this.animatedThumbs = [];
 
     this.#buildDom();
     this.#bindHotkey();
     this.render();
   }
+
 
   toggle() {
     this.enabled = !this.enabled;
@@ -212,7 +220,9 @@ export class InventoryDrawer {
 
     if (bagSlotIndex !== null) {
       cell.addEventListener("dragover", (event) => {
-        if (this.draggedSlotIndex !== null && this.draggedSlotIndex !== bagSlotIndex) {
+        const draggingWithinBag = this.draggedSlotIndex !== null && this.draggedSlotIndex !== bagSlotIndex;
+        const draggingFromContainer = this.getDraggedContainerSlot?.() !== null;
+        if (draggingWithinBag || draggingFromContainer) {
           event.preventDefault();
           if (event.dataTransfer) {
             event.dataTransfer.dropEffect = event.shiftKey ? "copy" : "move";
@@ -228,6 +238,16 @@ export class InventoryDrawer {
       cell.addEventListener("drop", (event) => {
         event.preventDefault();
         cell.classList.remove("is-drag-over");
+
+        const draggedContainer = this.consumeDraggedContainerSlot?.();
+        if (draggedContainer) {
+          const splitQuantity = (event.shiftKey && draggedContainer.item.quantity > 1)
+              ? Math.floor(draggedContainer.item.quantity / 2)
+              : null;
+          this.onReceiveFromContainer?.(draggedContainer.slotIndex, bagSlotIndex, splitQuantity);
+          return;
+        }
+
         const fromSlotIndex = this.draggedSlotIndex;
         this.draggedSlotIndex = null;
         if (fromSlotIndex === null || fromSlotIndex === bagSlotIndex) {
@@ -239,8 +259,8 @@ export class InventoryDrawer {
             : null;
         this.onMoveSlot?.(fromSlotIndex, bagSlotIndex, splitQuantity);
       });
-
     }
+
 
     if (!item) {
       if (placeholderText) {
@@ -386,6 +406,14 @@ export class InventoryDrawer {
 
   isDraggingItem() {
     return this.draggedSlotIndex !== null;
+  }
+
+  getDraggedSlot() {
+    if (this.draggedSlotIndex === null) {
+      return null;
+    }
+    const item = this.slotsByIndex.get(this.draggedSlotIndex) ?? null;
+    return item ? {slotIndex: this.draggedSlotIndex, item} : null;
   }
 
   consumeDraggedSlot() {

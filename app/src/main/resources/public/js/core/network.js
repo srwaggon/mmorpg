@@ -1,10 +1,13 @@
 export class GameNetwork {
   constructor({
     onChatMessage,
+    onContainerClosed = () => {},
+    onContainerState = () => {},
     onInventoryState,
     onJoinError,
     onMapData,
     onState,
+    onStationState = () => {},
     onWelcome,
   }) {
     const protocol = window.location.protocol === "https" ? "wss" : "ws";
@@ -17,8 +20,14 @@ export class GameNetwork {
         case "CHAT_MESSAGE":
           onChatMessage(message);
           break;
+        case "CONTAINER_CLOSED":
+          onContainerClosed(message);
+          break;
+        case "CONTAINER_STATE":
+          onContainerState(message);
+          break;
         case "INVENTORY_STATE":
-          onInventoryState(message)
+          onInventoryState(message);
           break;
         case "JOIN_ERROR":
           onJoinError(message);
@@ -29,12 +38,16 @@ export class GameNetwork {
         case "STATE":
           onState(message);
           break;
+        case "STATION_STATE":
+          onStationState(message);
+          break;
         case "WELCOME":
           onWelcome(message);
           break;
       }
     };
   }
+
 
   sendAttack(direction) {
     this.#send({type: "ATTACK", direction});
@@ -46,6 +59,10 @@ export class GameNetwork {
 
   sendChat(rawText) {
     this.#send({type: "CHAT", rawText});
+  }
+
+  sendClosePropSession() {
+    this.#send({type: "CLOSE_PROP_SESSION"});
   }
 
   sendDropItem(inventorySlotIndex, quantity = 1) {
@@ -118,6 +135,10 @@ export class GameNetwork {
       targetTileX: warpTarget?.targetTileX ?? 0,
       targetTileY: warpTarget?.targetTileY ?? 0,
     });
+  }
+
+  sendTransferContainerItem(propId, direction, fromSlotIndex, toSlotIndex = null, quantity = null) {
+    this.#send({type: "TRANSFER_CONTAINER_ITEM", propId, direction, fromSlotIndex, toSlotIndex, quantity});
   }
 
   sendUnequipItem(slot) {

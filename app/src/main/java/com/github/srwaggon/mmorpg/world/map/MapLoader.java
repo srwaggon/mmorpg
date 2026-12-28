@@ -9,6 +9,7 @@ import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.WorldAtlas;
 import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
 import com.github.srwaggon.mmorpg.world.prop.PropRegistry;
+import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropContainerInitializer;
 
 import java.util.Optional;
 
@@ -19,7 +20,8 @@ public class MapLoader {
   private final TilePalette tilePalette;
   private final ActorFactory actorFactory;
   private final WorldAtlas worldAtlas;
-  private PropRegistry propRegistry;
+  private final PropRegistry propRegistry;
+  private final PropContainerInitializer containerInitializer;
 
   public MapLoader(
       Repository<ActorRecord, String> actorRepository,
@@ -27,7 +29,8 @@ public class MapLoader {
       TilePalette tilePalette,
       ActorFactory actorFactory,
       WorldAtlas worldAtlas,
-      PropRegistry propRegistry
+      PropRegistry propRegistry,
+      PropContainerInitializer containerInitializer
   ) {
     this.actorRepository = actorRepository;
     this.tileMapRepository = tileMapRepository;
@@ -35,6 +38,7 @@ public class MapLoader {
     this.actorFactory = actorFactory;
     this.worldAtlas = worldAtlas;
     this.propRegistry = propRegistry;
+    this.containerInitializer = containerInitializer;
   }
 
   public void loadMaps(GameState gameState) {
@@ -46,7 +50,7 @@ public class MapLoader {
   }
 
   public TileMap loadMap(GameState gameState, TileMapRecord tileMapRecord) {
-    TileMap tileMap = tileMapRecord.toTileMap(tilePalette, propRegistry);
+    TileMap tileMap = tileMapRecord.toTileMap(tilePalette, propRegistry, containerInitializer);
     worldAtlas.register(tileMap);
     reconcileAtlasNeighbors(tileMap);
     gameState.addMap(tileMap);

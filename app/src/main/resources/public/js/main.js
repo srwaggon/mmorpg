@@ -1,6 +1,7 @@
 import {Camera} from "./core/camera.js";
 import {CanvasRenderer} from "./rendering/canvasRenderer.js";
 import {ChatController} from "./chat/chat.js";
+import {ContainerDrawer} from "./inventory/containerDrawer.js";
 import {EditorState} from "./editor/editorState.js";
 import {EffectManager} from "./core/effects.js";
 import {GameNetwork} from "./core/network.js";
@@ -12,6 +13,7 @@ import {SnapshotInterpolator} from "./core/interpolator.js";
 import {SpeechBubbleStore} from "./chat/speechBubbles.js";
 import {SpritePaletteDrawer} from "./editor/spritePaletteDrawer.js";
 import {SpriteRegistry} from "./rendering/spriteRegistry.js";
+
 
 const STORAGE_KEY_PLAYER_NAME = "mini_mmorpg_player_name";
 
@@ -57,6 +59,25 @@ const network = new GameNetwork(
       onChatMessage: (message) => {
         chat.appendMessage(message);
         speechBubbles.upsertFromChatPacket(message);
+      },
+      onContainerClosed: () => {
+        containerDrawer.close(false);
+      },
+      onContainerState: (containerPacket) => {
+        containerDrawer.setState(containerPacket);
+        if (!inventoryDrawer.enabled) {
+          inventoryDrawer.toggle();
+        }
+      },
+      onStationState: (stationPacket) => {
+        if (stationPacket.propId && stationPacket.displayName) {
+          chat.appendMessage({
+            channelId: "SYSTEM",
+            senderName: "System",
+            colorHex: "#38bdf8",
+            text: `Using station: ${stationPacket.displayName} (${stationPacket.stationType} T${stationPacket.tier})`,
+          });
+        }
       },
       onInventoryState: (inventoryPacket) => {
         inventoryDrawer.setState(inventoryPacket);
@@ -133,10 +154,47 @@ const editor = new MapEditor(canvas, editorState, {
 
 const paletteDrawer = new SpritePaletteDrawer(sprites, editorState, presetStorage);
 
+const containerDrawer = new ContainerDrawer(sprites, {
+  getDraggedPlayerSlot: () => inventoryDrawer?.getDraggedSlot() ?? null,
+  consumeDraggedPlayerSlot: () => inventoryDrawer?.consumeDraggedSlot() ?? null,
+  onCloseSession: () => network.sendClosePropSession(),
+  onTransferItem: (propId, direction, fromSlotIndex, toSlotIndex = null, quantity = null) => {
+    network.sendTransferContainerItem(propId, direction, fromSlotIndex, toSlotIndex, quantity);
+  },
+});
+
 inventoryDrawer = new InventoryDrawer(sprites, {
+  getDraggedContainerSlot: () => containerDrawer.isDraggingItem() ? {slotIndex: 0} : null,
+  consumeDraggedContainerSlot: () => containerDrawer.consumeDraggedSlot(),
   isJoined: () => playerActorId !== null && !chat.isTyping,
-  onDropSlot: (inventorySlotIndex, quantity) => network.sendDropItem(inventorySlotIndex, quantity),
-  onMoveSlot: (fromSlotIndex, toSlotIndex, quantity = null) => network.sendMoveInventoryItem(fromSlotIndex, toSlotIndex, quantity),
+  onDropSlot: (inventorySlotIndex, quantity) => {
+    if (containerDrawer.canAcceptDeposits()) {
+      network.sendTransferContainerItem(
+          containerDrawer.propId,
+          "PLAYER_TO_CONTAINER",
+          inventorySlotIndex,
+          null,
+          null
+      );
+      return;
+    }
+    network.sendDropItem(inventorySlotIndex, quantity);
+  },
+  onMoveSlot: (fromSlotIndex, toSlotIndex, quantity = null) => {
+    network.sendMoveInventoryItem(fromSlotIndex, toSlotIndex, quantity);
+  },
+  onReceiveFromContainer: (fromContainerSlotIndex, toBagSlotIndex, quantity = null) => {
+    if (!containerDrawer.isOpen()) {
+      return;
+    }
+    network.sendTransferContainerItem(
+        containerDrawer.propId,
+        "CONTAINER_TO_PLAYER",
+        fromContainerSlotIndex,
+        toBagSlotIndex,
+        quantity
+    );
+  },
   onUnequipSlot: (slot) => network.sendUnequipItem(slot),
   onUseOrEquipSlot: (inventorySlotIndex, slotItem) => {
     if (slotItem?.equipmentSlot) {
@@ -214,7 +272,7 @@ function renderFrame(nowMs) {
   camera.follow(playerActor, currentMap);
 
   inventoryDrawer.renderAnimations(nowMs);
-
+  containerDrawer.renderAnimations(nowMs);
   paletteDrawer.renderAnimations(nowMs);
 
   renderer.render(

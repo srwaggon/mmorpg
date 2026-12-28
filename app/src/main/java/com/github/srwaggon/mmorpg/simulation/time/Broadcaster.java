@@ -15,4 +15,7 @@ public interface Broadcaster {
   void broadcastByMap(Map<String, Packet.WorldStatePacket> worldStatesByMap);
 
   void deliverChat(List<ChatDeliveredEvent> chatEvents);
+
+  void sendPacket(String actorId, Packet packet);
+
 }

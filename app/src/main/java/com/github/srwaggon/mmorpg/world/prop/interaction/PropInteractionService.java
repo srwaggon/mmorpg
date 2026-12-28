@@ -19,17 +19,20 @@ public class PropInteractionService {
   private final ChatService chatService;
   private final PropHarvestHandler harvestHandler;
   private final PropDestructibleHandler destructibleHandler;
+  private final PropSessionService sessionService;
 
   public PropInteractionService(
       PropInteractionConstraintEvaluator constraintEvaluator,
       ChatService chatService,
       PropHarvestHandler harvestHandler,
-      PropDestructibleHandler destructibleHandler
+      PropDestructibleHandler destructibleHandler,
+      PropSessionService sessionService
   ) {
     this.constraintEvaluator = Objects.requireNonNull(constraintEvaluator);
     this.chatService = Objects.requireNonNull(chatService);
     this.harvestHandler = harvestHandler;
     this.destructibleHandler = destructibleHandler;
+    this.sessionService = sessionService;
   }
 
   public boolean tryInteract(GameState gameState, Actor actor, @Nullable String targetPropId, long nowMs) {
@@ -67,6 +70,12 @@ public class PropInteractionService {
     }
     if (prop.definition().destructibleProfile() != null) {
       return destructibleHandler.damage(gameState, actor, prop, 1, nowMs);
+    }
+    if (prop.definition().containerProfile() != null) {
+      return sessionService.openContainer(actor, prop);
+    }
+    if (prop.definition().stationProfile() != null) {
+      return sessionService.activateStation(actor, prop);
     }
 
     SignProfile signProfile = prop.definition().signProfile();

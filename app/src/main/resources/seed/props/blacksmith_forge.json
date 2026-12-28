@@ -1,0 +1,28 @@
+{
+  "id": "blacksmith_forge",
+  "displayName": "Blacksmith Forge",
+  "spriteId": "blacksmith_forge",
+  "renderWidth": 32,
+  "renderHeight": 32,
+  "anchor": "BOTTOM_CENTER",
+  "collisionProfile": {
+    "offsetX": -14,
+    "offsetY": -16,
+    "width": 28,
+    "height": 16,
+    "blocksWalking": true,
+    "blocksProjectiles": true
+  },
+  "interactionProfile": {
+    "rangeMode": "ACTOR_REACH",
+    "extraReachMargin": 4,
+    "minRange": 0,
+    "maxRange": 0,
+    "requireFacing": true,
+    "promptLabel": "Use Forge"
+  },
+  "stationProfile": {
+    "stationType": "forge",
+    "tier": 1
+  }
+}

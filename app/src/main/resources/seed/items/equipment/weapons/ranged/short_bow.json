@@ -1,6 +1,7 @@
 {
   "id": "short_bow",
   "displayName": "Short Bow",
+  "tags": ["equipment", "weapon", "bow"],
   "type": "WEAPON",
   "spriteId": "short_bow",
   "maximumStackSize": 1,

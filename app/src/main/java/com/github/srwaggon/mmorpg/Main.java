@@ -18,6 +18,8 @@ import com.github.srwaggon.mmorpg.actor.controller.packet.MapEditorPacketHandler
 import com.github.srwaggon.mmorpg.actor.controller.packet.MovementPacketHandlers;
 import com.github.srwaggon.mmorpg.actor.controller.packet.PacketDispatcher;
 import com.github.srwaggon.mmorpg.asset.SpriteManifestService;
+import com.github.srwaggon.mmorpg.chat.ChatChannel;
+import com.github.srwaggon.mmorpg.chat.ChatService;
 import com.github.srwaggon.mmorpg.command.ChatCommand;
 import com.github.srwaggon.mmorpg.command.CommandChain;
 import com.github.srwaggon.mmorpg.command.GiveItemCommand;
@@ -60,8 +62,6 @@ import com.github.srwaggon.mmorpg.simulation.time.Broadcaster;
 import com.github.srwaggon.mmorpg.simulation.time.GameLoop;
 import com.github.srwaggon.mmorpg.simulation.time.PeriodicTask;
 import com.github.srwaggon.mmorpg.simulation.time.SnapshotBroadcastTask;
-import com.github.srwaggon.mmorpg.chat.ChatChannel;
-import com.github.srwaggon.mmorpg.chat.ChatService;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.WarpTileSystem;
 import com.github.srwaggon.mmorpg.world.WorldAtlas;
@@ -74,14 +74,19 @@ import com.github.srwaggon.mmorpg.world.map.MapUnloader;
 import com.github.srwaggon.mmorpg.world.map.TileMapRecord;
 import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
 import com.github.srwaggon.mmorpg.world.map.tile.TileTemplate;
+import com.github.srwaggon.mmorpg.world.prop.PropDefinition;
 import com.github.srwaggon.mmorpg.world.prop.PropRegistry;
+import com.github.srwaggon.mmorpg.world.prop.interaction.PropContainerService;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropDestructibleHandler;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropHarvestHandler;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropInteractionConstraintEvaluator;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropInteractionService;
+import com.github.srwaggon.mmorpg.world.prop.interaction.PropSessionService;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropToolEvaluator;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropYieldDropper;
+import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropContainerInitializer;
 import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropRespawnSystem;
+import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropSessionSystem;
 
 import java.nio.file.Path;
 import java.time.Clock;
@@ -126,13 +131,17 @@ public class Main {
     seedLoader.seedIfEmpty(factionRepository, Faction.class, "/seed/factions");
     FactionRegistry factionRegistry = new FactionRegistry(factionRepository);
 
+    JsonRepository<PropDefinition, String> propRepository = new JsonRepository<>(objectMapper, dataDirectory, PropDefinition.class, PropDefinition::id);
+    seedLoader.seedIfEmpty(propRepository, PropDefinition.class, "/seed/props");
+    PropRegistry propRegistry = new PropRegistry(propRepository.findAll());
     PropToolEvaluator toolEvaluator = new PropToolEvaluator(chatService);
     PropYieldDropper yieldDropper = new PropYieldDropper(itemRegistry);
     PropDestructibleHandler propDestructibleHandler = new PropDestructibleHandler(toolEvaluator, yieldDropper);
-    PropInteractionConstraintEvaluator constraintEvaluator = new PropInteractionConstraintEvaluator();
+    PropInteractionConstraintEvaluator propInteractionConstraintEvaluator = new PropInteractionConstraintEvaluator();
     PropHarvestHandler harvestHandler = new PropHarvestHandler(toolEvaluator, yieldDropper);
-    PropDestructibleHandler destructibleHandler = new PropDestructibleHandler(toolEvaluator, yieldDropper);
-    PropInteractionService propInteractionService = new PropInteractionService(constraintEvaluator, chatService, harvestHandler, destructibleHandler);
+    PropSessionService propSessionService = new PropSessionService(gameState);
+    PropInteractionService propInteractionService = new PropInteractionService(propInteractionConstraintEvaluator, chatService, harvestHandler, propDestructibleHandler, propSessionService);
+    PropContainerService propContainerService = new PropContainerService(propInteractionConstraintEvaluator, propSessionService);
 
     LootDropSpawner lootDropSpawner = new LootDropSpawner(itemRegistry);
     AttackCooldownResolver attackCooldownResolver = new AttackCooldownResolver();
@@ -189,6 +198,7 @@ public class Main {
     PlayerProfileSerializer playerProfileSerializer = new PlayerProfileSerializer(equipmentSerializer, inventorySerializer);
     PlayerService playerService = new PlayerService(playerProfileRepository, playerProfileSerializer);
 
+
     PacketDispatcher.Builder packetDispatcherBuilder = PacketDispatcher.builder();
     ChatPacketHandlers.registerAll(packetDispatcherBuilder, commandChain, chatService);
     CombatPacketHandlers.registerAll(packetDispatcherBuilder, meleeResolver, rangedAttackResolver);
@@ -196,14 +206,16 @@ public class Main {
     MapEditorPacketHandlers.registerAll(packetDispatcherBuilder, mapEditorService);
     MovementPacketHandlers.registerAll(packetDispatcherBuilder);
     packetDispatcherBuilder.register(Packet.InteractInputPacket.class, new InteractionInputPacketHandler(propInteractionService));
+    packetDispatcherBuilder.register(Packet.ClosePropSessionInputPacket.class, (invocation) -> propSessionService.closeAllSessions(invocation.actor()));
+    packetDispatcherBuilder.register(Packet.TransferContainerItemInputPacket.class, invocation -> propContainerService.transfer(invocation.gameState(), invocation.actor(), invocation.packet()));
     PacketDispatcher packetDispatcher = packetDispatcherBuilder.build();
 
     PlayerSessionManager playerSessionManager = new PlayerSessionManager(gameState, playerService, chatService, packetDispatcher, clock);
     GameWebSocketHandler gameWebSocketHandler = new GameWebSocketHandler(gameState, playerSessionManager, packetCodec, actorRepository);
     Broadcaster broadcaster = gameWebSocketHandler;
 
-    PropRegistry propRegistry = new PropRegistry(List.of());
-    MapLoader mapLoader = new MapLoader(actorRepository, tileMapRepository, tilePalette, actorFactory, worldAtlas, propRegistry);
+    PropContainerInitializer containerInitializer = new PropContainerInitializer(itemRegistry);
+    MapLoader mapLoader = new MapLoader(actorRepository, tileMapRepository, tilePalette, actorFactory, worldAtlas, propRegistry, containerInitializer);
     gameState.setMapFaultHandler(mapId -> mapLoader.loadMap(gameState, mapId));
 
     MapUnloader mapUnloader = new MapUnloader(60_000L);
@@ -222,7 +234,8 @@ public class Main {
         .addTask(new PeriodicTask(30_000L, clock.millis(), (state, delta, nowMs) -> playerService.saveAll(gameState)))
         .addTask(new PeriodicTask(10_000L, clock.millis(), (state, delta, nowMs) -> mapUnloader.unloadIdleMaps(state, nowMs)))
         .addTask(new GroundItemCleanupSystem())
-        .addTask(new PropRespawnSystem())
+        .addTask(new PropRespawnSystem(containerInitializer))
+        .addTask(new PropSessionSystem(propInteractionConstraintEvaluator, propSessionService))
         .addTask(new SnapshotBroadcastTask(broadcaster));
 
     startWebServer(config, gameWebSocketHandler, spriteManifestService);

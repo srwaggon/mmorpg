@@ -1,5 +1,6 @@
 package com.github.srwaggon.mmorpg.world.prop;
 
+import com.github.srwaggon.mmorpg.item.inventory.Inventory;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.SimpleSizedMovable;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.Sized;
 import com.github.srwaggon.mmorpg.world.prop.profile.CollisionProfile;
@@ -26,6 +27,7 @@ public class Prop {
   private @Nullable Long respawnAtEpochMs;
   private int remainingCharges;
   private int currentHitPoints;
+  private final @Nullable Inventory containerInventory;
 
   public Prop(
       String id,
@@ -42,6 +44,7 @@ public class Prop {
     this.y = y;
     this.customText = customText;
     resetCapabilities();
+    containerInventory = definition.containerProfile() != null ? new Inventory(definition.containerProfile().capacity()) : null;
   }
 
   private void resetCapabilities() {
@@ -175,5 +178,9 @@ public class Prop {
 
   public PropPlacement toPlacement() {
     return new PropPlacement(id, definition.id(), x, y, customText);
+  }
+
+  public Optional<Inventory> containerInventory() {
+    return Optional.ofNullable(containerInventory);
   }
 }

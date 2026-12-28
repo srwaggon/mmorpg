@@ -1,6 +1,7 @@
 {
   "id": "stone_bullet",
   "displayName": "Stone Bullet",
+  "tags": ["equipment", "weapon", "bullet"],
   "type": "AMMUNITION",
   "spriteId": "bullet",
   "maximumStackSize": 50,

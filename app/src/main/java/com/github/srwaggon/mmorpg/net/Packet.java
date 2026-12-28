@@ -5,14 +5,15 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.actor.ActorRecord;
 import com.github.srwaggon.mmorpg.actor.ActorSpawn;
-import com.github.srwaggon.mmorpg.world.SpriteAnchor;
 import com.github.srwaggon.mmorpg.item.ItemDefinition;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
 import com.github.srwaggon.mmorpg.item.equipment.WeaponProfile;
 import com.github.srwaggon.mmorpg.item.ground.GroundItem;
+import com.github.srwaggon.mmorpg.item.inventory.TransferDirection;
 import com.github.srwaggon.mmorpg.item.stack.ItemStack;
 import com.github.srwaggon.mmorpg.simulation.combat.Projectile;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
+import com.github.srwaggon.mmorpg.world.SpriteAnchor;
 import com.github.srwaggon.mmorpg.world.WorldCoordinate;
 import com.github.srwaggon.mmorpg.world.map.tile.Tile;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
@@ -31,8 +32,11 @@ import static com.github.srwaggon.mmorpg.net.Packet.AttackInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.BlockInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.ChatInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.ChatMessagePacket;
+import static com.github.srwaggon.mmorpg.net.Packet.ContainerClosedPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.ContainerStatePacket;
 import static com.github.srwaggon.mmorpg.net.Packet.DropItemInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.EquipItemInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.InteractInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.InventoryStatePacket;
 import static com.github.srwaggon.mmorpg.net.Packet.JoinErrorPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.JoinInputPacket;
@@ -53,15 +57,19 @@ import static com.github.srwaggon.mmorpg.net.Packet.WorldStatePacket;
 @JsonSubTypes({
     // Server --> Client
     @JsonSubTypes.Type(value = ChatMessagePacket.class, name = "CHAT_MESSAGE"),
+    @JsonSubTypes.Type(value = ContainerStatePacket.class, name = "CONTAINER_STATE"),
+    @JsonSubTypes.Type(value = ContainerClosedPacket.class, name = "CONTAINER_CLOSED"),
     @JsonSubTypes.Type(value = InventoryStatePacket.class, name = "INVENTORY_STATE"),
     @JsonSubTypes.Type(value = JoinInputPacket.class, name = "JOIN"),
     @JsonSubTypes.Type(value = MapDataPacket.class, name = "MAP_DATA"),
+    @JsonSubTypes.Type(value = StationStatePacket.class, name = "STATION_STATE"),
     @JsonSubTypes.Type(value = WelcomePacket.class, name = "WELCOME"),
     @JsonSubTypes.Type(value = WorldStatePacket.class, name = "STATE"),
     // Client --> Server
     @JsonSubTypes.Type(value = AttackInputPacket.class, name = "ATTACK"),
     @JsonSubTypes.Type(value = BlockInputPacket.class, name = "BLOCK"),
     @JsonSubTypes.Type(value = ChatInputPacket.class, name = "CHAT"),
+    @JsonSubTypes.Type(value = ClosePropSessionInputPacket.class, name = "CLOSE_PROP_SESSION"),
     @JsonSubTypes.Type(value = DropItemInputPacket.class, name = "DROP_ITEM"),
     @JsonSubTypes.Type(value = EquipItemInputPacket.class, name = "EQUIP_ITEM"),
     @JsonSubTypes.Type(value = InteractInputPacket.class, name = "INTERACT"),
@@ -75,6 +83,7 @@ import static com.github.srwaggon.mmorpg.net.Packet.WorldStatePacket;
     @JsonSubTypes.Type(value = SetTileWarpInputPacket.class, name = "SET_TILE_WARP"),
     @JsonSubTypes.Type(value = UnequipItemInputPacket.class, name = "UNEQUIP_ITEM"),
     @JsonSubTypes.Type(value = UseItemInputPacket.class, name = "USE_ITEM"),
+    @JsonSubTypes.Type(value = TransferContainerItemInputPacket.class, name = "TRANSFER_CONTAINER_ITEM"),
 })
 public sealed interface Packet {
 
@@ -167,6 +176,17 @@ public sealed interface Packet {
       String colorHex,
       String text,
       boolean showSpeechBubble
+  ) implements Packet {}
+
+  record ContainerStatePacket(
+      String propId,
+      String displayName,
+      boolean allowDeposits,
+      int capacity, List<InventorySlotStatePacket> slots
+  ) implements Packet {}
+
+  record ContainerClosedPacket(
+      String propId
   ) implements Packet {}
 
   record InventorySlotStatePacket(
@@ -323,6 +343,13 @@ public sealed interface Packet {
     }
   }
 
+  record StationStatePacket(
+      @Nullable String propId,
+      @Nullable String stationType,
+      int tier,
+      @Nullable String displayName
+  ) implements Packet {}
+
   record WelcomePacket(
       String id,
       List<ActorRecordSummaryPacket> actorTemplates
@@ -410,6 +437,8 @@ public sealed interface Packet {
 
   record ChatInputPacket(String rawText) implements Packet {}
 
+  record ClosePropSessionInputPacket() implements Packet {}
+
   record DropItemInputPacket(int inventorySlotIndex, int quantity) implements Packet {}
 
   record EquipItemInputPacket(int inventorySlotIndex) implements Packet {}
@@ -452,7 +481,16 @@ public sealed interface Packet {
       int targetTileY
   ) implements Packet {}
 
+  record TransferContainerItemInputPacket(
+      String propId,
+      TransferDirection direction,
+      int fromSlotIndex,
+      @Nullable Integer toSlotIndex,
+      @Nullable Integer quantity
+  ) implements Packet {}
+
   record UnequipItemInputPacket(EquipmentSlot slot) implements Packet {}
 
   record UseItemInputPacket(int inventorySlotIndex) implements Packet {}
+
 }

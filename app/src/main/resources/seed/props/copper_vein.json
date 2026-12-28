@@ -1,0 +1,48 @@
+{
+  "id": "copper_vein",
+  "displayName": "Copper Ore Vein",
+  "spriteId": "copper_vein",
+  "renderWidth": 24,
+  "renderHeight": 24,
+  "anchor": "BOTTOM_CENTER",
+  "collisionProfile": {
+    "offsetX": -10,
+    "offsetY": -14,
+    "width": 20,
+    "height": 14,
+    "blocksWalking": true,
+    "blocksProjectiles": true
+  },
+  "interactionProfile": {
+    "rangeMode": "ACTOR_REACH",
+    "extraReachMargin": 0,
+    "minRange": 0,
+    "maxRange": 0,
+    "requireFacing": true,
+    "promptLabel": "Mine"
+  },
+  "harvestableProfile": {
+    "maxCharges": 2,
+    "toolRequirement": {
+      "mode": "REQUIRED",
+      "location": "EQUIPPED",
+      "requiredTag": "pickaxe",
+      "durabilityCost": 1,
+      "enhancementYieldMultiplier": 1.0
+    },
+    "yields": [
+      {
+        "itemId": "copper_ore",
+        "minQuantity": 1,
+        "maxQuantity": 3,
+        "dropChance": 1.0
+      }
+    ],
+    "grantDirectlyToInventory": false,
+    "depletionProfile": {
+      "mode": "DISAPPEAR",
+      "blocksWalkingWhenDepleted": false,
+      "respawnDurationMs": 20000
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "wooden_chest",
+  "displayName": "Storage Chest",
+  "spriteId": "wooden_chest",
+  "renderWidth": 20,
+  "renderHeight": 20,
+  "anchor": "BOTTOM_CENTER",
+  "collisionProfile": {
+    "offsetX": -9,
+    "offsetY": -12,
+    "width": 18,
+    "height": 12,
+    "blocksWalking": true,
+    "blocksProjectiles": false
+  },
+  "interactionProfile": {
+    "rangeMode": "ACTOR_REACH",
+    "extraReachMargin": 0,
+    "minRange": 0,
+    "maxRange": 0,
+    "requireFacing": true,
+    "promptLabel": "Open"
+  },
+  "containerProfile": {
+    "capacity": 10,
+    "allowDeposits": true,
+    "initialItems": [
+      {
+        "itemId": "healing_salve",
+        "minQuantity": 2,
+        "maxQuantity": 4,
+        "dropChance": 1.0
+      }
+    ]
+  }
+}
