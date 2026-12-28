@@ -1,7 +1,9 @@
 package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.actor.controller.ActorAiController;
+import com.github.srwaggon.mmorpg.simulation.combat.AttackRangeResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.MeleeResolver;
+import com.github.srwaggon.mmorpg.simulation.combat.RangedAttackResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.TargetingPolicy;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
 
@@ -10,15 +12,21 @@ public class ActorFactory {
   private final TargetingPolicy targetingPolicy;
   private final MeleeResolver meleeResolver;
   private final ActorSerializer actorSerializer;
+  private final RangedAttackResolver rangedAttackResolver;
+  private final AttackRangeResolver attackRangeResolver;
 
   public ActorFactory(
+      ActorSerializer actorSerializer,
       TargetingPolicy targetingPolicy,
+      AttackRangeResolver attackRangeResolver,
       MeleeResolver meleeResolver,
-      ActorSerializer actorSerializer
+      RangedAttackResolver rangedAttackResolver
   ) {
     this.meleeResolver = meleeResolver;
     this.targetingPolicy = targetingPolicy;
     this.actorSerializer = actorSerializer;
+    this.rangedAttackResolver = rangedAttackResolver;
+    this.attackRangeResolver = attackRangeResolver;
   }
 
   public Actor createFromRecord(ActorRecord record, ActorSpawn actorSpawn, String mapId) {
@@ -27,7 +35,7 @@ public class ActorFactory {
 
     String resolvedName = resolveActorName(record, actorSpawn);
 
-    ActorAiController aiController = new ActorAiController(targetingPolicy, meleeResolver);
+    ActorAiController aiController = new ActorAiController(targetingPolicy, meleeResolver, rangedAttackResolver, attackRangeResolver);
 
     return actorSerializer.hydrate(record)
         .withId(actorSpawn.spawnId())

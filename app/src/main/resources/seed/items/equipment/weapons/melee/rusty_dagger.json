@@ -9,7 +9,7 @@
     "damageType": "PHYSICAL",
     "baseDamage": 2,
     "range": 16.0,
-    "cooldownMilliseconds": 350,
+    "cooldownMilliseconds": 1000,
     "broadSkillId": "MELEE",
     "specificSkillId": "DAGGERS"
   }

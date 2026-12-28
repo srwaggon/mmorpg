@@ -2,6 +2,7 @@ package com.github.srwaggon.mmorpg.simulation.combat;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.actor.controller.packet.AttackResolver;
+import com.github.srwaggon.mmorpg.item.equipment.WeaponProfile;
 import com.github.srwaggon.mmorpg.net.Packet.SlashEvent;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
@@ -43,7 +44,10 @@ public class MeleeResolver implements AttackResolver {
       return;
     }
     attacker.lastAttackTimeMs = nowMs;
-    float attackRangeMelee = attackRangeResolver.effectiveAttackRange(attacker);
+    float attackRangeMelee = attacker.getEquipment().equippedWeapon()
+        .filter(WeaponProfile::isMelee)
+        .map(weapon -> attackRangeResolver.effectiveAttackRange(attacker))
+        .orElse(attacker.attackRangeMelee);
     DamageType damageType = attackDamageTypeResolver.effectiveDamageType(attacker);
     int damage = attackDamageResolver.effectiveAttackDamage(attacker);
 

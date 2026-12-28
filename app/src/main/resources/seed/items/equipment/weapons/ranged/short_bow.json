@@ -7,9 +7,9 @@
   "equipmentSlot": "HAND_MAIN",
   "weaponProfile": {
     "damageType": "PHYSICAL",
-    "baseDamage": 3,
+    "baseDamage": 6,
     "range": 260.0,
-    "cooldownMilliseconds": 750,
+    "cooldownMilliseconds": 3000,
     "broadSkillId": "RANGED",
     "specificSkillId": "BOWS",
     "defaultDurability": 100,

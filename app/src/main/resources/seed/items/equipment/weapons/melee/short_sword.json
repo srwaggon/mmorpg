@@ -1,0 +1,16 @@
+{
+  "id": "short_sword",
+  "displayName": "Short Sword",
+  "type": "WEAPON",
+  "spriteId": "dagger",
+  "maximumStackSize": 1,
+  "equipmentSlot": "HAND_MAIN",
+  "weaponProfile": {
+    "damageType": "PHYSICAL",
+    "baseDamage": 3,
+    "range": 16.0,
+    "cooldownMilliseconds": 1.5,
+    "broadSkillId": "MELEE",
+    "specificSkillId": "SWORDS"
+  }
+}

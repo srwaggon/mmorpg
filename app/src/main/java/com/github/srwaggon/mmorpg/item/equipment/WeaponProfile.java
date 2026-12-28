@@ -19,4 +19,9 @@ public record WeaponProfile(
   public boolean isRanged() {
     return projectileProfile != null;
   }
+
+  @JsonIgnore
+  public boolean isMelee() {
+    return projectileProfile == null;
+  }
 }

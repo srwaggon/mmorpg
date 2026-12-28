@@ -13,5 +13,11 @@
   "respawnDelayMs": 10000,
   "attackDamageMelee": 1,
   "attackRangeMelee": 16.0,
-  "attackCooldownMs": 2000
+  "attackCooldownMs": 2000,
+  "equipment": {
+    "AMMUNITION": "wooden_arrow",
+    "HAND_MAIN": "short_bow",
+    "HAND_OFF": "wooden_buckler",
+    "CHEST": "leather_tunic"
+  }
 }

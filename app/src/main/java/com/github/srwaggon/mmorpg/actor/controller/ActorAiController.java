@@ -1,7 +1,13 @@
 package com.github.srwaggon.mmorpg.actor.controller;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
+import com.github.srwaggon.mmorpg.item.equipment.AmmunitionType;
+import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
+import com.github.srwaggon.mmorpg.item.equipment.ProjectileProfile;
+import com.github.srwaggon.mmorpg.item.equipment.WeaponProfile;
+import com.github.srwaggon.mmorpg.simulation.combat.AttackRangeResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.MeleeResolver;
+import com.github.srwaggon.mmorpg.simulation.combat.RangedAttackResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.TargetingPolicy;
 import com.github.srwaggon.mmorpg.utility.Distance;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
@@ -17,22 +23,32 @@ public class ActorAiController implements ActorController {
 
   public static final float MOVEMENT_SPEED = 0.55f;
   private static final float SPAWN_RETURN_TOLERANCE = 4f;
+  private static final float RANGED_LANE_TOLERANCE = 10f;
+  private static final float RANGED_KITE_DISTANCE = 64f;
+  private static final float RANGED_PREFERRED_RANGE_RATIO = 0.85f;
+
   private final float wanderRange = 140f;
   private final float aggroRange = 180f;
   private final float leashRange = 260f;
 
   private final TargetingPolicy targetingPolicy;
   private final MeleeResolver meleeResolver;
+  private final RangedAttackResolver rangedAttackResolver;
+  private final AttackRangeResolver attackRangeResolver;
 
   public long nextWanderMs = 0L;
   private boolean returningToSpawn = false;
 
   public ActorAiController(
       TargetingPolicy targetingPolicy,
-      MeleeResolver meleeResolver
+      MeleeResolver meleeResolver,
+      RangedAttackResolver rangedAttackResolver,
+      AttackRangeResolver attackRangeResolver
   ) {
     this.targetingPolicy = targetingPolicy;
     this.meleeResolver = meleeResolver;
+    this.rangedAttackResolver = rangedAttackResolver;
+    this.attackRangeResolver = attackRangeResolver;
   }
 
   @Override
@@ -53,7 +69,7 @@ public class ActorAiController implements ActorController {
         actor.velocityX = 0f;
         actor.velocityY = 0f;
       } else {
-        steerToward(actor, actor.spawnX, actor.spawnY, MOVEMENT_SPEED);
+        steerToward(actor, actor.spawnX + (actor.width / 2f), actor.spawnY + (actor.height / 2f), MOVEMENT_SPEED);
         return;
       }
     }
@@ -67,7 +83,7 @@ public class ActorAiController implements ActorController {
     } else {
       actor.clearTarget();
       if (distFromSpawn > wanderRange) {
-        steerToward(actor, actor.spawnX, actor.spawnY, 0.5f);
+        steerToward(actor, actor.spawnX + (actor.width / 2f), actor.spawnY + (actor.height / 2f), 0.5f);
       } else if (nowMs >= nextWanderMs) {
         pickRandomWander(actor, nowMs);
       }
@@ -90,18 +106,96 @@ public class ActorAiController implements ActorController {
   }
 
   public void engageTarget(GameState gameState, Actor actor, Actor target, long nowMs) {
+    Optional<WeaponProfile> rangedWeapon = actor.getEquipment().equippedWeapon()
+        .filter(WeaponProfile::isRanged)
+        .filter(weapon -> hasUsableAmmunition(actor, weapon));
+
+    if (rangedWeapon.isPresent()) {
+      engageRanged(gameState, actor, target, nowMs);
+    } else {
+      engageMelee(gameState, actor, target, nowMs);
+    }
+  }
+
+  private void engageMelee(GameState gameState, Actor actor, Actor target, long nowMs) {
     float dx = target.centerX() - actor.centerX();
     float dy = target.centerY() - actor.centerY();
     CardinalDirection desiredFacing = CardinalDirection.fromVector(dx, dy, actor.facing);
 
     if (meleeResolver.canHit(actor, desiredFacing, target)) {
-      actor.velocityX = 0;
-      actor.velocityY = 0;
+      actor.velocityX = 0f;
+      actor.velocityY = 0f;
       actor.facing = desiredFacing;
       meleeResolver.resolve(gameState, actor, desiredFacing, nowMs);
     } else {
       steerToward(actor, target.centerX(), target.centerY(), MOVEMENT_SPEED);
     }
+  }
+
+  private void engageRanged(GameState gameState, Actor actor, Actor target, long nowMs) {
+    float dx = target.centerX() - actor.centerX();
+    float dy = target.centerY() - actor.centerY();
+    float distance = Distance.between(dx, dy);
+    float maxRange = attackRangeResolver.effectiveAttackRange(actor);
+    float preferredRange = maxRange * RANGED_PREFERRED_RANGE_RATIO;
+    CardinalDirection towardTarget = CardinalDirection.fromVector(dx, dy, actor.facing);
+
+    // 1. Kite away if target gets too close (while staying within leash range)
+    float distFromSpawn = Distance.between(actor.x, actor.y, actor.spawnX, actor.spawnY);
+    if (distance < RANGED_KITE_DISTANCE && distFromSpawn < leashRange * 0.85f) {
+      float awayX = actor.centerX() - dx;
+      float awayY = actor.centerY() - dy;
+      steerToward(actor, awayX, awayY, MOVEMENT_SPEED);
+      actor.facing = towardTarget;
+      if (isAlignedCardinally(dx, dy)) {
+        rangedAttackResolver.resolve(gameState, actor, towardTarget, nowMs);
+      }
+      return;
+    }
+
+    // 2. Close distance if outside comfortable firing range
+    if (distance > preferredRange) {
+      steerToward(actor, target.centerX(), target.centerY(), MOVEMENT_SPEED);
+      return;
+    }
+
+    // 3. Strafe into a cardinal firing lane if diagonal to target
+    if (!isAlignedCardinally(dx, dy)) {
+      if (Math.abs(dx) < Math.abs(dy)) {
+        steerToward(actor, target.centerX(), actor.centerY(), MOVEMENT_SPEED);
+      } else {
+        steerToward(actor, actor.centerX(), target.centerY(), MOVEMENT_SPEED);
+      }
+      actor.facing = towardTarget;
+      return;
+    }
+
+    // 4. In range and aligned: hold position and fire!
+    actor.velocityX = 0f;
+    actor.velocityY = 0f;
+    actor.facing = towardTarget;
+    rangedAttackResolver.resolve(gameState, actor, towardTarget, nowMs);
+  }
+
+  private boolean isAlignedCardinally(float dx, float dy) {
+    return Math.abs(dx) <= RANGED_LANE_TOLERANCE || Math.abs(dy) <= RANGED_LANE_TOLERANCE;
+  }
+
+  private boolean hasUsableAmmunition(Actor actor, WeaponProfile weapon) {
+    ProjectileProfile projectileProfile = weapon.projectileProfile();
+    if (projectileProfile == null) {
+      return false;
+    }
+    AmmunitionType requiredType = projectileProfile.requiredAmmunitionType();
+    if (requiredType == null) {
+      return true;
+    }
+
+    return actor.getEquipment().itemInSlot(EquipmentSlot.AMMUNITION)
+        .filter(stack -> stack.quantity() > 0)
+        .map(stack -> stack.item().ammunitionProfile())
+        .map(ammo -> ammo.ammunitionType() == requiredType)
+        .orElse(false);
   }
 
   public void pickRandomWander(Actor actor, long nowMs) {

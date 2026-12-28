@@ -62,11 +62,23 @@ public class ActorSerializer {
       ItemDefinition definition = itemRegistry.findById(itemId)
           .orElseThrow(() -> new IllegalArgumentException("Unknown equipment itemId '" + itemId + "' on actor '" + actor.id + "'"));
       int quantity = slot == EquipmentSlot.AMMUNITION ? Math.max(1, definition.maximumStackSize()) : 1;
-      int bagSlotIndex = actor.inventory.addItem(definition, quantity);
-      if (bagSlotIndex >= 0) {
-        actor.equipment.equipFromInventory(actor.inventory, bagSlotIndex);
+      int remaining = actor.inventory.addItem(definition, quantity);
+      if (remaining < quantity) {
+        int bagSlotIndex = findLastSlotWithItem(actor, definition.id());
+        if (bagSlotIndex >= 0) {
+          actor.equipment.equipFromInventory(actor.inventory, bagSlotIndex);
+        }
       }
     });
+  }
+
+  private int findLastSlotWithItem(Actor actor, String itemId) {
+    for (int index = actor.inventory.capacity() - 1; index >= 0; index--) {
+      if (actor.inventory.itemAt(index).map(stack -> stack.item().id().equals(itemId)).orElse(false)) {
+        return index;
+      }
+    }
+    return -1;
   }
 
   private float getEffectiveRenderWidth(ActorRecord record) {

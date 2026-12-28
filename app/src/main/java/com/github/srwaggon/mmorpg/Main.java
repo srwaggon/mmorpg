@@ -127,9 +127,10 @@ public class Main {
     TargetingPolicy targetingPolicy = new TargetingPolicy(factionRegistry);
     CombatHit combatHit = new CombatHit(attackCooldownResolver, damageMitigationResolver, combatDefeatResolver);
     MeleeResolver meleeResolver = new MeleeResolver(targetingPolicy, attackCooldownResolver, attackDamageTypeResolver, attackDamageResolver, attackRangeResolver, combatHit);
+    RangedAttackResolver rangedAttackResolver = new RangedAttackResolver(attackCooldownResolver, attackDamageResolver, attackDamageTypeResolver, attackRangeResolver);
     ProjectileSystem projectileSystem = new ProjectileSystem(targetingPolicy, combatHit);
 
-    ActorFactory actorFactory = new ActorFactory(targetingPolicy, meleeResolver, actorSerializer);
+    ActorFactory actorFactory = new ActorFactory(actorSerializer, targetingPolicy, attackRangeResolver, meleeResolver, rangedAttackResolver);
 
     JsonRepository<TileTemplate, String> tileTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, TileTemplate.class, TileTemplate::id);
     seedLoader.seedIfEmpty(tileTemplateRepository, TileTemplate.class, "/seed/tiles");
@@ -173,7 +174,6 @@ public class Main {
 
     PacketDispatcher.Builder packetDispatcherBuilder = PacketDispatcher.builder();
     ChatPacketHandlers.registerAll(packetDispatcherBuilder, commandChain, chatService);
-    RangedAttackResolver rangedAttackResolver = new RangedAttackResolver(attackCooldownResolver, attackDamageResolver, attackDamageTypeResolver, attackRangeResolver);
     CombatPacketHandlers.registerAll(packetDispatcherBuilder, meleeResolver, rangedAttackResolver);
     InventoryPacketHandlers.registerAll(packetDispatcherBuilder, groundItemPickupService, inventoryActionService);
     MapEditorPacketHandlers.registerAll(packetDispatcherBuilder, mapEditorService);
