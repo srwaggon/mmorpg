@@ -4,7 +4,7 @@
   "width": 24.0,
   "height": 24.0,
   "color": "#ef4444",
-  "spriteId": "slime_blue",
+  "spriteId": "slime_blue_transparent",
   "renderWidth": 32.0,
   "renderHeight": 32.0,
   "spriteAnchor": "BOTTOM_CENTER",
