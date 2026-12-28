@@ -2,6 +2,8 @@ package com.github.srwaggon.mmorpg.world.prop;
 
 import com.github.srwaggon.mmorpg.world.SpriteAnchor;
 import com.github.srwaggon.mmorpg.world.prop.profile.CollisionProfile;
+import com.github.srwaggon.mmorpg.world.prop.profile.DestructibleProfile;
+import com.github.srwaggon.mmorpg.world.prop.profile.HarvestableProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.InteractionProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.SignProfile;
 
@@ -18,8 +20,10 @@ public record PropDefinition(
     SpriteAnchor anchor,
     @Nullable CollisionProfile collisionProfile,
     @Nullable InteractionProfile interactionProfile,
-    @Nullable SignProfile signProfile
-) {
+    @Nullable SignProfile signProfile,
+    @Nullable HarvestableProfile harvestableProfile,
+    @Nullable DestructibleProfile destructibleProfile
+    ) {
   public PropDefinition {
     Objects.requireNonNull(id, "id must not be null");
     Objects.requireNonNull(displayName, "displayName must not be null");

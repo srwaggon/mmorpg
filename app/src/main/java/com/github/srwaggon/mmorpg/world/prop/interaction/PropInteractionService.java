@@ -17,13 +17,19 @@ public class PropInteractionService {
 
   private final PropInteractionConstraintEvaluator constraintEvaluator;
   private final ChatService chatService;
+  private final PropHarvestHandler harvestHandler;
+  private final PropDestructibleHandler destructibleHandler;
 
   public PropInteractionService(
       PropInteractionConstraintEvaluator constraintEvaluator,
-      ChatService chatService
+      ChatService chatService,
+      PropHarvestHandler harvestHandler,
+      PropDestructibleHandler destructibleHandler
   ) {
     this.constraintEvaluator = Objects.requireNonNull(constraintEvaluator);
     this.chatService = Objects.requireNonNull(chatService);
+    this.harvestHandler = harvestHandler;
+    this.destructibleHandler = destructibleHandler;
   }
 
   public boolean tryInteract(GameState gameState, Actor actor, @Nullable String targetPropId, long nowMs) {
@@ -41,11 +47,7 @@ public class PropInteractionService {
         ? findSpecificInteractable(tileMap, actor, targetPropId)
         : findNearestInteractable(tileMap, actor);
 
-    if (candidate.isEmpty()) {
-      return false;
-    }
-
-    return executeInteraction(gameState, actor, candidate.get(), nowMs);
+    return candidate.filter(prop -> executeInteraction(gameState, actor, prop, nowMs)).isPresent();
   }
 
   private Optional<Prop> findSpecificInteractable(TileMap tileMap, Actor actor, String targetPropId) {
@@ -60,6 +62,13 @@ public class PropInteractionService {
   }
 
   private boolean executeInteraction(GameState gameState, Actor actor, Prop prop, long nowMs) {
+    if (prop.definition().harvestableProfile() != null) {
+      return harvestHandler.harvest(gameState, actor, prop, nowMs);
+    }
+    if (prop.definition().destructibleProfile() != null) {
+      return destructibleHandler.damage(gameState, actor, prop, 1, nowMs);
+    }
+
     SignProfile signProfile = prop.definition().signProfile();
     if (signProfile != null || prop.customText().isPresent()) {
       List<String> lines = prop.customText()
@@ -73,4 +82,5 @@ public class PropInteractionService {
     }
     return false;
   }
+
 }

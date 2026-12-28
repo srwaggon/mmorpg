@@ -4,8 +4,12 @@ import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.actor.controller.packet.AttackResolver;
 import com.github.srwaggon.mmorpg.item.equipment.WeaponProfile;
 import com.github.srwaggon.mmorpg.net.Packet.SlashEvent;
+import com.github.srwaggon.mmorpg.simulation.movement.collision.SimpleSizedMovable;
+import com.github.srwaggon.mmorpg.simulation.movement.collision.Sized;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
+import com.github.srwaggon.mmorpg.world.prop.Prop;
+import com.github.srwaggon.mmorpg.world.prop.interaction.PropDestructibleHandler;
 
 public class MeleeResolver implements AttackResolver {
 
@@ -14,6 +18,7 @@ public class MeleeResolver implements AttackResolver {
   private final AttackDamageTypeResolver attackDamageTypeResolver;
   private final AttackDamageResolver attackDamageResolver;
   private final AttackRangeResolver attackRangeResolver;
+  private final PropDestructibleHandler propDestructibleHandler;
   private final CombatHit combatHit;
 
   public MeleeResolver(
@@ -22,6 +27,7 @@ public class MeleeResolver implements AttackResolver {
       AttackDamageTypeResolver attackDamageTypeResolver,
       AttackDamageResolver attackDamageResolver,
       AttackRangeResolver attackRangeResolver,
+      PropDestructibleHandler propDestructibleHandler,
       CombatHit combatHit
   ) {
     this.targetingPolicy = targetingPolicy;
@@ -29,6 +35,7 @@ public class MeleeResolver implements AttackResolver {
     this.attackDamageTypeResolver = attackDamageTypeResolver;
     this.attackDamageResolver = attackDamageResolver;
     this.attackRangeResolver = attackRangeResolver;
+    this.propDestructibleHandler = propDestructibleHandler;
     this.combatHit = combatHit;
   }
 
@@ -76,6 +83,30 @@ public class MeleeResolver implements AttackResolver {
         combatHit.apply(gameState, attacker, target, direction, damage, damageType, nowMs);
       }
     }
+    
+    gameState.getMap(attacker.mapId).ifPresent(tileMap -> {
+      for (Prop prop : tileMap.props()) {
+        if (!prop.isActive() || prop.definition().destructibleProfile() == null) {
+          continue;
+        }
+        Sized bounds = prop.walkingCollisionBounds()
+            .orElseGet(() -> new SimpleSizedMovable(prop.mapId(), prop.x() - 8f, prop.y() - 8f, 16f, 16f));
+        if (ConeGeometry.intersectsBox(
+            attacker.centerX(),
+            attacker.centerY(),
+            direction.angleRadians,
+            bounds.x(),
+            bounds.y(),
+            bounds.width(),
+            bounds.height(),
+            attackRangeMelee,
+            SLASH_HALF_ARC
+        )) {
+          propDestructibleHandler.damage(gameState, attacker, prop, damage, nowMs);
+        }
+      }
+    });
+
   }
 
   public boolean canHit(Actor attacker, CardinalDirection direction, Actor target) {

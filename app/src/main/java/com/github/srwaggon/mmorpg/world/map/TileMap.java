@@ -38,6 +38,10 @@ public class TileMap {
     this.tiles = tiles;
   }
 
+  public String id() {
+    return id;
+  }
+
   @NonNull
   public Set<Tile> getTilesWithin(float x, float y, float width, float height) {
     float right = x + width - 0.01f;

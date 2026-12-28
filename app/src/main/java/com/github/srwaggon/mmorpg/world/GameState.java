@@ -164,7 +164,7 @@ public class GameState {
   public Map<String, List<Packet.GroundItemStatePacket>> groundItemsByMap() {
     return groundItems().stream()
         .collect(Collectors.groupingBy(
-            groundItem -> groundItem.mapId(),
+            GroundItem::mapId,
             Collectors.mapping(Packet.GroundItemStatePacket::from, Collectors.toList())));
   }
 
@@ -172,9 +172,9 @@ public class GameState {
   public Map<String, List<Packet.PropStatePacket>> propsByMap() {
     return maps.values().stream()
         .collect(Collectors.toMap(
-            tileMap -> tileMap.id,
+            TileMap::id,
             tileMap -> tileMap.props().stream()
-                .filter(Prop::isActive)
+                .filter(Prop::isVisible)
                 .map(Packet.PropStatePacket::from)
                 .toList()
         ));

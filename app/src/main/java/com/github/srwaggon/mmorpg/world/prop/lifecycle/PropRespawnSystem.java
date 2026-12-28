@@ -1,0 +1,40 @@
+package com.github.srwaggon.mmorpg.world.prop.lifecycle;
+
+import com.github.srwaggon.mmorpg.actor.Actor;
+import com.github.srwaggon.mmorpg.simulation.movement.collision.Sized;
+import com.github.srwaggon.mmorpg.simulation.time.TickTask;
+import com.github.srwaggon.mmorpg.world.GameState;
+import com.github.srwaggon.mmorpg.world.prop.Prop;
+
+import java.util.Optional;
+
+public class PropRespawnSystem implements TickTask {
+
+  @Override
+  public void run(GameState gameState, float deltaSeconds, long nowMs) {
+    for (String mapId : gameState.mapIds()) {
+      gameState.getMap(mapId).ifPresent(tileMap -> {
+        for (Prop prop : tileMap.props()) {
+          if (!prop.isReadyToRespawn(nowMs)) {
+            continue;
+          }
+          if (wouldTrapActorOnRestore(gameState, prop)) {
+            continue;
+          }
+          prop.restore();
+        }
+      });
+    }
+  }
+
+  private boolean wouldTrapActorOnRestore(GameState gameState, Prop prop) {
+    Optional<Sized> activeBounds = prop.activeWalkingCollisionBounds();
+    if (activeBounds.isEmpty()) {
+      return false;
+    }
+    Sized bounds = activeBounds.get();
+    return gameState.actorsOnMap(prop.mapId()).stream()
+        .filter(Actor::isAlive)
+        .anyMatch(actor -> actor.overlaps(bounds));
+  }
+}

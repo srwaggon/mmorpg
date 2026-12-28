@@ -75,8 +75,13 @@ import com.github.srwaggon.mmorpg.world.map.TileMapRecord;
 import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
 import com.github.srwaggon.mmorpg.world.map.tile.TileTemplate;
 import com.github.srwaggon.mmorpg.world.prop.PropRegistry;
+import com.github.srwaggon.mmorpg.world.prop.interaction.PropDestructibleHandler;
+import com.github.srwaggon.mmorpg.world.prop.interaction.PropHarvestHandler;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropInteractionConstraintEvaluator;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropInteractionService;
+import com.github.srwaggon.mmorpg.world.prop.interaction.PropToolEvaluator;
+import com.github.srwaggon.mmorpg.world.prop.interaction.PropYieldDropper;
+import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropRespawnSystem;
 
 import java.nio.file.Path;
 import java.time.Clock;
@@ -104,6 +109,10 @@ public class Main {
     ObjectMapper objectMapper = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
     ClasspathSeedLoader seedLoader = new ClasspathSeedLoader(objectMapper);
 
+    JsonRepository<ChatChannel, String> chatChannelRepository = new JsonRepository<>(objectMapper, dataDirectory, ChatChannel.class, ChatChannel::id);
+    seedLoader.seedIfEmpty(chatChannelRepository, ChatChannel.class, "/seed/chat");
+    ChatService chatService = new ChatService(chatChannelRepository.findAll());
+
     JsonRepository<ItemDefinition, String> itemRepository = new JsonRepository<>(objectMapper, dataDirectory, ItemDefinition.class, ItemDefinition::id);
     seedLoader.seedIfEmpty(itemRepository, ItemDefinition.class, "/seed/items");
     ItemRegistry itemRegistry = new ItemRegistry(itemRepository.findAll());
@@ -113,28 +122,34 @@ public class Main {
     SpriteManifestService spriteManifestService = new SpriteManifestService(objectMapper, config.isDev());
     spriteManifestService.getManifest(false);
 
-    JsonRepository<ActorRecord, String> actorRepository = new JsonRepository<>(objectMapper, dataDirectory, ActorRecord.class, ActorRecord::id);
-    seedLoader.seedIfEmpty(actorRepository, ActorRecord.class, "/seed/actors");
-    ActorSerializer actorSerializer = new ActorSerializer(itemRegistry);
-
     JsonRepository<Faction, String> factionRepository = new JsonRepository<>(objectMapper, dataDirectory, Faction.class, Faction::id);
     seedLoader.seedIfEmpty(factionRepository, Faction.class, "/seed/factions");
     FactionRegistry factionRegistry = new FactionRegistry(factionRepository);
 
-    LootDropSpawner lootDropSpawner = new LootDropSpawner(itemRegistry);
-    CombatDefeatResolver combatDefeatResolver = new CombatDefeatResolver(lootDropSpawner);
+    PropToolEvaluator toolEvaluator = new PropToolEvaluator(chatService);
+    PropYieldDropper yieldDropper = new PropYieldDropper(itemRegistry);
+    PropDestructibleHandler propDestructibleHandler = new PropDestructibleHandler(toolEvaluator, yieldDropper);
+    PropInteractionConstraintEvaluator constraintEvaluator = new PropInteractionConstraintEvaluator();
+    PropHarvestHandler harvestHandler = new PropHarvestHandler(toolEvaluator, yieldDropper);
+    PropDestructibleHandler destructibleHandler = new PropDestructibleHandler(toolEvaluator, yieldDropper);
+    PropInteractionService propInteractionService = new PropInteractionService(constraintEvaluator, chatService, harvestHandler, destructibleHandler);
 
+    LootDropSpawner lootDropSpawner = new LootDropSpawner(itemRegistry);
     AttackCooldownResolver attackCooldownResolver = new AttackCooldownResolver();
     AttackRangeResolver attackRangeResolver = new AttackRangeResolver();
     AttackDamageTypeResolver attackDamageTypeResolver = new AttackDamageTypeResolver();
     AttackDamageResolver attackDamageResolver = new AttackDamageResolver();
     DamageMitigationResolver damageMitigationResolver = new DamageMitigationResolver();
     TargetingPolicy targetingPolicy = new TargetingPolicy(factionRegistry);
+    CombatDefeatResolver combatDefeatResolver = new CombatDefeatResolver(lootDropSpawner);
     CombatHit combatHit = new CombatHit(attackCooldownResolver, damageMitigationResolver, combatDefeatResolver);
-    MeleeResolver meleeResolver = new MeleeResolver(targetingPolicy, attackCooldownResolver, attackDamageTypeResolver, attackDamageResolver, attackRangeResolver, combatHit);
+    MeleeResolver meleeResolver = new MeleeResolver(targetingPolicy, attackCooldownResolver, attackDamageTypeResolver, attackDamageResolver, attackRangeResolver, propDestructibleHandler, combatHit);
     RangedAttackResolver rangedAttackResolver = new RangedAttackResolver(attackCooldownResolver, attackDamageResolver, attackDamageTypeResolver, attackRangeResolver);
     ProjectileSystem projectileSystem = new ProjectileSystem(targetingPolicy, combatHit);
 
+    JsonRepository<ActorRecord, String> actorRepository = new JsonRepository<>(objectMapper, dataDirectory, ActorRecord.class, ActorRecord::id);
+    seedLoader.seedIfEmpty(actorRepository, ActorRecord.class, "/seed/actors");
+    ActorSerializer actorSerializer = new ActorSerializer(itemRegistry);
     ActorFactory actorFactory = new ActorFactory(actorSerializer, targetingPolicy, attackRangeResolver, meleeResolver, rangedAttackResolver, attackCooldownResolver);
 
     JsonRepository<TileTemplate, String> tileTemplateRepository = new JsonRepository<>(objectMapper, dataDirectory, TileTemplate.class, TileTemplate::id);
@@ -154,13 +169,6 @@ public class Main {
     TeleportService teleportService = new TeleportService(mapGenerator, clock);
     WarpTileSystem warpTileSystem = new WarpTileSystem(teleportService);
     RespawnSystem respawnSystem = new RespawnSystem(teleportService);
-
-    JsonRepository<ChatChannel, String> chatChannelRepository = new JsonRepository<>(objectMapper, dataDirectory, ChatChannel.class, ChatChannel::id);
-    seedLoader.seedIfEmpty(chatChannelRepository, ChatChannel.class, "/seed/chat");
-    ChatService chatService = new ChatService(chatChannelRepository.findAll());
-
-    PropInteractionConstraintEvaluator constraintEvaluator = new PropInteractionConstraintEvaluator();
-    PropInteractionService propInteractionService = new PropInteractionService(constraintEvaluator, chatService);
 
     List<ChatCommand> registeredCommands = new ArrayList<>();
     registeredCommands.addAll(List.of(
@@ -214,6 +222,7 @@ public class Main {
         .addTask(new PeriodicTask(30_000L, clock.millis(), (state, delta, nowMs) -> playerService.saveAll(gameState)))
         .addTask(new PeriodicTask(10_000L, clock.millis(), (state, delta, nowMs) -> mapUnloader.unloadIdleMaps(state, nowMs)))
         .addTask(new GroundItemCleanupSystem())
+        .addTask(new PropRespawnSystem())
         .addTask(new SnapshotBroadcastTask(broadcaster));
 
     startWebServer(config, gameWebSocketHandler, spriteManifestService);
