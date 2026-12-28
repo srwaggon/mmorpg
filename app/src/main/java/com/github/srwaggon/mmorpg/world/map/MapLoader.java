@@ -8,6 +8,7 @@ import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.WorldAtlas;
 import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
+import com.github.srwaggon.mmorpg.world.prop.PropRegistry;
 
 import java.util.Optional;
 
@@ -18,19 +19,22 @@ public class MapLoader {
   private final TilePalette tilePalette;
   private final ActorFactory actorFactory;
   private final WorldAtlas worldAtlas;
+  private PropRegistry propRegistry;
 
   public MapLoader(
       Repository<ActorRecord, String> actorRepository,
       Repository<TileMapRecord, String> tileMapRepository,
       TilePalette tilePalette,
       ActorFactory actorFactory,
-      WorldAtlas worldAtlas
+      WorldAtlas worldAtlas,
+      PropRegistry propRegistry
   ) {
     this.actorRepository = actorRepository;
     this.tileMapRepository = tileMapRepository;
     this.tilePalette = tilePalette;
     this.actorFactory = actorFactory;
     this.worldAtlas = worldAtlas;
+    this.propRegistry = propRegistry;
   }
 
   public void loadMaps(GameState gameState) {
@@ -42,7 +46,7 @@ public class MapLoader {
   }
 
   public TileMap loadMap(GameState gameState, TileMapRecord tileMapRecord) {
-    TileMap tileMap = tileMapRecord.toTileMap(tilePalette);
+    TileMap tileMap = tileMapRecord.toTileMap(tilePalette, propRegistry);
     worldAtlas.register(tileMap);
     reconcileAtlasNeighbors(tileMap);
     gameState.addMap(tileMap);

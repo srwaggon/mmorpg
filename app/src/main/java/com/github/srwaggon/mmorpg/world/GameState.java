@@ -1,12 +1,13 @@
 package com.github.srwaggon.mmorpg.world;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
+import com.github.srwaggon.mmorpg.chat.ChatDeliveredEvent;
 import com.github.srwaggon.mmorpg.item.ground.GroundItem;
 import com.github.srwaggon.mmorpg.net.Packet;
 import com.github.srwaggon.mmorpg.simulation.combat.Projectile;
-import com.github.srwaggon.mmorpg.chat.ChatDeliveredEvent;
 import com.github.srwaggon.mmorpg.world.map.PlayerMapChangedEvent;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
+import com.github.srwaggon.mmorpg.world.prop.Prop;
 
 import org.jspecify.annotations.NonNull;
 
@@ -108,6 +109,15 @@ public class GameState {
         .toList();
   }
 
+  @NonNull
+  public Map<String, List<Packet.ActorStatePacket>> actorsByMap() {
+    return actors().stream()
+        .filter(Actor::isAlive)
+        .collect(Collectors.groupingBy(
+            actor -> actor.mapId,
+            Collectors.mapping(Packet.ActorStatePacket::from, Collectors.toList())));
+  }
+
   public void addProjectile(Projectile projectile) {
     projectiles.put(projectile.id, projectile);
   }
@@ -118,6 +128,14 @@ public class GameState {
 
   public Collection<Projectile> projectiles() {
     return projectiles.values();
+  }
+
+  @NonNull
+  public Map<String, List<Packet.ProjectileStatePacket>> projectilesByMap() {
+    return projectiles().stream()
+        .collect(Collectors.groupingBy(
+            projectile -> projectile.mapId,
+            Collectors.mapping(Packet.ProjectileStatePacket::from, Collectors.toList())));
   }
 
   public void addGroundItem(GroundItem groundItem) {
@@ -142,11 +160,24 @@ public class GameState {
         .toList();
   }
 
+  @NonNull
   public Map<String, List<Packet.GroundItemStatePacket>> groundItemsByMap() {
     return groundItems().stream()
         .collect(Collectors.groupingBy(
             groundItem -> groundItem.mapId(),
             Collectors.mapping(Packet.GroundItemStatePacket::from, Collectors.toList())));
+  }
+
+  @NonNull
+  public Map<String, List<Packet.PropStatePacket>> propsByMap() {
+    return maps.values().stream()
+        .collect(Collectors.toMap(
+            tileMap -> tileMap.id,
+            tileMap -> tileMap.props().stream()
+                .filter(Prop::isActive)
+                .map(Packet.PropStatePacket::from)
+                .toList()
+        ));
   }
 
   public void emit(GameEvent event) {
@@ -177,22 +208,6 @@ public class GameState {
     List<PlayerMapChangedEvent> playerMapChangedEvents = List.copyOf(pendingPlayerMapChangedEvents);
     pendingPlayerMapChangedEvents.clear();
     return playerMapChangedEvents;
-  }
-
-  @NonNull
-  public Map<String, List<Packet.ActorStatePacket>> actorsByMap() {
-    return actors().stream()
-        .filter(Actor::isAlive)
-        .collect(Collectors.groupingBy(
-            actor -> actor.mapId,
-            Collectors.mapping(Packet.ActorStatePacket::from, Collectors.toList())));
-  }
-
-  public Map<String, List<Packet.ProjectileStatePacket>> projectilesByMap() {
-    return projectiles().stream()
-        .collect(Collectors.groupingBy(
-            projectile -> projectile.mapId,
-            Collectors.mapping(Packet.ProjectileStatePacket::from, Collectors.toList())));
   }
 
   @NonNull

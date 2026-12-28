@@ -10,6 +10,11 @@ import com.github.srwaggon.mmorpg.world.map.tile.Tile;
 import com.github.srwaggon.mmorpg.world.map.tile.TileGridCodec;
 import com.github.srwaggon.mmorpg.world.map.tile.TileGridCodec.TileDefinition;
 import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
+import com.github.srwaggon.mmorpg.world.prop.Prop;
+import com.github.srwaggon.mmorpg.world.prop.PropPlacement;
+import com.github.srwaggon.mmorpg.world.prop.PropRegistry;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
@@ -25,14 +30,19 @@ public record TileMapRecord(
     List<String> rows,
     List<ActorSpawn> spawns,
     Map<Character, String> palette,
-    List<WarpData> warps
+    @Nullable List<WarpData> warps,
+    @Nullable List<PropPlacement> props
 ) {
 
   public TileMapRecord {
     spawns = spawns == null ? List.of() : List.copyOf(spawns);
+    props = props == null ? List.of() : List.copyOf(props);
   }
 
-  public TileMap toTileMap(TilePalette tilePalette) {
+  public TileMap toTileMap(
+      TilePalette tilePalette,
+      PropRegistry propRegistry
+  ) {
     Tile[][] resolvedTiles = hasStructuredGrid()
         ? TileGridCodec.decode(legend, grid)
         : decodeLegacyAsciiGrid(tilePalette);
@@ -45,7 +55,23 @@ public record TileMapRecord(
     if (neighbors != null) {
       neighbors.forEach(tileMap::connectNeighbor);
     }
+    hydrateProps(tileMap, propRegistry);
     return tileMap;
+  }
+
+  private void hydrateProps(TileMap tileMap, PropRegistry propRegistry) {
+    for (PropPlacement placement : props) {
+      propRegistry.findById(placement.definitionId()).ifPresent(definition ->
+          tileMap.addProp(new Prop(
+              placement.id(),
+              tileMap.id,
+              definition,
+              placement.x(),
+              placement.y(),
+              placement.customText()
+          ))
+      );
+    }
   }
 
   private boolean hasStructuredGrid() {

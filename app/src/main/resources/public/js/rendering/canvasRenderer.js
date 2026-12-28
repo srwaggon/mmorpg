@@ -2,6 +2,7 @@ import {ActorRenderer} from "./actorRenderer.js";
 import {EditorHudRenderer} from "./editorHudRenderer.js";
 import {EffectsRenderer} from "./effectsRenderer.js";
 import {GroundItemRenderer} from "./groundItemRenderer.js";
+import {PropRenderer} from "./propRenderer.js";
 import {SpeechBubbleRenderer} from "./speechBubbleRenderer.js";
 import {TileMapRenderer} from "./tileMapRenderer.js";
 
@@ -16,6 +17,7 @@ export class CanvasRenderer {
     this.editorHudRenderer = new EditorHudRenderer(this.context, spriteRegistry);
     this.effectsRenderer = new EffectsRenderer(this.context, spriteRegistry);
     this.groundItemRenderer = new GroundItemRenderer(this.context, spriteRegistry);
+    this.propRenderer = new PropRenderer(this.context, spriteRegistry);
     this.speechBubbleRenderer = new SpeechBubbleRenderer(this.context);
     this.tileMapRenderer = new TileMapRenderer(this.context, spriteRegistry);
   }
@@ -30,6 +32,7 @@ export class CanvasRenderer {
     nowMs,
     playerActorId,
     projectiles,
+    props = [],
     speechBubbles,
     targetActorId = null,
   }) {
@@ -43,7 +46,7 @@ export class CanvasRenderer {
 
     this.tileMapRenderer.renderGround(currentMap, camera, canvas.width, canvas.height, nowMs);
     const actorBoundsById = this.#renderDepthSortedEntities(
-        actors, groundItems, playerActor, playerActorId, targetActorId, nowMs
+        actors, groundItems, props, playerActor, playerActorId, targetActorId, nowMs
     );
     this.effectsRenderer.renderProjectiles(projectiles, nowMs);
     this.effectsRenderer.renderSlashes(effects.slashes, nowMs);
@@ -66,6 +69,7 @@ export class CanvasRenderer {
   #renderDepthSortedEntities(
       actors,
       groundItems,
+      props,
       playerActor,
       playerActorId,
       targetActorId,
@@ -92,6 +96,13 @@ export class CanvasRenderer {
         draw: () => this.groundItemRenderer.renderSingle(
             groundItem, playerCenterX, playerCenterY, nowMs
         ),
+      });
+    }
+
+    for (const prop of props) {
+      renderables.push({
+        sortY: prop.y,
+        draw: () => this.propRenderer.renderSingle(prop, this.showHitboxes, nowMs),
       });
     }
 

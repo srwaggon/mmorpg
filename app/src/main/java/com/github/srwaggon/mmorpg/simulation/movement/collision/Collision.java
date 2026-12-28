@@ -2,8 +2,9 @@ package com.github.srwaggon.mmorpg.simulation.movement.collision;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.world.GameState;
-import com.github.srwaggon.mmorpg.world.map.tile.Tile;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
+import com.github.srwaggon.mmorpg.world.map.tile.Tile;
+import com.github.srwaggon.mmorpg.world.prop.Prop;
 
 import java.util.HashSet;
 import java.util.List;
@@ -169,6 +170,26 @@ public final class Collision {
         clampedX = Math.max(clampedX, tileRight);
       }
     }
+
+    for (Prop prop : tileMap.props()) {
+      Optional<Sized> boundsOptional = prop.walkingCollisionBounds();
+      if (boundsOptional.isEmpty()) {
+        continue;
+      }
+      Sized bounds = boundsOptional.get();
+      if (bounds.overlaps(sized)) {
+        continue; // Already overlapping at start of step; allow stepping out
+      }
+      if (probe.overlaps(bounds)) {
+        if (candidateX > startX) {
+          clampedX = Math.min(clampedX, bounds.x() - sized.width());
+        } else if (candidateX < startX) {
+          clampedX = Math.max(clampedX, bounds.x() + bounds.width());
+        }
+        probe = new SimpleSizedMovable(sized.mapId(), clampedX, sized.y(), sized.width(), sized.height());
+      }
+    }
+
     return clampedX;
   }
 
@@ -198,6 +219,26 @@ public final class Collision {
         clampedY = Math.max(clampedY, tileBottom);
       }
     }
+
+    for (Prop prop : tileMap.props()) {
+      Optional<Sized> boundsOptional = prop.walkingCollisionBounds();
+      if (boundsOptional.isEmpty()) {
+        continue;
+      }
+      Sized bounds = boundsOptional.get();
+      if (bounds.overlaps(sized)) {
+        continue; // Already overlapping at start of step; allow stepping out
+      }
+      if (probe.overlaps(bounds)) {
+        if (candidateY > startY) {
+          clampedY = Math.min(clampedY, bounds.y() - sized.height());
+        } else if (candidateY < startY) {
+          clampedY = Math.max(clampedY, bounds.y() + bounds.height());
+        }
+        probe = new SimpleSizedMovable(sized.mapId(), sized.x(), clampedY, sized.width(), sized.height());
+      }
+    }
+
     return clampedY;
   }
 
@@ -247,11 +288,12 @@ public final class Collision {
     if (tileMap == null) {
       return true;
     }
-    boolean outOfBounds = isOutOfBounds(tileMap, sized);
 
-    return outOfBounds
+    return isOutOfBounds(tileMap, sized)
         || collidesWithTile(tileMap, sized, Tile::blocksWalking)
-        || !findOverlappingActorSet(gameState, sized, sized).isEmpty();
+        || !findOverlappingActorSet(gameState, sized, sized).isEmpty()
+        || !findOverlappingSolidPropBounds(tileMap, sized).isEmpty()
+        ;
   }
 
   private static boolean isOutOfBounds(TileMap tileMap, Sized body) {
@@ -308,4 +350,13 @@ public final class Collision {
     }
     return matchingTileCoordinates;
   }
+
+  private static Set<Sized> findOverlappingSolidPropBounds(TileMap tileMap, Sized probe) {
+    return tileMap.props().stream()
+        .map(Prop::walkingCollisionBounds)
+        .flatMap(Optional::stream)
+        .filter(probe::overlaps)
+        .collect(Collectors.toSet());
+  }
+
 }

@@ -1,5 +1,6 @@
 package com.github.srwaggon.mmorpg.actor;
 
+import com.github.srwaggon.mmorpg.world.SpriteAnchor;
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
 import com.github.srwaggon.mmorpg.item.stack.SavedItemStack;

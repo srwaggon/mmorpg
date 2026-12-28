@@ -1,7 +1,6 @@
 package com.github.srwaggon.mmorpg.simulation.time;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
-import com.github.srwaggon.mmorpg.net.Packet;
 import com.github.srwaggon.mmorpg.net.Packet.GroundItemStatePacket;
 import com.github.srwaggon.mmorpg.world.GameState;
 
@@ -11,7 +10,9 @@ import java.util.Map;
 
 import static com.github.srwaggon.mmorpg.net.Packet.ActorStatePacket;
 import static com.github.srwaggon.mmorpg.net.Packet.GameEvent;
+import static com.github.srwaggon.mmorpg.net.Packet.InventoryStatePacket;
 import static com.github.srwaggon.mmorpg.net.Packet.ProjectileStatePacket;
+import static com.github.srwaggon.mmorpg.net.Packet.PropStatePacket;
 import static com.github.srwaggon.mmorpg.net.Packet.WorldStatePacket;
 
 public class SnapshotBroadcastTask implements TickTask {
@@ -40,7 +41,7 @@ public class SnapshotBroadcastTask implements TickTask {
     for (Actor actor : gameState.actors()) {
       if (actor.isPlayerActor() && actor.inventoryDirty) {
         actor.inventoryDirty = false;
-        broadcaster.sendInventoryState(actor.id, Packet.InventoryStatePacket.from(actor));
+        broadcaster.sendInventoryState(actor.id, InventoryStatePacket.from(actor));
       }
     }
   }
@@ -49,6 +50,7 @@ public class SnapshotBroadcastTask implements TickTask {
     Map<String, List<ActorStatePacket>> actorsByMap = gameState.actorsByMap();
     Map<String, List<ProjectileStatePacket>> projectilesByMap = gameState.projectilesByMap();
     Map<String, List<GroundItemStatePacket>> groundItemsByMap = gameState.groundItemsByMap();
+    Map<String, List<PropStatePacket>> propsByMap = gameState.propsByMap();
     Map<String, List<GameEvent>> eventsByMap = gameState.eventsByMap();
 
     Map<String, WorldStatePacket> snapshots = new HashMap<>();
@@ -61,6 +63,7 @@ public class SnapshotBroadcastTask implements TickTask {
               actorsByMap.getOrDefault(mapId, List.of()),
               projectilesByMap.getOrDefault(mapId, List.of()),
               groundItemsByMap.getOrDefault(mapId, List.of()),
+              propsByMap.getOrDefault(mapId, List.of()),
               eventsByMap.getOrDefault(mapId, List.of())
           ));
     }

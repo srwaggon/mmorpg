@@ -4,6 +4,7 @@ import com.github.srwaggon.mmorpg.actor.ActorSpawn;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.WorldCoordinate;
 import com.github.srwaggon.mmorpg.world.map.tile.Tile;
+import com.github.srwaggon.mmorpg.world.prop.Prop;
 
 import org.jspecify.annotations.NonNull;
 
@@ -12,6 +13,7 @@ import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -27,6 +29,7 @@ public class TileMap {
   private final Map<CardinalDirection, String> neighbors = new EnumMap<>(CardinalDirection.class);
   private long lastPlayerActivityMs = System.currentTimeMillis();
   private final List<ActorSpawn> spawns = new ArrayList<>();
+  private final List<Prop> props = new ArrayList<>();
 
   public TileMap(String id, Tile[][] tiles) {
     this.id = id;
@@ -172,5 +175,30 @@ public class TileMap {
     List<ActorSpawn> replaced = removeSpawnsAt(newSpawn.tileX(), newSpawn.tileY());
     spawns.add(newSpawn);
     return replaced;
+  }
+
+  public List<Prop> props() {
+    return List.copyOf(props);
+  }
+
+  public void setProps(List<Prop> props) {
+    this.props.clear();
+    if (props != null) {
+      this.props.addAll(props);
+    }
+  }
+
+  public void addProp(Prop prop) {
+    props.add(Objects.requireNonNull(prop));
+  }
+
+  public Optional<Prop> findPropById(String objectId) {
+    return props.stream()
+        .filter(object -> object.id().equals(objectId))
+        .findFirst();
+  }
+
+  public boolean removePropById(String objectId) {
+    return props.removeIf(object -> object.id().equals(objectId));
   }
 }

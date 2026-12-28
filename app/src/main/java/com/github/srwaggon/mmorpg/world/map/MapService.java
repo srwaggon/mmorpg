@@ -5,6 +5,8 @@ import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.WarpData;
 import com.github.srwaggon.mmorpg.world.map.tile.TileGridCodec;
 import com.github.srwaggon.mmorpg.world.map.tile.TileGridCodec.EncodedTileGrid;
+import com.github.srwaggon.mmorpg.world.prop.Prop;
+import com.github.srwaggon.mmorpg.world.prop.PropPlacement;
 
 import java.util.List;
 import java.util.Map;
@@ -24,6 +26,10 @@ public class MapService {
 
     List<WarpData> warps = WarpData.extractWarps(tileMap.tiles());
 
+    List<PropPlacement> propPlacements = tileMap.props().stream()
+        .map(Prop::toPlacement)
+        .toList();
+
     TileMapRecord tileMapRecord = new TileMapRecord(
         tileMap.id,
         TileMap.TILE_SIZE,
@@ -34,7 +40,8 @@ public class MapService {
         null,
         List.copyOf(tileMap.spawns()),
         null,
-        warps.isEmpty() ? null : warps
+        warps.isEmpty() ? null : warps,
+        propPlacements.isEmpty() ? null : propPlacements
     );
 
     tileMapRepository.save(tileMapRecord);

@@ -38,6 +38,7 @@ let playerActorId = null;
 let currentMap = null;
 let pendingMap = null;
 let groundItems = [];
+let props = [];
 
 let inventoryDrawer;
 
@@ -67,6 +68,7 @@ const network = new GameNetwork(
         if (!currentMap) {
           currentMap = mapData;
           groundItems = [];
+          props = [];
           interpolator.clear();
         } else {
           pendingMap = mapData;
@@ -81,6 +83,8 @@ const network = new GameNetwork(
         const incomingActors = stateMessage.actors || [];
         const incomingProjectiles = stateMessage.projectiles || [];
         groundItems = stateMessage.groundItems || [];
+        props = Array.isArray(stateMessage.props) ? stateMessage.props : [];
+
         const incomingEvents = stateMessage.events || [];
 
         if (pendingMap && stateMessage.mapId === pendingMap.mapId) {
@@ -219,6 +223,7 @@ function renderFrame(nowMs) {
         effects,
         groundItems,
         projectiles,
+        props,
         currentMap,
         nowMs,
         playerActorId,

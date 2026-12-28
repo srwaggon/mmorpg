@@ -72,6 +72,7 @@ import com.github.srwaggon.mmorpg.world.map.MapUnloader;
 import com.github.srwaggon.mmorpg.world.map.TileMapRecord;
 import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
 import com.github.srwaggon.mmorpg.world.map.tile.TileTemplate;
+import com.github.srwaggon.mmorpg.world.prop.PropRegistry;
 
 import java.nio.file.Path;
 import java.time.Clock;
@@ -184,7 +185,8 @@ public class Main {
     GameWebSocketHandler gameWebSocketHandler = new GameWebSocketHandler(gameState, playerSessionManager, packetCodec, actorRepository);
     Broadcaster broadcaster = gameWebSocketHandler;
 
-    MapLoader mapLoader = new MapLoader(actorRepository, tileMapRepository, tilePalette, actorFactory, worldAtlas);
+    PropRegistry propRegistry = new PropRegistry(List.of());
+    MapLoader mapLoader = new MapLoader(actorRepository, tileMapRepository, tilePalette, actorFactory, worldAtlas, propRegistry);
     gameState.setMapFaultHandler(mapId -> mapLoader.loadMap(gameState, mapId));
 
     MapUnloader mapUnloader = new MapUnloader(60_000L);

@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.actor.ActorRecord;
 import com.github.srwaggon.mmorpg.actor.ActorSpawn;
-import com.github.srwaggon.mmorpg.actor.SpriteAnchor;
+import com.github.srwaggon.mmorpg.world.SpriteAnchor;
 import com.github.srwaggon.mmorpg.item.ItemDefinition;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
 import com.github.srwaggon.mmorpg.item.equipment.WeaponProfile;
@@ -15,6 +15,8 @@ import com.github.srwaggon.mmorpg.simulation.combat.Projectile;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.WorldCoordinate;
 import com.github.srwaggon.mmorpg.world.map.tile.Tile;
+import com.github.srwaggon.mmorpg.world.prop.Prop;
+import com.github.srwaggon.mmorpg.world.prop.PropDefinition;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -279,6 +281,47 @@ public sealed interface Packet {
       List<ActorSpawn> spawns
   ) implements Packet {}
 
+  record PropStatePacket(
+      String id,
+      String definitionId,
+      String displayName,
+      String spriteId,
+      int x,
+      int y,
+      int renderWidth,
+      int renderHeight,
+      SpriteAnchor spriteAnchor,
+      @Nullable CollisionBoxPacket collisionBox
+  ) {
+    public record CollisionBoxPacket(int x, int y, int width, int height) {}
+
+    public static PropStatePacket from(Prop prop) {
+      PropDefinition definition = prop.definition();
+      CollisionBoxPacket collisionBox = prop.walkingCollisionBounds()
+          .map(bounds -> new CollisionBoxPacket(
+              Math.round(bounds.x()),
+              Math.round(bounds.y()),
+              Math.round(bounds.width()),
+              Math.round(bounds.height())
+          ))
+          .orElse(null);
+
+      return new PropStatePacket(
+          prop.id(),
+          definition.id(),
+          definition.displayName(),
+          prop.activeSpriteId(),
+          Math.round(prop.x()),
+          Math.round(prop.y()),
+          definition.renderWidth(),
+          definition.renderHeight(),
+          definition.anchor(),
+          collisionBox
+      );
+    }
+  }
+
+
   record WelcomePacket(
       String id,
       List<ActorRecordSummaryPacket> actorTemplates
@@ -289,6 +332,7 @@ public sealed interface Packet {
       List<ActorStatePacket> actors,
       List<ProjectileStatePacket> projectiles,
       List<GroundItemStatePacket> groundItems,
+      List<PropStatePacket> props,
       List<GameEvent> events
   ) implements Packet {}
 
