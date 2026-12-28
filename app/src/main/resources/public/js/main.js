@@ -6,6 +6,7 @@ import {EditorState} from "./editor/editorState.js";
 import {GameNetwork} from "./core/network.js";
 import {InputController} from "./core/input.js";
 import {InventoryDrawer} from "./inventory/inventoryDrawer.js";
+import {ItemTooltip} from "./inventory/itemTooltip.js";
 import {MapEditor} from "./editor/mapEditor.js";
 import {PresetStorage} from "./editor/presetStorage.js";
 import {SpritePaletteDrawer} from "./editor/spritePaletteDrawer.js";
@@ -32,6 +33,7 @@ const chat = new ChatController({
 });
 
 let inventoryDrawer;
+const tooltip = new ItemTooltip();
 
 const savedName = localStorage.getItem(STORAGE_KEY_PLAYER_NAME);
 if (savedName) {
@@ -104,6 +106,7 @@ const containerDrawer = new ContainerDrawer(sprites, {
   onTransferItem: (propId, direction, fromSlotIndex, toSlotIndex = null, quantity = null) => {
     network.sendTransferContainerItem(propId, direction, fromSlotIndex, toSlotIndex, quantity);
   },
+  tooltip,
 });
 
 inventoryDrawer = new InventoryDrawer(sprites, {
@@ -136,6 +139,7 @@ inventoryDrawer = new InventoryDrawer(sprites, {
       network.sendUseItem(inventorySlotIndex);
     }
   },
+  tooltip
 });
 
 canvas.addEventListener("dragover", (event) => {

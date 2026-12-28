@@ -15,6 +15,7 @@ export class ContainerDrawer {
     consumeDraggedPlayerSlot,
     onTransferItem,
     onCloseSession,
+    tooltip
   }) {
     ensureContainerStylesheetLoaded();
 
@@ -23,6 +24,7 @@ export class ContainerDrawer {
     this.consumeDraggedPlayerSlot = consumeDraggedPlayerSlot;
     this.onTransferItem = onTransferItem;
     this.onCloseSession = onCloseSession;
+    this.tooltip = tooltip;
 
     this.propId = null;
     this.displayName = "Container";
@@ -73,6 +75,7 @@ export class ContainerDrawer {
     if (notifyServer) {
       this.onCloseSession?.();
     }
+    this.tooltip?.hide();
   }
 
   renderAnimations(nowMs) {
@@ -94,6 +97,7 @@ export class ContainerDrawer {
       const slotItem = this.slotsByIndex.get(index) ?? null;
       this.grid.appendChild(this.#createSlotCell(slotItem, index));
     }
+    this.tooltip?.hide();
   }
 
   #buildDom() {
@@ -201,7 +205,16 @@ export class ContainerDrawer {
 
     cell.classList.add("has-item");
     cell.draggable = true;
-    cell.title = item.quantity > 1 ? `${item.displayName} (x${item.quantity})` : item.displayName;
+
+    cell.addEventListener("mouseenter", () => {
+      this.tooltip?.show(cell, item, {
+        actionHint: "Right-click to take • Drag to backpack",
+      });
+    });
+
+    cell.addEventListener("mouseleave", () => {
+      this.tooltip?.hide();
+    });
 
     cell.addEventListener("dragstart", (event) => {
       this.draggedContainerSlotIndex = slotIndex;
@@ -210,6 +223,7 @@ export class ContainerDrawer {
         event.dataTransfer.effectAllowed = "copyMove";
         event.dataTransfer.setData("text/plain", String(slotIndex));
       }
+      this.tooltip?.hide();
     });
 
     cell.addEventListener("dragend", () => {

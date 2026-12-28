@@ -28,6 +28,7 @@ export class InventoryDrawer {
     onReceiveFromContainer = () => {},
     onUnequipSlot,
     onUseOrEquipSlot,
+    tooltip,
   }) {
     ensureStylesheetLoaded();
 
@@ -40,6 +41,7 @@ export class InventoryDrawer {
     this.onMoveSlot = onMoveSlot;
     this.onReceiveFromContainer = onReceiveFromContainer;
     this.onUseOrEquipSlot = onUseOrEquipSlot;
+    this.tooltip = tooltip;
 
     this.enabled = false;
     this.capacity = 20;
@@ -135,9 +137,6 @@ export class InventoryDrawer {
     this.bagGrid = document.createElement("div");
     this.bagGrid.className = "inventory-bag-grid";
 
-    this.floatingTooltip = document.createElement("div");
-    this.floatingTooltip.className = "inventory-floating-tooltip";
-
     const hint = document.createElement("div");
     hint.className = "inventory-hint";
     hint.textContent = "LMB: Equip/Use | Drag: Move or Drop";
@@ -150,7 +149,7 @@ export class InventoryDrawer {
         this.bagGrid,
         hint
     );
-    document.body.append(this.floatingTooltip);
+
     const mountTarget = document.getElementById("rightDock") ?? document.body;
     mountTarget.appendChild(this.container);
   }
@@ -333,39 +332,7 @@ export class InventoryDrawer {
   }
 
   #showTooltipForSlot(cell, item, isEquippedSlot) {
-    this.floatingTooltip.innerHTML = "";
-
-    const title = document.createElement("div");
-    title.className = "inventory-tooltip-title";
-    title.textContent =
-        item.quantity > 1 ? `${item.displayName} (x${item.quantity})` : item.displayName;
-
-    const meta = document.createElement("div");
-    meta.className = "inventory-tooltip-meta";
-    const slotText = item.equipmentSlot ? ` • ${item.equipmentSlot}` : "";
-    meta.textContent = `${item.type}${slotText}`;
-
-    this.floatingTooltip.append(title, meta);
-
-    if (item.weaponProfile) {
-      const stats = document.createElement("div");
-      stats.className = "inventory-tooltip-stats";
-      const {baseDamage, damageType, range, cooldownMs, specificSkillId} = item.weaponProfile;
-      const cooldownSeconds = (cooldownMs / 1000).toFixed(2);
-      stats.textContent = `${baseDamage} ${damageType} • ${cooldownSeconds}s • Range ${range}px`;
-      this.floatingTooltip.appendChild(stats);
-
-      if (specificSkillId) {
-        const skillLine = document.createElement("div");
-        skillLine.className = "inventory-tooltip-meta";
-        skillLine.textContent = `Skill: ${specificSkillId}`;
-        this.floatingTooltip.appendChild(skillLine);
-      }
-    }
-
-    const actionHint = document.createElement("div");
-    actionHint.className = "inventory-tooltip-action";
-    actionHint.textContent = isEquippedSlot
+    const actionHint = isEquippedSlot
         ? "Right-click to unequip"
         : item.equipped
             ? "Click to unequip • Drag outside or Right-click to drop"
@@ -375,33 +342,11 @@ export class InventoryDrawer {
                     ? "Click to use • Drag outside or Right-click to drop"
                     : "Drag outside or Right-click to drop";
 
-    this.floatingTooltip.appendChild(actionHint);
-
-    this.floatingTooltip.classList.add("is-visible");
-    this.#positionTooltipNearCell(cell);
-  }
-
-  #positionTooltipNearCell(cell) {
-    const slotRect = cell.getBoundingClientRect();
-    const tooltipRect = this.floatingTooltip.getBoundingClientRect();
-    const margin = 8;
-
-    let left = slotRect.left - tooltipRect.width - margin;
-    if (left < margin) {
-      left = Math.min(window.innerWidth - tooltipRect.width - margin, slotRect.right + margin);
-    }
-
-    const top = Math.max(
-        margin,
-        Math.min(slotRect.top, window.innerHeight - tooltipRect.height - margin)
-    );
-
-    this.floatingTooltip.style.left = `${Math.round(left)}px`;
-    this.floatingTooltip.style.top = `${Math.round(top)}px`;
+    this.tooltip?.show(cell, item, {actionHint});
   }
 
   #hideTooltip() {
-    this.floatingTooltip.classList.remove("is-visible");
+    this.tooltip?.hide();
   }
 
   isDraggingItem() {
