@@ -2,6 +2,7 @@ package com.github.srwaggon.mmorpg.world.map;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.world.GameState;
+import com.github.srwaggon.mmorpg.world.prop.persistence.PropContainerPersistenceService;
 
 import java.util.List;
 import java.util.Set;
@@ -9,9 +10,15 @@ import java.util.stream.Collectors;
 
 public class MapUnloader {
 
+  private final PropContainerPersistenceService propContainerPersistenceService;
   private final long idleTimeoutMs;
 
-  public MapUnloader(long idleTimeoutMs) {
+
+  public MapUnloader(
+      PropContainerPersistenceService propContainerPersistenceService,
+      long idleTimeoutMs
+  ) {
+    this.propContainerPersistenceService = propContainerPersistenceService;
     this.idleTimeoutMs = idleTimeoutMs;
   }
 
@@ -32,13 +39,14 @@ public class MapUnloader {
     }
   }
 
-  private static void unloadMap(GameState gameState, String mapId) {
+  private void unloadMap(GameState gameState, String mapId) {
     if (hasPlayersOnMap(gameState, mapId)) {
       return;
     }
 
     gameState.actorsOnMap(mapId).forEach(actor -> gameState.removeActor(actor.getId()));
 
+    gameState.getMap(mapId).ifPresent(propContainerPersistenceService::saveMapContainers);
     gameState.removeMap(mapId);
 
     gameState.projectiles().stream()
@@ -49,7 +57,7 @@ public class MapUnloader {
         .forEach(groundItem -> gameState.removeGroundItem(groundItem.id()));
   }
 
-  private static boolean hasPlayersOnMap(GameState gameState, String mapId) {
+  private boolean hasPlayersOnMap(GameState gameState, String mapId) {
     return gameState.actorsOnMap(mapId).stream().anyMatch(Actor::isPlayerActor);
   }
 }

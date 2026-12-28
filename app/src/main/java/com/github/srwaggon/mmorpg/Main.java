@@ -86,6 +86,8 @@ import com.github.srwaggon.mmorpg.world.prop.interaction.PropYieldDropper;
 import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropContainerInitializer;
 import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropRespawnSystem;
 import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropSessionSystem;
+import com.github.srwaggon.mmorpg.world.prop.persistence.ContainerRecord;
+import com.github.srwaggon.mmorpg.world.prop.persistence.PropContainerPersistenceService;
 
 import java.nio.file.Path;
 import java.time.Clock;
@@ -126,6 +128,8 @@ public class Main {
     ItemRegistry itemRegistry = new ItemRegistry(itemRepository.findAll());
     GroundItemPickupService groundItemPickupService = new GroundItemPickupService();
     InventoryActionService inventoryActionService = new InventoryActionService();
+    EquipmentSerializer equipmentSerializer = new EquipmentSerializer();
+    InventorySerializer inventorySerializer = new InventorySerializer(itemRegistry);
 
     SpriteManifestService spriteManifestService = new SpriteManifestService(objectMapper, config.isDev());
     spriteManifestService.getManifest(false);
@@ -144,8 +148,10 @@ public class Main {
     PropHarvestHandler harvestHandler = new PropHarvestHandler(toolEvaluator, yieldDropper);
     PropSessionService propSessionService = new PropSessionService(gameState);
     PropInteractionService propInteractionService = new PropInteractionService(propInteractionConstraintEvaluator, chatService, harvestHandler, propDestructibleHandler, propSessionService);
-    PropContainerService propContainerService = new PropContainerService(propInteractionConstraintEvaluator, propSessionService);
-    PropContainerInitializer propContainerInitializer = new PropContainerInitializer(itemRegistry);
+    JsonRepository<ContainerRecord, String> containerRepository = new JsonRepository<>(objectMapper, dataDirectory, ContainerRecord.class, ContainerRecord::propId);
+    PropContainerPersistenceService propContainerPersistenceService = new PropContainerPersistenceService(containerRepository, inventorySerializer);
+    PropContainerService propContainerService = new PropContainerService(propInteractionConstraintEvaluator, propSessionService, propContainerPersistenceService);
+    PropContainerInitializer propContainerInitializer = new PropContainerInitializer(itemRegistry, propContainerPersistenceService);
 
     LootDropSpawner lootDropSpawner = new LootDropSpawner(itemRegistry);
     AttackCooldownResolver attackCooldownResolver = new AttackCooldownResolver();
@@ -176,7 +182,7 @@ public class Main {
     WorldAtlas worldAtlas = new WorldAtlas();
     worldAtlas.indexAll(tileMapRepository);
 
-    MapEditorService mapEditorService = new MapEditorService(mapService, actorRepository, actorFactory, propRegistry, propContainerInitializer);
+    MapEditorService mapEditorService = new MapEditorService(mapService, actorRepository, actorFactory, propRegistry, propContainerInitializer, propContainerPersistenceService);
     MapGenerator mapGenerator = new MapGenerator(mapService, tileMapRepository, worldAtlas);
     MapTransitionSystem mapTransitionSystem = new MapTransitionSystem(mapGenerator);
     TeleportService teleportService = new TeleportService(mapGenerator, clock);
@@ -197,8 +203,6 @@ public class Main {
     CommandChain commandChain = new CommandChain(registeredCommands, chatService);
 
     JsonRepository<PlayerProfileRecord, String> playerProfileRepository = new JsonRepository<>(objectMapper, dataDirectory, PlayerProfileRecord.class, PlayerProfileRecord::getId);
-    EquipmentSerializer equipmentSerializer = new EquipmentSerializer();
-    InventorySerializer inventorySerializer = new InventorySerializer(itemRegistry);
     PlayerProfileSerializer playerProfileSerializer = new PlayerProfileSerializer(equipmentSerializer, inventorySerializer);
     PlayerService playerService = new PlayerService(playerProfileRepository, playerProfileSerializer);
 
@@ -221,7 +225,7 @@ public class Main {
     MapLoader mapLoader = new MapLoader(actorRepository, tileMapRepository, tilePalette, actorFactory, worldAtlas, propRegistry, propContainerInitializer);
     gameState.setMapFaultHandler(mapId -> mapLoader.loadMap(gameState, mapId));
 
-    MapUnloader mapUnloader = new MapUnloader(60_000L);
+    MapUnloader mapUnloader = new MapUnloader(propContainerPersistenceService, 60_000L);
 
     GameLoop gameLoop = new GameLoop(
         gameState,
@@ -245,7 +249,10 @@ public class Main {
 
     startScheduler(gameLoop, config.tickRateMs());
 
-    Runtime.getRuntime().addShutdownHook(new Thread(() -> playerService.saveAll(gameState)));
+    Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+      playerService.saveAll(gameState);
+      propContainerPersistenceService.saveAll(gameState);
+    }));
   }
 
   private static void startScheduler(GameLoop gameLoop, int tickRateMs) {

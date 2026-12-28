@@ -6,6 +6,7 @@ import com.github.srwaggon.mmorpg.item.stack.ItemStack;
 import com.github.srwaggon.mmorpg.net.Packet.TransferContainerItemInputPacket;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
+import com.github.srwaggon.mmorpg.world.prop.persistence.PropContainerPersistenceService;
 import com.github.srwaggon.mmorpg.world.prop.profile.ContainerProfile;
 
 import java.util.Objects;
@@ -15,13 +16,16 @@ public class PropContainerService {
 
   private final PropInteractionConstraintEvaluator constraintEvaluator;
   private final PropSessionService sessionService;
+  private final PropContainerPersistenceService persistenceService;
 
   public PropContainerService(
       PropInteractionConstraintEvaluator constraintEvaluator,
-      PropSessionService sessionService
+      PropSessionService sessionService,
+      PropContainerPersistenceService persistenceService
   ) {
     this.constraintEvaluator = Objects.requireNonNull(constraintEvaluator);
     this.sessionService = Objects.requireNonNull(sessionService);
+    this.persistenceService = persistenceService;
   }
 
   public void transfer(GameState gameState, Actor actor, TransferContainerItemInputPacket packet) {
@@ -57,6 +61,7 @@ public class PropContainerService {
 
     if (changed) {
       actor.inventoryDirty = true;
+      persistenceService.saveProp(prop);
       sessionService.broadcastContainerSnapshotToViewers(gameState, prop);
     }
   }

@@ -15,6 +15,7 @@ import com.github.srwaggon.mmorpg.world.prop.Prop;
 import com.github.srwaggon.mmorpg.world.prop.PropDefinition;
 import com.github.srwaggon.mmorpg.world.prop.PropRegistry;
 import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropContainerInitializer;
+import com.github.srwaggon.mmorpg.world.prop.persistence.PropContainerPersistenceService;
 
 import org.jspecify.annotations.Nullable;
 
@@ -29,19 +30,22 @@ public class MapEditorService {
   private final ActorFactory actorFactory;
   private final PropRegistry propRegistry;
   private final PropContainerInitializer propContainerInitializer;
+  private final PropContainerPersistenceService propContainerPersistenceService;
 
   public MapEditorService(
       MapService mapService,
       Repository<ActorRecord, String> actorRepository,
       ActorFactory actorFactory,
       PropRegistry propRegistry,
-      PropContainerInitializer propContainerInitializer
+      PropContainerInitializer propContainerInitializer,
+      PropContainerPersistenceService propContainerPersistenceService
   ) {
     this.mapService = mapService;
     this.actorRepository = actorRepository;
     this.actorFactory = actorFactory;
     this.propRegistry = propRegistry;
     this.propContainerInitializer = propContainerInitializer;
+    this.propContainerPersistenceService = propContainerPersistenceService;
   }
 
   public Optional<Tile> setTileProperties(
@@ -206,10 +210,8 @@ public class MapEditorService {
     boolean removed = tileMap.removePropById(propId.trim());
     if (removed) {
       mapService.save(tileMap);
+      propContainerPersistenceService.deleteSavedState(propId.trim());
     }
     return removed;
   }
-
-
-
 }
