@@ -1,14 +1,17 @@
 {
   "sheets": {
+    "slime_blue": "assets/sheets/characters/slime_blue.png",
+    "girl": "assets/sheets/characters/girl.png",
+    "rabbit": "assets/sheets/characters/rabbit.png",
+
+    "arrow": "assets/sheets/items/weapons/arrow.png",
+    "shield": "assets/sheets/items/armor/shields/shield.png",
+
     "dirt":  "assets/sheets/tiles/dirt.png",
     "grass":  "assets/sheets/tiles/grass.png",
     "stone":  "assets/sheets/tiles/stone.png",
     "water":  "assets/sheets/tiles/water.png",
-    "water-animated":  "assets/sheets/tiles/water-animated.png",
-    "slime_blue": "assets/sheets/characters/slime_blue.png",
-    "girl": "assets/sheets/characters/girl.png",
-    "rabbit": "assets/sheets/characters/rabbit.png",
-    "arrow": "assets/sheets/items/weapons/arrow.png"
+    "water-animated":  "assets/sheets/tiles/water-animated.png"
   },
   "sprites": {
 
@@ -71,6 +74,19 @@
         { "x": 0,  "y": 0, "width": 16, "height": 16 },
         { "x": 16, "y": 0, "width": 16, "height": 16 }
       ]
+    },
+
+    "shield": {
+      "sheet": "shield",
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 16,
+      "directionalGrid": {
+        "directions": ["DOWN", "UP", "LEFT", "RIGHT"],
+        "walkColumns": 1,
+        "idleColumn": 0
+      }
     }
   }
 }

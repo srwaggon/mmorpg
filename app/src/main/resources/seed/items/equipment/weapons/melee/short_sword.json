@@ -9,7 +9,7 @@
     "damageType": "PHYSICAL",
     "baseDamage": 3,
     "range": 16.0,
-    "cooldownMilliseconds": 1.5,
+    "cooldownMilliseconds": 1500,
     "broadSkillId": "MELEE",
     "specificSkillId": "SWORDS"
   }

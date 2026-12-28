@@ -85,6 +85,7 @@ public sealed interface Packet {
       int width,
       int height,
       String spriteId,
+      @Nullable String shieldSpriteId,
       int renderWidth,
       int renderHeight,
       SpriteAnchor spriteAnchor,
@@ -97,6 +98,7 @@ public sealed interface Packet {
       boolean isBlocking
   ) implements Packet {
     public static ActorStatePacket from(Actor actor) {
+
       return new ActorStatePacket(
           actor.id,
           actor.name,
@@ -107,6 +109,7 @@ public sealed interface Packet {
           Math.round(actor.width),
           Math.round(actor.height),
           actor.spriteId,
+          actor.resolveBlockingSpriteId(),
           Math.round(actor.renderWidth),
           Math.round(actor.renderHeight),
           actor.spriteAnchor,
@@ -119,6 +122,7 @@ public sealed interface Packet {
           actor.isBlocking()
       );
     }
+
   }
 
   record ActorRecordSummaryPacket(

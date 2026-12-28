@@ -2,7 +2,7 @@
   "id": "wooden_buckler",
   "displayName": "Wooden Buckler",
   "type": "ARMOR",
-  "spriteId": "wooden_buckler",
+  "spriteId": "shield",
   "maximumStackSize": 1,
   "equipmentSlot": "HAND_OFF",
   "weaponProfile": null,

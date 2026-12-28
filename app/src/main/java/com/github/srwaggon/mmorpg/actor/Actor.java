@@ -2,11 +2,14 @@ package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.actor.controller.ActorController;
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
+import com.github.srwaggon.mmorpg.item.ItemDefinition;
 import com.github.srwaggon.mmorpg.item.equipment.BlockProfile;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentLoadout;
+import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
 import com.github.srwaggon.mmorpg.item.equipment.InPlaceEquipmentLoadout;
 import com.github.srwaggon.mmorpg.item.inventory.Inventory;
 import com.github.srwaggon.mmorpg.item.loot.LootTable;
+import com.github.srwaggon.mmorpg.item.stack.ItemStack;
 import com.github.srwaggon.mmorpg.simulation.combat.DamageType;
 import com.github.srwaggon.mmorpg.simulation.combat.ThreatTable;
 import com.github.srwaggon.mmorpg.simulation.movement.MovementStyle;
@@ -14,7 +17,11 @@ import com.github.srwaggon.mmorpg.simulation.movement.collision.SizedMovable;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
 
+import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+
 import java.util.Map;
+import java.util.Optional;
 
 public class Actor implements SizedMovable {
 
@@ -640,6 +647,23 @@ public class Actor implements SizedMovable {
   public Actor withSpriteAnchor(SpriteAnchor spriteAnchor) {
     this.spriteAnchor = spriteAnchor;
     return this;
+  }
+
+  @Nullable
+  public String resolveBlockingSpriteId() {
+    return isBlocking()
+        ? resolveBlockingSpriteId(EquipmentSlot.HAND_MAIN)
+        .or(() -> resolveBlockingSpriteId(EquipmentSlot.HAND_OFF))
+        .orElse(null)
+        : null;
+  }
+
+  private @NonNull Optional<String> resolveBlockingSpriteId(EquipmentSlot slot) {
+    return getEquipment()
+        .itemInSlot(slot)
+        .map(ItemStack::item)
+        .filter(item -> item.blockProfile() != null)
+        .map(ItemDefinition::spriteId);
   }
 
 }

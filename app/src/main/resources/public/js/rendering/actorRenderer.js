@@ -17,7 +17,14 @@ export class ActorRenderer {
       this.#drawTargetRing(footBounds, ringColor);
     }
 
-    const {drewSprite, bounds} = this.sprites.drawAnchored(context, actor.spriteId, {
+    const bounds = this.#computeSpriteBounds(actor);
+    actorBoundsById.set(actor.id, bounds);
+
+    if (actor.facing === "UP") {
+      this.#drawShieldIndicator(actor, bounds, nowMs);
+    }
+
+    const {drewSprite} = this.sprites.drawAnchored(context, actor.spriteId, {
       nowMs,
       facing: actor.facing,
       isMoving: actor.isMoving,
@@ -29,7 +36,6 @@ export class ActorRenderer {
       renderHeight: actor.renderHeight,
       anchor: actor.anchor,
     });
-    actorBoundsById.set(actor.id, bounds);
 
     if (!drewSprite) {
       context.fillStyle = actor.color;
@@ -42,7 +48,10 @@ export class ActorRenderer {
       }
     }
 
-    this.#drawShieldIndicator(actor, bounds);
+    if (actor.facing !== "UP") {
+      this.#drawShieldIndicator(actor, bounds, nowMs);
+    }
+
     this.#drawHealthBar(bounds.x, bounds.y, bounds.width, actor.hitPoints, actor.hitPointsMaximum);
     this.#drawName(actor.factions, actor.name, actor.x, bounds.y);
 
@@ -53,6 +62,18 @@ export class ActorRenderer {
     }
 
     context.restore();
+  }
+
+  #computeSpriteBounds(actor) {
+    const drawWidth = (actor.renderWidth && actor.renderWidth > 0) ? actor.renderWidth
+        : actor.width;
+    const drawHeight = (actor.renderHeight && actor.renderHeight > 0) ? actor.renderHeight
+        : actor.height;
+    const drawX = actor.x + (actor.width - drawWidth) / 2;
+    const drawY = actor.anchor === "BOTTOM_CENTER"
+        ? (actor.y + actor.height) - drawHeight
+        : actor.y + (actor.height - drawHeight) / 2;
+    return {x: drawX, y: drawY, width: drawWidth, height: drawHeight};
   }
 
   #computeFootBounds(actor) {
@@ -93,10 +114,46 @@ export class ActorRenderer {
     context.restore();
   }
 
-  #drawShieldIndicator(actor, bounds) {
+  #computeShieldBounds(actor, actorBounds) {
+    const directionalOffsets = {
+      DOWN:  {xFactor: 0,       yFactor: 0.125},
+      UP:    {xFactor: 0,       yFactor: -0.1875},
+      LEFT:  {xFactor: -0.375,  yFactor: 0.0625},
+      RIGHT: {xFactor: 0.375,   yFactor: 0.0625},
+    };
+
+    const offset = directionalOffsets[actor.facing] ?? {xFactor: 0, yFactor: 0};
+    return {
+      x: Math.round(actorBounds.x + actorBounds.width * offset.xFactor),
+      y: Math.round(actorBounds.y + actorBounds.height * offset.yFactor),
+      width: actorBounds.width,
+      height: actorBounds.height,
+    };
+  }
+
+  #drawShieldIndicator(actor, bounds, nowMs) {
     if (!actor.isBlocking) {
       return;
     }
+
+    const shieldBounds = this.#computeShieldBounds(actor, bounds);
+    const drewSprite = actor.shieldSpriteId
+        ? this.sprites.draw(
+            this.context,
+            actor.shieldSpriteId,
+            shieldBounds.x,
+            shieldBounds.y,
+            shieldBounds.width,
+            shieldBounds.height,
+            {nowMs, facing: actor.facing, isMoving: actor.isMoving}
+        )
+        : false;
+
+
+    if (drewSprite) {
+      return;
+    }
+
     const {context} = this;
     const centerX = bounds.x + bounds.width / 2;
     const centerY = bounds.y + bounds.height / 2;
@@ -157,7 +214,7 @@ export class ActorRenderer {
       UP: [0, -offsetDistanceY]
     };
 
-    const [offsetX, offsetY] = offsets[actor.facing] || [0,0];
+    const [offsetX, offsetY] = offsets[actor.facing] || [0, 0];
     context.fillStyle = "#ffffff";
     context.fillRect(centerX + offsetX - 3, centerY + offsetY - 3, 6, 6);
   }
