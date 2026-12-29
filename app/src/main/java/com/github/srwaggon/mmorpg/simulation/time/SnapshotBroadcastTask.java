@@ -20,6 +20,7 @@ import com.github.srwaggon.mmorpg.net.Packet.WorldStatePacket;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
+import com.github.srwaggon.mmorpg.world.prop.PropDefinitionsUpdatedEvent;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropSessionEvent;
 import com.github.srwaggon.mmorpg.world.prop.profile.ContainerProfile;
 
@@ -29,6 +30,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+
+import static com.github.srwaggon.mmorpg.net.Packet.PropDefinitionsUpdatedPacket;
 
 public class SnapshotBroadcastTask implements TickTask {
 
@@ -66,6 +69,16 @@ public class SnapshotBroadcastTask implements TickTask {
     for (PropSessionEvent sessionEvent : gameState.drainPropSessionEvents()) {
       flushPropSessionEvent(sessionEvent);
     }
+
+    for (PropDefinitionsUpdatedEvent event : gameState.drainPropDefinitionEvents()) {
+      PropDefinitionsUpdatedPacket packet = new PropDefinitionsUpdatedPacket(event.definitions());
+      for (Actor actor : gameState.actors()) {
+        if (actor.isPlayerActor()) {
+          broadcaster.sendPacket(actor.id, packet);
+        }
+      }
+    }
+
 
     flushDirtyInventories(gameState);
   }

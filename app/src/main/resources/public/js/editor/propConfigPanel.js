@@ -1,9 +1,11 @@
 import {TOOL_MODES} from "./tileBrush.js";
 
 export class PropConfigPanel {
-  constructor(spriteRegistry, editorState) {
+  constructor(spriteRegistry, editorState, {onCreateDefinition, onEditDefinition} = {}) {
     this.sprites = spriteRegistry;
     this.state = editorState;
+    this.onCreateDefinition = onCreateDefinition;
+    this.onEditDefinition = onEditDefinition;
     this.previewSpriteId = null;
 
     this.root = document.createElement("div");
@@ -20,7 +22,33 @@ export class PropConfigPanel {
   #buildDom() {
     const header = document.createElement("div");
     header.className = "sprite-palette-header";
-    header.textContent = "PROP PLACEMENT";
+
+    const title = document.createElement("span");
+    title.textContent = "PROP PLACEMENT";
+
+    const actions = document.createElement("div");
+    actions.style.display = "flex";
+    actions.style.gap = "6px";
+
+    const newBtn = document.createElement("button");
+    newBtn.type = "button";
+    newBtn.className = "sprite-palette-link-btn";
+    newBtn.textContent = "+ New";
+    newBtn.addEventListener("click", () => this.onCreateDefinition?.());
+
+    this.editBtn = document.createElement("button");
+    this.editBtn.type = "button";
+    this.editBtn.className = "sprite-palette-link-btn";
+    this.editBtn.textContent = "Edit";
+    this.editBtn.addEventListener("click", () => {
+      const selected = this.#getSelectedDefinition();
+      if (selected) {
+        this.onEditDefinition?.(selected);
+      }
+    });
+
+    actions.append(newBtn, this.editBtn);
+    header.append(title, actions);
 
     const selectRow = document.createElement("div");
     selectRow.className = "sprite-palette-active-summary";
@@ -77,18 +105,21 @@ export class PropConfigPanel {
     this.root.append(header, selectRow, textField, snapRow, hint);
   }
 
+  #getSelectedDefinition() {
+    const selectedId = this.state.propSelection.definitionId;
+    return (this.state.propDefinitions ?? []).find((def) => def.id === selectedId) ?? null;
+  }
+
   #syncFromState(state) {
     this.root.hidden = state.toolMode !== TOOL_MODES.PROP;
 
     const definitions = state.propDefinitions ?? [];
-    if (this.definitionSelect.options.length !== definitions.length) {
-      this.definitionSelect.innerHTML = "";
-      for (const def of definitions) {
-        const option = document.createElement("option");
-        option.value = def.id;
-        option.textContent = `${def.displayName} (${def.id})`;
-        this.definitionSelect.appendChild(option);
-      }
+    this.definitionSelect.innerHTML = "";
+    for (const def of definitions) {
+      const option = document.createElement("option");
+      option.value = def.id;
+      option.textContent = `${def.displayName} (${def.id})`;
+      this.definitionSelect.appendChild(option);
     }
 
     const selectedId = state.propSelection.definitionId;
@@ -96,7 +127,8 @@ export class PropConfigPanel {
     this.customTextInput.value = state.propSelection.customText ?? "";
     this.snapCheckbox.checked = Boolean(state.propSelection.snapToGrid);
 
-    const selectedDef = definitions.find((def) => def.id === selectedId) ?? null;
+    const selectedDef = this.#getSelectedDefinition();
+    this.editBtn.disabled = !selectedDef;
     this.previewSpriteId = selectedDef?.spriteId ?? null;
     if (this.previewSpriteId) {
       this.sprites.renderThumbnail(this.previewCanvas, this.previewSpriteId, {

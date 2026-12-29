@@ -9,6 +9,7 @@ import {InventoryDrawer} from "./inventory/inventoryDrawer.js";
 import {ItemTooltip} from "./inventory/itemTooltip.js";
 import {MapEditor} from "./editor/mapEditor.js";
 import {PresetStorage} from "./editor/presetStorage.js";
+import {PropDefinitionModal} from "./editor/propDefinitionModal.js";
 import {SpritePaletteDrawer} from "./editor/spritePaletteDrawer.js";
 import {SpriteRegistry} from "./rendering/spriteRegistry.js";
 import {WorldState} from "./core/worldState.js";
@@ -32,9 +33,6 @@ const chat = new ChatController({
   isJoined: () => worldState.isJoined, onSendChat: (rawText) => network.sendChat(rawText)
 });
 
-let inventoryDrawer;
-const tooltip = new ItemTooltip();
-
 const savedName = localStorage.getItem(STORAGE_KEY_PLAYER_NAME);
 if (savedName) {
   playerNameInput.value = savedName;
@@ -53,6 +51,13 @@ const network = new GameNetwork({
       inventoryDrawer.toggle();
     }
   },
+  onInventoryState: (inventoryPacket) => inventoryDrawer.setState(inventoryPacket),
+  onJoinError: (message) => {
+    loginError.textContent = message.reason;
+  },
+  onMapData: (mapData) => worldState.ingestMapData(mapData),
+  onPropDefinitionsUpdated: (msg) => editorState.setPropDefinitions(msg.propDefinitions),
+  onState: (stateMessage) => worldState.ingestState(stateMessage, performance.now()),
   onStationState: (stationPacket) => {
     if (stationPacket.propId && stationPacket.displayName) {
       chat.appendMessage({
@@ -63,12 +68,6 @@ const network = new GameNetwork({
       });
     }
   },
-  onInventoryState: (inventoryPacket) => inventoryDrawer.setState(inventoryPacket),
-  onJoinError: (message) => {
-    loginError.textContent = message.reason;
-  },
-  onMapData: (mapData) => worldState.ingestMapData(mapData),
-  onState: (stateMessage) => worldState.ingestState(stateMessage, performance.now()),
   onWelcome: (welcomeMessage) => {
     worldState.setPlayerActorId(welcomeMessage.id);
     editorState.setActorTemplates(welcomeMessage.actorTemplates);
@@ -97,7 +96,24 @@ const editor = new MapEditor(canvas, editorState, {
   screenToWorld: (screenX, screenY) => camera.screenToWorld(screenX, screenY),
 });
 
-const paletteDrawer = new SpritePaletteDrawer(sprites, editorState, presetStorage);
+const propDefinitionModal = new PropDefinitionModal(sprites, editorState, {
+  onSaveDefinition: (definition) => network.sendSavePropDefinition(definition),
+});
+
+
+const paletteDrawer = new SpritePaletteDrawer(
+    sprites,
+    editorState,
+    presetStorage,
+    {
+      onCreatePropDefinition: () => propDefinitionModal.open(),
+      onEditPropDefinition: (def) => propDefinitionModal.open(def)
+    }
+);
+
+const tooltip = new ItemTooltip();
+
+let inventoryDrawer;
 
 const containerDrawer = new ContainerDrawer(sprites, {
   getDraggedPlayerSlot: () => inventoryDrawer?.getDraggedSlot() ?? null,

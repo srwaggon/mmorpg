@@ -2,6 +2,7 @@ package com.github.srwaggon.mmorpg.actor.controller.packet;
 
 import com.github.srwaggon.mmorpg.net.Packet;
 import com.github.srwaggon.mmorpg.world.map.MapEditorService;
+import com.github.srwaggon.mmorpg.world.prop.PropDefinitionEditorService;
 
 import static com.github.srwaggon.mmorpg.net.Packet.SetTilePropertyInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.SetTileSpawnInputPacket;
@@ -13,8 +14,8 @@ public final class MapEditorPacketHandlers {
 
   public static void registerAll(
       PacketDispatcher.Builder builder,
-      MapEditorService mapEditorService
-  ) {
+      MapEditorService mapEditorService,
+      PropDefinitionEditorService propDefinitionEditorService) {
     builder
         .register(SetTilePropertyInputPacket.class, invocation -> {
           mapEditorService.setTileProperties(
@@ -73,6 +74,13 @@ public final class MapEditorPacketHandlers {
                 )
             )
         )
+        .register(Packet.SavePropDefinitionInputPacket.class, invocation ->
+            propDefinitionEditorService.saveDefinition(
+                invocation.gameState(),
+                invocation.packet().definition()
+            )
+        )
+
 
 
     ;

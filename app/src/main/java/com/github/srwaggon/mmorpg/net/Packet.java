@@ -65,6 +65,7 @@ import static com.github.srwaggon.mmorpg.net.Packet.WorldStatePacket;
     @JsonSubTypes.Type(value = InventoryStatePacket.class, name = "INVENTORY_STATE"),
     @JsonSubTypes.Type(value = JoinErrorPacket.class, name = "JOIN_ERROR"),
     @JsonSubTypes.Type(value = MapDataPacket.class, name = "MAP_DATA"),
+    @JsonSubTypes.Type(value = PropDefinitionsUpdatedPacket.class, name = "PROP_DEFINITIONS_UPDATED"),
     @JsonSubTypes.Type(value = StationStatePacket.class, name = "STATION_STATE"),
     @JsonSubTypes.Type(value = WelcomePacket.class, name = "WELCOME"),
     @JsonSubTypes.Type(value = WorldStatePacket.class, name = "STATE"),
@@ -82,6 +83,7 @@ import static com.github.srwaggon.mmorpg.net.Packet.WorldStatePacket;
     @JsonSubTypes.Type(value = PickupItemInputPacket.class, name = "PICKUP_ITEM"),
     @JsonSubTypes.Type(value = PlacePropInputPacket.class, name = "PLACE_PROP"),
     @JsonSubTypes.Type(value = RemovePropInputPacket.class, name = "REMOVE_PROP"),
+    @JsonSubTypes.Type(value = SavePropDefinitionInputPacket.class, name = "SAVE_PROP_DEFINITION"),
     @JsonSubTypes.Type(value = SelectTargetInputPacket.class, name = "SELECT_TARGET"),
     @JsonSubTypes.Type(value = SetTilePropertyInputPacket.class, name = "SET_TILE_PROPERTIES"),
     @JsonSubTypes.Type(value = SetTileSpawnInputPacket.class, name = "SET_TILE_SPAWN"),
@@ -308,6 +310,10 @@ public sealed interface Packet {
     }
   }
 
+  record PropDefinitionsUpdatedPacket(
+      List<PropDefinition> propDefinitions
+  ) implements Packet {}
+
   record PropStatePacket(
       String id,
       String definitionId,
@@ -469,6 +475,10 @@ public sealed interface Packet {
 
   record RemovePropInputPacket(
       String propId
+  ) implements Packet {}
+
+  record SavePropDefinitionInputPacket(
+      PropDefinition definition
   ) implements Packet {}
 
   record SelectTargetInputPacket(String targetActorId) implements Packet {}

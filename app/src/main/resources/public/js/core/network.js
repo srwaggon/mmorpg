@@ -1,13 +1,18 @@
 export class GameNetwork {
   constructor({
     onChatMessage,
-    onContainerClosed = () => {},
-    onContainerState = () => {},
+    onContainerClosed = () => {
+    },
+    onContainerState = () => {
+    },
     onInventoryState,
     onJoinError,
     onMapData,
+    onPropDefinitionsUpdated = () => {
+    },
     onState,
-    onStationState = () => {},
+    onStationState = () => {
+    },
     onWelcome,
   }) {
     const protocol = window.location.protocol === "https" ? "wss" : "ws";
@@ -35,6 +40,9 @@ export class GameNetwork {
         case "MAP_DATA":
           onMapData(message);
           break;
+        case "PROP_DEFINITIONS_UPDATED":
+          onPropDefinitionsUpdated(message);
+          break;
         case "STATE":
           onState(message);
           break;
@@ -47,7 +55,6 @@ export class GameNetwork {
       }
     };
   }
-
 
   sendAttack(direction) {
     this.#send({type: "ATTACK", direction});
@@ -101,6 +108,10 @@ export class GameNetwork {
     this.#send({type: "REMOVE_PROP", propId});
   }
 
+  sendSavePropDefinition(definition) {
+    this.#send({type: "SAVE_PROP_DEFINITION", definition});
+  }
+
   sendSelectTarget(targetActorId) {
     this.#send({type: "SELECT_TARGET", targetActorId});
   }
@@ -146,7 +157,8 @@ export class GameNetwork {
   }
 
   sendTransferContainerItem(propId, direction, fromSlotIndex, toSlotIndex = null, quantity = null) {
-    this.#send({type: "TRANSFER_CONTAINER_ITEM", propId, direction, fromSlotIndex, toSlotIndex, quantity});
+    this.#send(
+        {type: "TRANSFER_CONTAINER_ITEM", propId, direction, fromSlotIndex, toSlotIndex, quantity});
   }
 
   sendUnequipItem(slot) {

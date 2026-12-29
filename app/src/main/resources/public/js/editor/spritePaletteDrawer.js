@@ -25,7 +25,15 @@ const TOOL_MODE_OPTIONS = [
 ];
 
 export class SpritePaletteDrawer {
-  constructor(spriteRegistry, editorState, presetStorage) {
+  constructor(
+      spriteRegistry,
+      editorState,
+      presetStorage,
+      {
+        onCreatePropDefinition,
+        onEditPropDefinition
+      } = {}
+  ) {
     ensureStylesheetLoaded();
 
     this.state = editorState;
@@ -45,7 +53,7 @@ export class SpritePaletteDrawer {
     this.spawnConfigPanel = new SpawnConfigPanel(spriteRegistry, editorState);
     this.tileBrushPanel = new TileBrushPanel(spriteRegistry, editorState, presetStorage);
     this.spriteGridPanel = new SpriteGridPanel(spriteRegistry, editorState);
-    this.propConfigPanel = new PropConfigPanel(spriteRegistry, editorState);
+    this.propConfigPanel = new PropConfigPanel(spriteRegistry, editorState, {onCreateDefinition: onCreatePropDefinition, onEditDefinition: onEditPropDefinition});
 
     this.container.append(
         header,

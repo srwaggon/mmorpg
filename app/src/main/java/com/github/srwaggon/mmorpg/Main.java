@@ -74,6 +74,7 @@ import com.github.srwaggon.mmorpg.world.map.TileMapRecord;
 import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
 import com.github.srwaggon.mmorpg.world.map.tile.TileTemplate;
 import com.github.srwaggon.mmorpg.world.prop.PropDefinition;
+import com.github.srwaggon.mmorpg.world.prop.PropDefinitionEditorService;
 import com.github.srwaggon.mmorpg.world.prop.PropRegistry;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropContainerService;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropDestructibleHandler;
@@ -141,6 +142,7 @@ public class Main {
     JsonRepository<PropDefinition, String> propRepository = new JsonRepository<>(objectMapper, dataDirectory, PropDefinition.class, PropDefinition::id);
     seedLoader.seedIfEmpty(propRepository, PropDefinition.class, "/seed/props");
     PropRegistry propRegistry = new PropRegistry(propRepository.findAll());
+    PropDefinitionEditorService propDefinitionEditorService = new PropDefinitionEditorService(propRepository, propRegistry);
     PropToolEvaluator toolEvaluator = new PropToolEvaluator(chatService);
     PropYieldDropper yieldDropper = new PropYieldDropper(itemRegistry);
     PropDestructibleHandler propDestructibleHandler = new PropDestructibleHandler(toolEvaluator, yieldDropper);
@@ -211,7 +213,7 @@ public class Main {
     ChatPacketHandlers.registerAll(packetDispatcherBuilder, commandChain, chatService);
     CombatPacketHandlers.registerAll(packetDispatcherBuilder, meleeResolver, rangedAttackResolver);
     InventoryPacketHandlers.registerAll(packetDispatcherBuilder, groundItemPickupService, inventoryActionService);
-    MapEditorPacketHandlers.registerAll(packetDispatcherBuilder, mapEditorService);
+    MapEditorPacketHandlers.registerAll(packetDispatcherBuilder, mapEditorService, propDefinitionEditorService);
     MovementPacketHandlers.registerAll(packetDispatcherBuilder);
     packetDispatcherBuilder.register(InteractInputPacket.class, new InteractionInputPacketHandler(propInteractionService));
     packetDispatcherBuilder.register(ClosePropSessionInputPacket.class, (invocation) -> propSessionService.closeAllSessions(invocation.actor()));

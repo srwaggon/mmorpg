@@ -1,0 +1,41 @@
+{
+  "id": "giant_slime",
+  "name": "Giant Slime",
+  "width": 48.0,
+  "height": 48.0,
+  "color": "#ef4444",
+  "spriteId": "slime_blue_transparent",
+  "renderWidth": 64.0,
+  "renderHeight": 64.0,
+  "spriteAnchor": "BOTTOM_CENTER",
+  "factions": ["monster"],
+  "hitPointsMaximum": 28,
+  "respawnDelayMs": 10000,
+  "attackDamageMelee": 2,
+  "attackRangeMelee": 16,
+  "attackCooldownMs": 2800,
+  "moveSpeed": 18,
+  "movementStyle": "WALKING",
+  "baseDeflections": {},
+  "baseResistances": {
+    "PHYSICAL": 25,
+    "FROST": 40,
+    "FIRE": -35,
+    "LIGHTNING": -25
+  },
+  "baseReductions": {},
+  "lootTable": [
+    {
+      "itemId": "rusty_dagger",
+      "dropChance": 0.4,
+      "minimumQuantity": 0,
+      "maximumQuantity": 1
+    },
+    {
+      "itemId": "minor_healing_salve",
+      "dropChance": 0.6,
+      "minimumQuantity": 0,
+      "maximumQuantity": 2
+    }
+  ]
+}

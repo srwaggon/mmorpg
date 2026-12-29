@@ -6,6 +6,7 @@ import com.github.srwaggon.mmorpg.item.ground.GroundItem;
 import com.github.srwaggon.mmorpg.simulation.combat.Projectile;
 import com.github.srwaggon.mmorpg.world.map.PlayerMapChangedEvent;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
+import com.github.srwaggon.mmorpg.world.prop.PropDefinitionsUpdatedEvent;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropSessionEvent;
 
 import org.jspecify.annotations.NonNull;
@@ -32,6 +33,7 @@ public class GameState {
   private final List<ChatDeliveredEvent> pendingChatEvents = new ArrayList<>();
   private final List<PlayerMapChangedEvent> pendingPlayerMapChangedEvents = new ArrayList<>();
   private final List<PropSessionEvent> pendingPropSessionEvents = new ArrayList<>();
+  private final List<PropDefinitionsUpdatedEvent> pendingPropDefinitionEvents = new ArrayList<>();
 
   private Function<String, Optional<TileMap>> mapFaultHandler;
 
@@ -185,6 +187,18 @@ public class GameState {
   public List<PropSessionEvent> drainPropSessionEvents() {
     List<PropSessionEvent> events = List.copyOf(pendingPropSessionEvents);
     pendingPropSessionEvents.clear();
+    return events;
+  }
+
+  public void emitPropDefinitionsUpdated(PropDefinitionsUpdatedEvent event) {
+    if (event != null) {
+      pendingPropDefinitionEvents.add(event);
+    }
+  }
+
+  public List<PropDefinitionsUpdatedEvent> drainPropDefinitionEvents() {
+    List<PropDefinitionsUpdatedEvent> events = List.copyOf(pendingPropDefinitionEvents);
+    pendingPropDefinitionEvents.clear();
     return events;
   }
 }
