@@ -1,13 +1,9 @@
+import {isTypingInFormField} from "../core/domUtils.js";
 import {TOOL_MODES} from "./tileBrush.js";
 import {PaintTool} from "./tools/paintTool.js";
 import {PropTool} from "./tools/propTool.js";
 import {SpawnTool} from "./tools/spawnTool.js";
 import {WarpTool} from "./tools/warpTool.js";
-
-function isTypingInFormField(event) {
-  const tagName = event.target?.tagName;
-  return tagName === "INPUT" || tagName === "TEXTAREA" || tagName === "SELECT";
-}
 
 export class MapEditor {
   constructor(canvas, editorState, {

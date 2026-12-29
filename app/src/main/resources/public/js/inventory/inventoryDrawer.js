@@ -1,3 +1,5 @@
+import {isTypingInFormField} from "../core/domUtils.js";
+
 const EQUIPMENT_SLOT_DEFS = [
   {slot: "HEAD", label: "Head"},
   {slot: "CHEST", label: "Chest"},
@@ -156,11 +158,7 @@ export class InventoryDrawer {
 
   #bindHotkey() {
     window.addEventListener("keydown", (keyboardEvent) => {
-      const tagName = keyboardEvent.target?.tagName;
-      if (tagName === "INPUT" || tagName === "TEXTAREA" || tagName === "SELECT") {
-        return;
-      }
-      if (!this.isJoined()) {
+      if (isTypingInFormField(keyboardEvent) || !this.isJoined()) {
         return;
       }
       if (keyboardEvent.code === "KeyB") {

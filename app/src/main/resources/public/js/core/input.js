@@ -1,3 +1,5 @@
+import {isTypingInFormField} from "./domUtils.js";
+
 function angleToCardinal(angleRadians) {
   if (angleRadians >= -Math.PI / 4 && angleRadians < Math.PI / 4) {
     return "RIGHT";
@@ -42,8 +44,20 @@ export class InputController {
       onBlock(false);
     };
 
+    const clearMovementKeys = () => {
+      this.keys = {};
+      this.#emitMovement(onMove);
+    };
+
+    window.addEventListener("focusin", (event) => {
+      if (isTypingInFormField(event)) {
+        clearMovementKeys();
+        releaseBlock();
+      }
+    });
+
     window.addEventListener("keydown", (keyboardEvent) => {
-      if (!isEnabled()) {
+      if (!isEnabled() || isTypingInFormField(keyboardEvent)) {
         return;
       }
 
@@ -73,7 +87,7 @@ export class InputController {
     });
 
     window.addEventListener("keyup", (keyboardEvent) => {
-      if (!isEnabled()) {
+      if (!isEnabled() || isTypingInFormField(keyboardEvent)) {
         return;
       }
 
@@ -126,7 +140,10 @@ export class InputController {
       }
     });
 
-    window.addEventListener("blur", releaseBlock);
+    window.addEventListener("blur", () => {
+      clearMovementKeys();
+      releaseBlock();
+    });
 
     canvas.addEventListener("contextmenu", (mouseEvent) => {
       mouseEvent.preventDefault();
