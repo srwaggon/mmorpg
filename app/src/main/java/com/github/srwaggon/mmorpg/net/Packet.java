@@ -5,7 +5,9 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.actor.ActorRecord;
 import com.github.srwaggon.mmorpg.actor.ActorSpawn;
+import com.github.srwaggon.mmorpg.crafting.RecipeDefinition;
 import com.github.srwaggon.mmorpg.item.ItemDefinition;
+import com.github.srwaggon.mmorpg.item.ItemRegistry;
 import com.github.srwaggon.mmorpg.item.equipment.EquipmentSlot;
 import com.github.srwaggon.mmorpg.item.equipment.WeaponProfile;
 import com.github.srwaggon.mmorpg.item.ground.GroundItem;
@@ -29,6 +31,7 @@ import java.util.Set;
 
 import jakarta.annotation.Nullable;
 
+import static com.github.srwaggon.mmorpg.net.Packet.*;
 import static com.github.srwaggon.mmorpg.net.Packet.AttackInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.BlockInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.ChatInputPacket;
@@ -79,6 +82,7 @@ import static com.github.srwaggon.mmorpg.net.Packet.WorldStatePacket;
     @JsonSubTypes.Type(value = BlockInputPacket.class, name = "BLOCK"),
     @JsonSubTypes.Type(value = ChatInputPacket.class, name = "CHAT"),
     @JsonSubTypes.Type(value = ClosePropSessionInputPacket.class, name = "CLOSE_PROP_SESSION"),
+    @JsonSubTypes.Type(value = CraftItemInputPacket.class, name = "CRAFT_ITEM"),
     @JsonSubTypes.Type(value = DropItemInputPacket.class, name = "DROP_ITEM"),
     @JsonSubTypes.Type(value = EquipItemInputPacket.class, name = "EQUIP_ITEM"),
     @JsonSubTypes.Type(value = InteractInputPacket.class, name = "INTERACT"),
@@ -366,6 +370,52 @@ public sealed interface Packet {
     }
   }
 
+  record RecipeIngredientPacket(
+      String itemId,
+      String displayName,
+      String spriteId,
+      int quantity
+  ) {}
+
+  record RecipeSummaryPacket(
+      String id,
+      String displayName,
+      @Nullable String requiredStationType,
+      int requiredStationTier,
+      List<RecipeIngredientPacket> ingredients,
+      String outputItemId,
+      String outputDisplayName,
+      String outputSpriteId,
+      int outputQuantity
+  ) {
+    public static RecipeSummaryPacket from(RecipeDefinition recipe, ItemRegistry itemRegistry) {
+      List<RecipeIngredientPacket> ingredientPackets = recipe.ingredients().stream()
+          .map(ing -> {
+            ItemDefinition def = itemRegistry.findById(ing.itemId()).orElse(null);
+            return new RecipeIngredientPacket(
+                ing.itemId(),
+                def != null ? def.displayName() : ing.itemId(),
+                def != null ? def.spriteId() : ing.itemId(),
+                ing.quantity()
+            );
+          })
+          .toList();
+      ItemDefinition outputDef = itemRegistry.findById(recipe.outputItemId()).orElse(null);
+      return new RecipeSummaryPacket(
+          recipe.id(),
+          recipe.displayName(),
+          recipe.requiredStationType(),
+          recipe.requiredStationTier(),
+          ingredientPackets,
+          recipe.outputItemId(),
+          outputDef != null ? outputDef.displayName() : recipe.outputItemId(),
+          outputDef != null ? outputDef.spriteId() : recipe.outputItemId(),
+          recipe.outputQuantity()
+      );
+    }
+  }
+
+
   record StationStatePacket(
       @Nullable String propId,
       @Nullable String stationType,
@@ -376,7 +426,8 @@ public sealed interface Packet {
   record WelcomePacket(
       String id,
       List<ActorRecordSummaryPacket> actorTemplates,
-      List<PropDefinition> propDefinitions
+      List<PropDefinition> propDefinitions,
+      List<RecipeSummaryPacket> recipes
   ) implements Packet {}
 
   record WorldStatePacket(
@@ -462,6 +513,11 @@ public sealed interface Packet {
   record ChatInputPacket(String rawText) implements Packet {}
 
   record ClosePropSessionInputPacket() implements Packet {}
+
+  record CraftItemInputPacket(
+      String recipeId,
+      @Nullable String stationPropId
+  ) implements Packet {}
 
   record DropItemInputPacket(int inventorySlotIndex, int quantity) implements Packet {}
 

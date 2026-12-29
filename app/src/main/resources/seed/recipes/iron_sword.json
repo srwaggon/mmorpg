@@ -1,0 +1,12 @@
+{
+  "id": "recipe_iron_sword",
+  "displayName": "Iron Sword",
+  "requiredStationType": "forge",
+  "requiredStationTier": 1,
+  "ingredients": [
+    { "itemId": "iron_ingot", "quantity": 3 },
+    { "itemId": "wood_plank", "quantity": 1 }
+  ],
+  "outputItemId": "iron_sword",
+  "outputQuantity": 1
+}

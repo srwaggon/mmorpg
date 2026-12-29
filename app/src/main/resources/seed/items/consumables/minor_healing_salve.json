@@ -1,7 +1,7 @@
 {
   "id": "minor_healing_salve",
   "displayName": "Minor Healing Salve",
-  "tags": [],
+  "tags": ["consumable", "healing"],
   "type": "CONSUMABLE",
   "spriteId": "apple",
   "maximumStackSize": 20

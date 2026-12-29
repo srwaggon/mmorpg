@@ -72,6 +72,10 @@ export class GameNetwork {
     this.#send({type: "CLOSE_PROP_SESSION"});
   }
 
+  sendCraftItem(recipeId, stationPropId = null) {
+    this.#send({type: "CRAFT_ITEM", recipeId, stationPropId});
+  }
+
   sendDropItem(inventorySlotIndex, quantity = 1) {
     this.#send({type: "DROP_ITEM", inventorySlotIndex, quantity});
   }

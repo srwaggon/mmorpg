@@ -1,0 +1,8 @@
+{
+  "id": "iron_ingot",
+  "displayName": "Iron Ingot",
+  "tags": ["material", "ingot", "ingot"],
+  "type": "MATERIAL",
+  "spriteId": "iron_ingot",
+  "maximumStackSize": 20
+}

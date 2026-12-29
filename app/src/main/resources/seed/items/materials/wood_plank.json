@@ -1,0 +1,8 @@
+{
+  "id": "wood_plank",
+  "displayName": "Wood Plank",
+  "tags": ["material", "plank", "wood"],
+  "type": "MATERIAL",
+  "spriteId": "wood_plank",
+  "maximumStackSize": 20
+}

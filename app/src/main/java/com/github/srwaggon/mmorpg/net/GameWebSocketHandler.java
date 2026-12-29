@@ -2,6 +2,8 @@ package com.github.srwaggon.mmorpg.net;
 
 import com.github.srwaggon.mmorpg.actor.ActorRecord;
 import com.github.srwaggon.mmorpg.actor.PlayerSessionManager;
+import com.github.srwaggon.mmorpg.crafting.RecipeRegistry;
+import com.github.srwaggon.mmorpg.item.ItemRegistry;
 import com.github.srwaggon.mmorpg.persistence.JsonRepository;
 import com.github.srwaggon.mmorpg.simulation.time.Broadcaster;
 import com.github.srwaggon.mmorpg.world.GameState;
@@ -26,6 +28,7 @@ import static com.github.srwaggon.mmorpg.net.Packet.InventoryStatePacket;
 import static com.github.srwaggon.mmorpg.net.Packet.JoinErrorPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.JoinInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.MapDataPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.RecipeSummaryPacket.*;
 import static com.github.srwaggon.mmorpg.net.Packet.WelcomePacket;
 import static com.github.srwaggon.mmorpg.net.Packet.WorldStatePacket;
 
@@ -39,19 +42,25 @@ public class GameWebSocketHandler implements Broadcaster {
   private final PacketCodec packetCodec;
   private final JsonRepository<ActorRecord, String> actorRepository;
   private final PropRegistry propRegistry;
+  private final ItemRegistry itemRegistry;
+  private final RecipeRegistry recipeRegistry;
 
   public GameWebSocketHandler(
       GameState gameState,
       PlayerSessionManager sessionManager,
       PacketCodec packetCodec,
       JsonRepository<ActorRecord, String> actorRepository,
-      PropRegistry propRegistry
+      PropRegistry propRegistry,
+      ItemRegistry itemRegistry,
+      RecipeRegistry recipeRegistry
   ) {
     this.gameState = gameState;
     this.sessionManager = sessionManager;
     this.packetCodec = packetCodec;
     this.actorRepository = actorRepository;
     this.propRegistry = propRegistry;
+    this.itemRegistry = itemRegistry;
+    this.recipeRegistry = recipeRegistry;
   }
 
   public void configure(WsConfig wsConfig) {
@@ -94,7 +103,12 @@ public class GameWebSocketHandler implements Broadcaster {
                 actorRepository.relativeDirectoryOf(record.id())
             ))
             .toList();
-        sendPacket(context, new WelcomePacket(player.id, records, propRegistry.allDefinitions()));
+        List<Packet.RecipeSummaryPacket> recipes = recipeRegistry.allRecipes().stream()
+            .map(recipe -> from(
+                recipe,
+                itemRegistry))
+            .toList();
+        sendPacket(context, new WelcomePacket(player.id, records, propRegistry.allDefinitions(), recipes));
         sendMapData(context, initialMap);
         player.inventoryDirty = false;
         sendPacket(context, InventoryStatePacket.from(player));

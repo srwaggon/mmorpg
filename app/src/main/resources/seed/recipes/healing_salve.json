@@ -1,0 +1,11 @@
+{
+  "id": "recipe_healing_salve",
+  "displayName": "Healing Salve",
+  "requiredStationType": null,
+  "requiredStationTier": 0,
+  "ingredients": [
+    { "itemId": "herb_leaf", "quantity": 2 }
+  ],
+  "outputItemId": "healing_salve",
+  "outputQuantity": 1
+}

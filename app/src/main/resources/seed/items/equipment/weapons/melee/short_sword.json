@@ -3,7 +3,7 @@
   "displayName": "Short Sword",
   "tags": ["equipment", "weapon", "sword"],
   "type": "WEAPON",
-  "spriteId": "dagger",
+  "spriteId": "sword",
   "maximumStackSize": 1,
   "equipmentSlot": "HAND_MAIN",
   "weaponProfile": {

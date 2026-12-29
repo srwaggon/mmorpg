@@ -1,0 +1,8 @@
+{
+  "id": "healing_salve",
+  "displayName": "Healing Salve",
+  "tags": ["consumable", "healing"],
+  "type": "CONSUMABLE",
+  "spriteId": "apple",
+  "maximumStackSize": 20
+}

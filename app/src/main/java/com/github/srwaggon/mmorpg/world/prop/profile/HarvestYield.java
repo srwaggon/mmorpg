@@ -10,7 +10,7 @@ public record HarvestYield(
 ) {
   public HarvestYield {
     Objects.requireNonNull(itemId, "itemId must not be null");
-    if (minQuantity < 1 || maxQuantity < minQuantity) {
+    if (minQuantity < 0 || maxQuantity < minQuantity) {
       throw new IllegalArgumentException("Invalid yield quantity range");
     }
     if (dropChance <= 0f || dropChance > 1f) {

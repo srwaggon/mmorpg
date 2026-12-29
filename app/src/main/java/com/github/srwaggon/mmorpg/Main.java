@@ -30,6 +30,9 @@ import com.github.srwaggon.mmorpg.command.SummonCommand;
 import com.github.srwaggon.mmorpg.command.TeleportCoordinateCommand;
 import com.github.srwaggon.mmorpg.command.TeleportMapCommand;
 import com.github.srwaggon.mmorpg.command.TeleportSpawnCommand;
+import com.github.srwaggon.mmorpg.crafting.CraftingService;
+import com.github.srwaggon.mmorpg.crafting.RecipeDefinition;
+import com.github.srwaggon.mmorpg.crafting.RecipeRegistry;
 import com.github.srwaggon.mmorpg.faction.Faction;
 import com.github.srwaggon.mmorpg.faction.FactionRegistry;
 import com.github.srwaggon.mmorpg.item.ItemDefinition;
@@ -41,6 +44,7 @@ import com.github.srwaggon.mmorpg.item.inventory.InventoryActionService;
 import com.github.srwaggon.mmorpg.item.inventory.InventorySerializer;
 import com.github.srwaggon.mmorpg.item.loot.LootDropSpawner;
 import com.github.srwaggon.mmorpg.net.GameWebSocketHandler;
+import com.github.srwaggon.mmorpg.net.Packet.CraftItemInputPacket;
 import com.github.srwaggon.mmorpg.net.PacketCodec;
 import com.github.srwaggon.mmorpg.persistence.ClasspathSeedLoader;
 import com.github.srwaggon.mmorpg.persistence.JsonRepository;
@@ -155,6 +159,11 @@ public class Main {
     PropInteractionService propInteractionService = new PropInteractionService(propInteractionConstraintEvaluator, chatService, harvestHandler, propDestructibleHandler, propSessionService);
     PropContainerService propContainerService = new PropContainerService(propInteractionConstraintEvaluator, propSessionService, propContainerPersistenceService);
 
+    JsonRepository<RecipeDefinition, String> recipeRepository = new JsonRepository<>(objectMapper, dataDirectory, RecipeDefinition.class, RecipeDefinition::id);
+    seedLoader.seedIfEmpty(recipeRepository, RecipeDefinition.class, "/seed/recipes");
+    RecipeRegistry recipeRegistry = new RecipeRegistry(recipeRepository.findAll());
+    CraftingService craftingService = new CraftingService(recipeRegistry, itemRegistry, propInteractionConstraintEvaluator, chatService, clock);
+
     LootDropSpawner lootDropSpawner = new LootDropSpawner(itemRegistry);
     AttackCooldownResolver attackCooldownResolver = new AttackCooldownResolver();
     AttackRangeResolver attackRangeResolver = new AttackRangeResolver();
@@ -218,10 +227,19 @@ public class Main {
     packetDispatcherBuilder.register(InteractInputPacket.class, new InteractionInputPacketHandler(propInteractionService));
     packetDispatcherBuilder.register(ClosePropSessionInputPacket.class, (invocation) -> propSessionService.closeAllSessions(invocation.actor()));
     packetDispatcherBuilder.register(TransferContainerItemInputPacket.class, invocation -> propContainerService.transfer(invocation.gameState(), invocation.actor(), invocation.packet()));
+    packetDispatcherBuilder.register(CraftItemInputPacket.class, invocation ->
+        craftingService.craft(
+            invocation.gameState(),
+            invocation.actor(),
+            invocation.packet().recipeId(),
+            invocation.packet().stationPropId()
+        )
+    );
+
     PacketDispatcher packetDispatcher = packetDispatcherBuilder.build();
 
     PlayerSessionManager playerSessionManager = new PlayerSessionManager(gameState, playerService, chatService, packetDispatcher, clock);
-    GameWebSocketHandler gameWebSocketHandler = new GameWebSocketHandler(gameState, playerSessionManager, packetCodec, actorRepository, propRegistry);
+    GameWebSocketHandler gameWebSocketHandler = new GameWebSocketHandler(gameState, playerSessionManager, packetCodec, actorRepository, propRegistry, itemRegistry, recipeRegistry);
     Broadcaster broadcaster = gameWebSocketHandler;
 
     MapLoader mapLoader = new MapLoader(actorRepository, tileMapRepository, tilePalette, actorFactory, worldAtlas, propRegistry, propContainerInitializer);

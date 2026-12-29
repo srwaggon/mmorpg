@@ -1,0 +1,17 @@
+{
+  "id": "iron_sword",
+  "displayName": "Iron Sword",
+  "tags": ["equipment", "weapon", "sword", "iron"],
+  "type": "WEAPON",
+  "spriteId": "sword",
+  "maximumStackSize": 1,
+  "equipmentSlot": "HAND_MAIN",
+  "weaponProfile": {
+    "damageType": "PHYSICAL",
+    "baseDamage": 3,
+    "range": 16.0,
+    "cooldownMilliseconds": 100,
+    "broadSkillId": "MELEE",
+    "specificSkillId": "SWORDS"
+  }
+}

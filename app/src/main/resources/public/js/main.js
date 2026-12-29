@@ -2,6 +2,7 @@ import {Camera} from "./core/camera.js";
 import {CanvasRenderer} from "./rendering/canvasRenderer.js";
 import {ChatController} from "./chat/chat.js";
 import {ContainerDrawer} from "./inventory/containerDrawer.js";
+import {CraftingDrawer} from "./crafting/craftingDrawer.js";
 import {EditorState} from "./editor/editorState.js";
 import {GameNetwork} from "./core/network.js";
 import {InputController} from "./core/input.js";
@@ -13,7 +14,6 @@ import {PropDefinitionModal} from "./editor/propDefinitionModal.js";
 import {SpritePaletteDrawer} from "./editor/spritePaletteDrawer.js";
 import {SpriteRegistry} from "./rendering/spriteRegistry.js";
 import {WorldState} from "./core/worldState.js";
-
 
 const worldState = new WorldState();
 
@@ -40,6 +40,12 @@ if (savedName) {
 }
 playerNameInput.focus();
 
+const craftingDrawer = new CraftingDrawer(sprites, {
+  isJoined: () => worldState.isJoined && !chat.isTyping,
+  onCraft: (recipeId, stationPropId) => network.sendCraftItem(recipeId, stationPropId),
+  onCloseSession: () => network.sendClosePropSession(),
+});
+
 const network = new GameNetwork({
   onChatMessage: (message) => {
     chat.appendMessage(message);
@@ -52,7 +58,10 @@ const network = new GameNetwork({
       inventoryDrawer.toggle();
     }
   },
-  onInventoryState: (inventoryPacket) => inventoryDrawer.setState(inventoryPacket),
+  onInventoryState: (inventoryPacket) => {
+    inventoryDrawer.setState(inventoryPacket);
+    craftingDrawer.syncInventory(inventoryPacket);
+  },
   onJoinError: (message) => {
     loginError.textContent = message.reason;
   },
@@ -60,19 +69,13 @@ const network = new GameNetwork({
   onPropDefinitionsUpdated: (msg) => editorState.setPropDefinitions(msg.propDefinitions),
   onState: (stateMessage) => worldState.ingestState(stateMessage, performance.now()),
   onStationState: (stationPacket) => {
-    if (stationPacket.propId && stationPacket.displayName) {
-      chat.appendMessage({
-        channelId: "SYSTEM",
-        senderName: "System",
-        colorHex: "#38bdf8",
-        text: `Using station: ${stationPacket.displayName} (${stationPacket.stationType} T${stationPacket.tier})`,
-      });
-    }
+    craftingDrawer.openStation(stationPacket);
   },
   onWelcome: (welcomeMessage) => {
-    worldState.setPlayerActorId(welcomeMessage.id);
+    craftingDrawer.setRecipes(welcomeMessage.recipes);
     editorState.setActorTemplates(welcomeMessage.actorTemplates);
     editorState.setPropDefinitions(welcomeMessage.propDefinitions);
+    worldState.setPlayerActorId(welcomeMessage.id);
     loginError.textContent = "";
     loginOverlay.style.display = "none";
     canvas.focus();
@@ -100,7 +103,6 @@ const editor = new MapEditor(canvas, editorState, {
 const propDefinitionModal = new PropDefinitionModal(sprites, editorState, {
   onSaveDefinition: (definition) => network.sendSavePropDefinition(definition),
 });
-
 
 const paletteDrawer = new SpritePaletteDrawer(
     sprites,
@@ -212,8 +214,9 @@ function renderFrame(nowMs) {
 
   camera.follow(playerActor, worldState.currentMap);
 
-  inventoryDrawer.renderAnimations(nowMs);
+  craftingDrawer.renderAnimations(nowMs);
   containerDrawer.renderAnimations(nowMs);
+  inventoryDrawer.renderAnimations(nowMs);
   paletteDrawer.renderAnimations(nowMs);
 
   renderer.render({
