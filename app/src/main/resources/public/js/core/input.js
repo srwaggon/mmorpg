@@ -131,6 +131,23 @@ export class InputController {
     canvas.addEventListener("contextmenu", (mouseEvent) => {
       mouseEvent.preventDefault();
     });
+
+    canvas.addEventListener("mousemove", (mouseEvent) => {
+      if (!isEnabled() || isEditorActive()) {
+        this.worldState.setHoveredPropId(null);
+        canvas.style.cursor = "default";
+        return;
+      }
+      const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
+      const hoveredProp = this.worldState.findPropAt(worldX, worldY);
+      this.worldState.setHoveredPropId(hoveredProp?.id ?? null);
+      canvas.style.cursor = hoveredProp?.promptLabel ? "pointer" : "default";
+    });
+
+    canvas.addEventListener("mouseleave", () => {
+      this.worldState.setHoveredPropId(null);
+      canvas.style.cursor = "default";
+    });
   }
 
   #emitMovement(onMove) {

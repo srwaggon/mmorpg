@@ -14,6 +14,7 @@ import {SpritePaletteDrawer} from "./editor/spritePaletteDrawer.js";
 import {SpriteRegistry} from "./rendering/spriteRegistry.js";
 import {WorldState} from "./core/worldState.js";
 
+
 const worldState = new WorldState();
 
 const STORAGE_KEY_PLAYER_NAME = "mini_mmorpg_player_name";
@@ -228,6 +229,7 @@ function renderFrame(nowMs) {
     playerActorId: worldState.playerActorId,
     speechBubbles: worldState.speechBubbles,
     targetActorId,
+    hoveredPropId: worldState.hoveredPropId
   });
 
   requestAnimationFrame(renderFrame);

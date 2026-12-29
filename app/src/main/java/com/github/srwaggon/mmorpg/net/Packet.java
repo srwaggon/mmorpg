@@ -18,16 +18,17 @@ import com.github.srwaggon.mmorpg.world.WorldCoordinate;
 import com.github.srwaggon.mmorpg.world.map.tile.Tile;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
 import com.github.srwaggon.mmorpg.world.prop.PropDefinition;
+import com.github.srwaggon.mmorpg.world.prop.profile.InteractionProfile;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import jakarta.annotation.Nullable;
 
-import static com.github.srwaggon.mmorpg.net.Packet.*;
 import static com.github.srwaggon.mmorpg.net.Packet.AttackInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.BlockInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.ChatInputPacket;
@@ -39,12 +40,16 @@ import static com.github.srwaggon.mmorpg.net.Packet.DropItemInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.EquipItemInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.InteractInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.InventoryStatePacket;
+import static com.github.srwaggon.mmorpg.net.Packet.JoinErrorPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.JoinInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.MapDataPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.MoveInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.MoveInventoryItemInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.PickupItemInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.PlacePropInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.PropDefinitionsUpdatedPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.RemovePropInputPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.SavePropDefinitionInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.SelectTargetInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.SetTilePropertyInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.SetTileSpawnInputPacket;
@@ -324,6 +329,7 @@ public sealed interface Packet {
       int renderWidth,
       int renderHeight,
       SpriteAnchor spriteAnchor,
+      String promptLabel,
       @Nullable CollisionBoxPacket collisionBox
   ) {
     public record CollisionBoxPacket(int x, int y, int width, int height) {}
@@ -339,6 +345,11 @@ public sealed interface Packet {
           ))
           .orElse(null);
 
+      String promptLabel = Optional.ofNullable(prop.definition()
+          .interactionProfile())
+          .map(InteractionProfile::promptLabel)
+          .orElse(null);
+
       return new PropStatePacket(
           prop.id(),
           definition.id(),
@@ -349,6 +360,7 @@ public sealed interface Packet {
           definition.renderWidth(),
           definition.renderHeight(),
           definition.anchor(),
+          promptLabel,
           collisionBox
       );
     }

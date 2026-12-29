@@ -5,6 +5,7 @@ import {GroundItemRenderer} from "./groundItemRenderer.js";
 import {PropRenderer} from "./propRenderer.js";
 import {SpeechBubbleRenderer} from "./speechBubbleRenderer.js";
 import {TileMapRenderer} from "./tileMapRenderer.js";
+import {PropPromptRenderer} from "./propPromptRenderer.js";
 
 export class CanvasRenderer {
   constructor(canvas, spriteRegistry) {
@@ -18,6 +19,7 @@ export class CanvasRenderer {
     this.effectsRenderer = new EffectsRenderer(this.context, spriteRegistry);
     this.groundItemRenderer = new GroundItemRenderer(this.context, spriteRegistry);
     this.propRenderer = new PropRenderer(this.context, spriteRegistry);
+    this.propPromptRenderer = new PropPromptRenderer(this.context);
     this.speechBubbleRenderer = new SpeechBubbleRenderer(this.context);
     this.tileMapRenderer = new TileMapRenderer(this.context, spriteRegistry);
   }
@@ -35,6 +37,7 @@ export class CanvasRenderer {
     props = [],
     speechBubbles,
     targetActorId = null,
+    hoveredPropId = null
   }) {
     const {context, canvas} = this;
     context.clearRect(0, 0, canvas.width, canvas.height);
@@ -54,6 +57,7 @@ export class CanvasRenderer {
     this.tileMapRenderer.renderOverlays(currentMap, camera, canvas.width, canvas.height, editor.enabled,
         nowMs);
     this.editorHudRenderer.renderWorldCursor(currentMap, editor);
+    this.propPromptRenderer.render(props, playerActor, hoveredPropId, editor.enabled);
     this.effectsRenderer.renderFloatingTexts(effects.floatingTexts);
     this.speechBubbleRenderer.render(
         actors, actorBoundsById, speechBubbles, camera, canvas.width, nowMs

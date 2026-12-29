@@ -13,6 +13,8 @@ export class WorldState {
     this.interpolator = new SnapshotInterpolator();
     this.effects = new EffectManager();
     this.speechBubbles = new SpeechBubbleStore();
+
+    this.hoveredPropId = null;
   }
 
   get isJoined() {
@@ -28,6 +30,7 @@ export class WorldState {
   }
 
   ingestMapData(mapData) {
+    this.hoveredPropId = null;
     if (!this.currentMap) {
       this.currentMap = mapData;
       this.groundItems = [];
@@ -167,5 +170,9 @@ export class WorldState {
     }
 
     return null;
+  }
+
+  setHoveredPropId(propId) {
+    this.hoveredPropId = propId ?? null;
   }
 }
