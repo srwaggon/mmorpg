@@ -50,9 +50,18 @@ export class MapEditor {
     return this.state.warpDestination;
   }
 
+  get propSelection() {
+    return this.state.propSelection;
+  }
+
   get selectedSpawnTemplate() {
     const selectedId = this.state.spawnSelection.templateId;
     return this.state.actorTemplates.find((template) => template.id === selectedId) ?? null;
+  }
+
+  get selectedPropDefinition() {
+    const selectedId = this.state.propSelection.definitionId;
+    return this.state.propDefinitions.find((def) => def.id === selectedId) ?? null;
   }
 
   get #activeTool() {
@@ -148,7 +157,13 @@ export class MapEditor {
         tileX < currentMap.tiles[0].length;
 
     const tileCoordinate = inBounds
-        ? {tileX, tileY, worldX: Math.round(worldX), worldY: Math.round(worldY)}
+        ? {
+          tileX,
+          tileY,
+          worldX: Math.round(worldX),
+          worldY: Math.round(worldY),
+          shiftKey: Boolean(mouseEvent.shiftKey),
+        }
         : null;
     const sampledTile = tileCoordinate
         ? currentMap.tiles[tileCoordinate.tileY]?.[tileCoordinate.tileX] ?? null

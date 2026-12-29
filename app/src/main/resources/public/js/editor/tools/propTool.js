@@ -1,3 +1,5 @@
+import {resolvePropPlacementPoint} from "../propPlacement.js";
+
 export class PropTool {
   constructor(editorState, {worldState, onPlaceProp, onRemoveProp}) {
     this.state = editorState;
@@ -25,17 +27,13 @@ export class PropTool {
       return;
     }
 
-    const shouldSnap = Boolean(snapToGrid) && !mouseEvent.shiftKey;
-    const tileSize = currentMap.tileSize || 16;
-    const placeX = shouldSnap
-        ? Math.floor(worldX / tileSize) * tileSize + tileSize / 2
-        : Math.round(worldX);
-    const placeY = shouldSnap
-        ? (Math.floor(worldY / tileSize) + 1) * tileSize
-        : Math.round(worldY);
+    const {x, y} = resolvePropPlacementPoint(currentMap, worldX, worldY, {
+      snapToGrid,
+      freeOverride: mouseEvent.shiftKey,
+    });
 
     const trimmedCustomText = (customText || "").trim();
-    this.onPlaceProp(trimmedDefinitionId, placeX, placeY, trimmedCustomText || null);
+    this.onPlaceProp(trimmedDefinitionId, x, y, trimmedCustomText || null);
   }
 
   onSample(_mouseEvent, {worldX, worldY}) {

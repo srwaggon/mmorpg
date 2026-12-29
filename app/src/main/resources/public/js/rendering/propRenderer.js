@@ -38,4 +38,46 @@ export class PropRenderer {
       context.restore();
     }
   }
+
+  renderGhostPreview(definition, x, y, nowMs = performance.now()) {
+    if (!definition) {
+      return;
+    }
+
+    const {context} = this;
+    context.save();
+    context.globalAlpha = 0.6;
+
+    const previewProp = {
+      spriteId: definition.spriteId,
+      x,
+      y,
+      renderWidth: definition.renderWidth,
+      renderHeight: definition.renderHeight,
+      spriteAnchor: definition.anchor ?? "BOTTOM_CENTER",
+      collisionBox: definition.collisionProfile
+          ? {
+            x: x + definition.collisionProfile.offsetX,
+            y: y + definition.collisionProfile.offsetY,
+            width: definition.collisionProfile.width,
+            height: definition.collisionProfile.height,
+          }
+          : null,
+    };
+
+    this.renderSingle(previewProp, true, nowMs);
+
+    // Draw anchor crosshair at (x, y)
+    context.globalAlpha = 0.9;
+    context.strokeStyle = "#facc15";
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(x - 3, y);
+    context.lineTo(x + 3, y);
+    context.moveTo(x, y - 3);
+    context.lineTo(x, y + 3);
+    context.stroke();
+
+    context.restore();
+  }
 }
