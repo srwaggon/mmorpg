@@ -1,146 +1,85 @@
 package com.github.srwaggon.mmorpg.simulation.time;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
-import com.github.srwaggon.mmorpg.chat.ChatDeliveredEvent;
-import com.github.srwaggon.mmorpg.crafting.RecipesUpdatedEvent;
-import com.github.srwaggon.mmorpg.item.ItemRegistry;
 import com.github.srwaggon.mmorpg.item.ground.GroundItem;
-import com.github.srwaggon.mmorpg.item.inventory.Inventory;
-import com.github.srwaggon.mmorpg.item.stack.ItemStack;
+import com.github.srwaggon.mmorpg.net.DomainEventTranslator;
+import com.github.srwaggon.mmorpg.net.OutboundDelivery;
 import com.github.srwaggon.mmorpg.net.Packet.ActorStatePacket;
-import com.github.srwaggon.mmorpg.net.Packet.ContainerClosedPacket;
-import com.github.srwaggon.mmorpg.net.Packet.ContainerStatePacket;
 import com.github.srwaggon.mmorpg.net.Packet.GameEvent;
 import com.github.srwaggon.mmorpg.net.Packet.GroundItemStatePacket;
-import com.github.srwaggon.mmorpg.net.Packet.InventorySlotStatePacket;
 import com.github.srwaggon.mmorpg.net.Packet.InventoryStatePacket;
 import com.github.srwaggon.mmorpg.net.Packet.MapDataPacket;
 import com.github.srwaggon.mmorpg.net.Packet.ProjectileStatePacket;
 import com.github.srwaggon.mmorpg.net.Packet.PropStatePacket;
-import com.github.srwaggon.mmorpg.net.Packet.StationStatePacket;
 import com.github.srwaggon.mmorpg.net.Packet.WorldStatePacket;
-import com.github.srwaggon.mmorpg.net.WorldEventPacketMapper;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
-import com.github.srwaggon.mmorpg.world.prop.PropDefinitionsUpdatedEvent;
-import com.github.srwaggon.mmorpg.world.prop.interaction.PropSessionEvent;
-import com.github.srwaggon.mmorpg.world.prop.profile.ContainerProfile;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
 import java.util.stream.Collectors;
-
-import static com.github.srwaggon.mmorpg.net.Packet.PropDefinitionsUpdatedPacket;
-import static com.github.srwaggon.mmorpg.net.Packet.RecipeSummaryPacket;
-import static com.github.srwaggon.mmorpg.net.Packet.RecipesUpdatedPacket;
 
 public class SnapshotBroadcastTask implements TickTask {
 
   private final Broadcaster broadcaster;
-  private final ItemRegistry itemRegistry;
-  private final WorldEventPacketMapper worldEventPacketMapper;
+  private final DomainEventTranslator eventTranslator;
 
   public SnapshotBroadcastTask(
       Broadcaster broadcaster,
-      ItemRegistry itemRegistry,
-      WorldEventPacketMapper worldEventPacketMapper
+      DomainEventTranslator eventTranslator
   ) {
     this.broadcaster = broadcaster;
-    this.itemRegistry = itemRegistry;
-    this.worldEventPacketMapper = worldEventPacketMapper;
+    this.eventTranslator = eventTranslator;
   }
 
   @Override
   public void run(GameState gameState, float deltaSeconds, long nowMs) {
-    gameState.drainPlayerMapChangedEvents()
-        .forEach(event -> {
-          TileMap destination = event.destinationMap();
-          broadcaster.sendPacket(
-              event.playerId(),
-              new MapDataPacket(
-                  destination.id,
-                  TileMap.TILE_SIZE,
-                  destination.getWorldCoordinate().orElse(null),
-                  destination.tiles(),
-                  destination.spawns()
-              )
-          );
-        });
+    List<OutboundDelivery> deliveries = gameState.drainDomainEvents().stream()
+        .flatMap(event -> eventTranslator.translate(event).stream())
+        .toList();
 
-    broadcaster.broadcastByMap(buildSnapshotByMap(gameState));
+    List<GameEvent> mapSnapshotEvents = new ArrayList<>();
+    List<OutboundDelivery> postSnapshotDeliveries = new ArrayList<>();
 
-    for (ChatDeliveredEvent chatEvent : gameState.drainChatEvents()) {
-      for (String recipientId : chatEvent.recipientActorIds()) {
-        broadcaster.sendPacket(recipientId, chatEvent.message());
+    for (OutboundDelivery delivery : deliveries) {
+      if (delivery instanceof OutboundDelivery.ToMapSnapshot(GameEvent event)) {
+        mapSnapshotEvents.add(event);
+      } else if (delivery instanceof OutboundDelivery.ToPlayers toPlayers
+          && toPlayers.packet() instanceof MapDataPacket) {
+        deliver(gameState, delivery);
+      } else {
+        postSnapshotDeliveries.add(delivery);
       }
     }
 
-    for (PropSessionEvent sessionEvent : gameState.drainPropSessionEvents()) {
-      flushPropSessionEvent(sessionEvent);
-    }
+    broadcaster.broadcastByMap(buildSnapshotByMap(gameState, mapSnapshotEvents));
 
-    for (PropDefinitionsUpdatedEvent event : gameState.drainPropDefinitionEvents()) {
-      PropDefinitionsUpdatedPacket packet = new PropDefinitionsUpdatedPacket(event.definitions());
-      for (Actor actor : gameState.actors()) {
-        if (actor.isPlayerActor()) {
-          broadcaster.sendPacket(actor.id, packet);
-        }
-      }
+    for (OutboundDelivery delivery : postSnapshotDeliveries) {
+      deliver(gameState, delivery);
     }
-
-    for (RecipesUpdatedEvent event : gameState.drainRecipeEvents()) {
-      List<RecipeSummaryPacket> summaries = event.recipes().stream()
-          .map(r -> RecipeSummaryPacket.from(r, itemRegistry))
-          .toList();
-      RecipesUpdatedPacket packet = new RecipesUpdatedPacket(summaries);
-      for (Actor actor : gameState.actors()) {
-        if (actor.isPlayerActor()) {
-          broadcaster.sendPacket(actor.id, packet);
-        }
-      }
-    }
-
 
     flushDirtyInventories(gameState);
   }
 
-  private void flushPropSessionEvent(PropSessionEvent sessionEvent) {
-    switch (sessionEvent) {
-      case PropSessionEvent.ContainerUpdated(String recipientId, Prop prop) -> {
-        if (prop.containerInventory().isPresent() && prop.definition().containerProfile() != null) {
-          broadcaster.sendPacket(recipientId, buildContainerPacket(prop));
+  private void deliver(GameState gameState, OutboundDelivery delivery) {
+    switch (delivery) {
+      case OutboundDelivery.ToPlayers(List<String> recipientIds, var packet) -> {
+        for (String recipientId : recipientIds) {
+          broadcaster.sendPacket(recipientId, packet);
         }
       }
-      case PropSessionEvent.ContainerClosed(String recipientId, String propId) ->
-          broadcaster.sendPacket(recipientId, new ContainerClosedPacket(propId));
-      case PropSessionEvent.StationChanged(String recipientId, String propId, String stationType, int tier, String displayName) ->
-          broadcaster.sendPacket(recipientId, new StationStatePacket(propId, stationType, tier, displayName));
-    }
-  }
-
-  private ContainerStatePacket buildContainerPacket(Prop prop) {
-    ContainerProfile profile = Objects.requireNonNull(prop.definition().containerProfile());
-    Inventory inventory = prop.containerInventory().orElseThrow();
-    List<InventorySlotStatePacket> slotPackets = new ArrayList<>();
-    List<ItemStack> rawSlots = inventory.slotsSnapshot();
-    for (int index = 0; index < rawSlots.size(); index++) {
-      ItemStack stack = rawSlots.get(index);
-      if (stack != null) {
-        slotPackets.add(InventorySlotStatePacket.from(index, stack, false));
+      case OutboundDelivery.ToAllPlayers(var packet) -> {
+        for (Actor actor : gameState.actors()) {
+          if (actor.isPlayerActor()) {
+            broadcaster.sendPacket(actor.id, packet);
+          }
+        }
       }
+      case OutboundDelivery.ToMapSnapshot ignored -> {}
     }
-    return new ContainerStatePacket(
-        prop.id(),
-        prop.definition().displayName(),
-        profile.allowDeposits(),
-        inventory.capacity(),
-        slotPackets
-    );
   }
 
   private void flushDirtyInventories(GameState gameState) {
@@ -152,7 +91,10 @@ public class SnapshotBroadcastTask implements TickTask {
     }
   }
 
-  private Map<String, WorldStatePacket> buildSnapshotByMap(GameState gameState) {
+  private Map<String, WorldStatePacket> buildSnapshotByMap(
+      GameState gameState,
+      List<GameEvent> snapshotEvents
+  ) {
     Map<String, List<ActorStatePacket>> actorsByMap = gameState.actors().stream()
         .filter(Actor::isAlive)
         .collect(Collectors.groupingBy(
@@ -181,10 +123,7 @@ public class SnapshotBroadcastTask implements TickTask {
                 .toList()
         ));
 
-    Map<String, List<GameEvent>> eventsByMap = gameState.drainEvents().stream()
-        .map(worldEventPacketMapper::toPacket)
-        .filter(Optional::isPresent)
-        .map(Optional::get)
+    Map<String, List<GameEvent>> eventsByMap = snapshotEvents.stream()
         .collect(Collectors.groupingBy(GameEvent::mapId, Collectors.toList()));
 
     Map<String, WorldStatePacket> snapshots = new HashMap<>();

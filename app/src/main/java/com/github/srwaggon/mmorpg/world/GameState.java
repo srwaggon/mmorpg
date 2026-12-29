@@ -1,14 +1,9 @@
 package com.github.srwaggon.mmorpg.world;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
-import com.github.srwaggon.mmorpg.chat.ChatDeliveredEvent;
-import com.github.srwaggon.mmorpg.crafting.RecipesUpdatedEvent;
 import com.github.srwaggon.mmorpg.item.ground.GroundItem;
 import com.github.srwaggon.mmorpg.simulation.combat.Projectile;
-import com.github.srwaggon.mmorpg.world.map.PlayerMapChangedEvent;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
-import com.github.srwaggon.mmorpg.world.prop.PropDefinitionsUpdatedEvent;
-import com.github.srwaggon.mmorpg.world.prop.interaction.PropSessionEvent;
 
 import org.jspecify.annotations.NonNull;
 
@@ -28,13 +23,20 @@ public class GameState {
   private final Map<String, Projectile> projectiles = new ConcurrentHashMap<>();
   private final Map<String, GroundItem> groundItems = new ConcurrentHashMap<>();
 
-  private final List<WorldEvent> pendingEvents = new ArrayList<>();
-  private final List<ChatDeliveredEvent> pendingChatEvents = new ArrayList<>();
-  private final List<PlayerMapChangedEvent> pendingPlayerMapChangedEvents = new ArrayList<>();
-  private final List<PropSessionEvent> pendingPropSessionEvents = new ArrayList<>();
-  private final List<PropDefinitionsUpdatedEvent> pendingPropDefinitionEvents = new ArrayList<>();
+  private final List<Object> pendingDomainEvents = new ArrayList<>();
 
-  private final List<RecipesUpdatedEvent> pendingRecipeEvents = new ArrayList<>();
+  public void emit(Object event) {
+    if (event != null) {
+      pendingDomainEvents.add(event);
+    }
+  }
+
+  public List<Object> drainDomainEvents() {
+    List<Object> events = List.copyOf(pendingDomainEvents);
+    pendingDomainEvents.clear();
+    return events;
+  }
+
 
   private Function<String, Optional<TileMap>> mapFaultHandler;
 
@@ -149,70 +151,5 @@ public class GameState {
         .toList();
   }
 
-  public void emit(WorldEvent event) {
-    pendingEvents.add(event);
-  }
-
-  public List<WorldEvent> drainEvents() {
-    List<WorldEvent> gameEvents = List.copyOf(pendingEvents);
-    pendingEvents.clear();
-    return gameEvents;
-  }
-
-  public void emitChat(ChatDeliveredEvent event) {
-    pendingChatEvents.add(event);
-  }
-
-  public List<ChatDeliveredEvent> drainChatEvents() {
-    List<ChatDeliveredEvent> chatDeliveredEvents = List.copyOf(pendingChatEvents);
-    pendingChatEvents.clear();
-    return chatDeliveredEvents;
-  }
-
-  public void emitMapChange(PlayerMapChangedEvent playerMapChangedEvent) {
-    pendingPlayerMapChangedEvents.add(playerMapChangedEvent);
-  }
-
-  public List<PlayerMapChangedEvent> drainPlayerMapChangedEvents() {
-    List<PlayerMapChangedEvent> playerMapChangedEvents = List.copyOf(pendingPlayerMapChangedEvents);
-    pendingPlayerMapChangedEvents.clear();
-    return playerMapChangedEvents;
-  }
-
-  public void emitPropSessionEvent(PropSessionEvent event) {
-    if (event != null) {
-      pendingPropSessionEvents.add(event);
-    }
-  }
-
-  public List<PropSessionEvent> drainPropSessionEvents() {
-    List<PropSessionEvent> events = List.copyOf(pendingPropSessionEvents);
-    pendingPropSessionEvents.clear();
-    return events;
-  }
-
-  public void emitPropDefinitionsUpdated(PropDefinitionsUpdatedEvent event) {
-    if (event != null) {
-      pendingPropDefinitionEvents.add(event);
-    }
-  }
-
-  public List<PropDefinitionsUpdatedEvent> drainPropDefinitionEvents() {
-    List<PropDefinitionsUpdatedEvent> events = List.copyOf(pendingPropDefinitionEvents);
-    pendingPropDefinitionEvents.clear();
-    return events;
-  }
-
-  public void emitRecipesUpdated(RecipesUpdatedEvent event) {
-    if (event != null) {
-      pendingRecipeEvents.add(event);
-    }
-  }
-
-  public List<RecipesUpdatedEvent> drainRecipeEvents() {
-    List<RecipesUpdatedEvent> events = List.copyOf(pendingRecipeEvents);
-    pendingRecipeEvents.clear();
-    return events;
-  }
 
 }

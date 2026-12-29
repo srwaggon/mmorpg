@@ -100,7 +100,7 @@ public class MapTransitionSystem {
     sizedMovable.moveTo(destinationMap.id, newX, newY);
 
     if (sizedMovable instanceof Actor actor) {
-      gameState.emitMapChange(new PlayerMapChangedEvent(actor.id, destinationMap));
+      gameState.emit(new PlayerMapChangedEvent(actor.id, destinationMap));
     }
   }
 

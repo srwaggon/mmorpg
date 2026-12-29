@@ -44,10 +44,10 @@ import com.github.srwaggon.mmorpg.item.ground.GroundItemPickupService;
 import com.github.srwaggon.mmorpg.item.inventory.InventoryActionService;
 import com.github.srwaggon.mmorpg.item.inventory.InventorySerializer;
 import com.github.srwaggon.mmorpg.item.loot.LootDropSpawner;
+import com.github.srwaggon.mmorpg.net.DomainEventTranslator;
 import com.github.srwaggon.mmorpg.net.GameWebSocketHandler;
 import com.github.srwaggon.mmorpg.net.Packet.CraftItemInputPacket;
 import com.github.srwaggon.mmorpg.net.PacketCodec;
-import com.github.srwaggon.mmorpg.net.WorldEventPacketMapper;
 import com.github.srwaggon.mmorpg.persistence.ClasspathSeedLoader;
 import com.github.srwaggon.mmorpg.persistence.JsonRepository;
 import com.github.srwaggon.mmorpg.simulation.combat.AttackCooldownResolver;
@@ -250,7 +250,7 @@ public class Main {
 
     MapUnloader mapUnloader = new MapUnloader(List.of(propContainerPersistenceService::saveMapContainers), 60_000L);
 
-    WorldEventPacketMapper worldEventPacketMapper = WorldEventPacketMapper.defaultMapper();
+    DomainEventTranslator domainEventTranslator = new DomainEventTranslator(itemRegistry);
 
     GameLoop gameLoop = new GameLoop(
         gameState,
@@ -268,7 +268,7 @@ public class Main {
         .addTask(new GroundItemCleanupSystem())
         .addTask(new PropRespawnSystem(propContainerInitializer))
         .addTask(new PropSessionSystem(propInteractionConstraintEvaluator, propSessionService))
-        .addTask(new SnapshotBroadcastTask(broadcaster, itemRegistry, worldEventPacketMapper));
+        .addTask(new SnapshotBroadcastTask(broadcaster, domainEventTranslator));
 
     startWebServer(config, gameWebSocketHandler, spriteManifestService);
 

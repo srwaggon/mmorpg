@@ -46,7 +46,7 @@ public class TeleportService {
     if (actor.isPlayerActor()) {
       destinationMap.markPlayerActivity(clock.millis());
       if (!destinationMap.id.equals(previousMapId)) {
-        gameState.emitMapChange(new PlayerMapChangedEvent(actor.id, destinationMap));
+        gameState.emit(new PlayerMapChangedEvent(actor.id, destinationMap));
       }
     }
 

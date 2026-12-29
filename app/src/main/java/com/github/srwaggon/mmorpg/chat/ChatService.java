@@ -62,7 +62,7 @@ public class ChatService {
         .map(actor -> actor.id)
         .collect(Collectors.toSet());
 
-    gameState.emitChat(new ChatDeliveredEvent(recipientIds, packet));
+    gameState.emit(new ChatDeliveredEvent(recipientIds, packet));
   }
 
   public void sendSystemToActor(GameState gameState, Actor recipient, String text) {
@@ -78,7 +78,7 @@ public class ChatService {
         text,
         false
     );
-    gameState.emitChat(new ChatDeliveredEvent(Set.of(recipient.id), packet));
+    gameState.emit(new ChatDeliveredEvent(Set.of(recipient.id), packet));
   }
 
 
@@ -95,7 +95,7 @@ public class ChatService {
         .map(actor -> actor.id)
         .collect(Collectors.toSet());
 
-    gameState.emitChat(new ChatDeliveredEvent(recipientIds, packet));
+    gameState.emit(new ChatDeliveredEvent(recipientIds, packet));
   }
 
   private List<Actor> resolveListeners(GameState gameState, Actor speaker, ChatChannel channel) {

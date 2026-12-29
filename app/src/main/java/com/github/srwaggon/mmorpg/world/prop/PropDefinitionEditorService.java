@@ -40,8 +40,6 @@ public class PropDefinitionEditorService {
       }
     }
 
-    gameState.emitPropDefinitionsUpdated(
-        new PropDefinitionsUpdatedEvent(propRegistry.allDefinitions())
-    );
+    gameState.emit(new PropDefinitionsUpdatedEvent(propRegistry.allDefinitions()));
   }
 }

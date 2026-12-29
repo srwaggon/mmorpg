@@ -36,7 +36,7 @@ public class PropSessionService {
     }
 
     actor.activeStationPropId = prop.id();
-    gameState.emitPropSessionEvent(new PropSessionEvent.StationChanged(
+    gameState.emit(new PropSessionEvent.StationChanged(
         actor.id,
         prop.id(),
         profile.stationType(),
@@ -52,7 +52,7 @@ public class PropSessionService {
     }
     String closedPropId = actor.openContainerPropId;
     actor.openContainerPropId = null;
-    gameState.emitPropSessionEvent(new PropSessionEvent.ContainerClosed(actor.id, closedPropId));
+    gameState.emit(new PropSessionEvent.ContainerClosed(actor.id, closedPropId));
   }
 
   public void clearStation(Actor actor) {
@@ -60,7 +60,7 @@ public class PropSessionService {
       return;
     }
     actor.activeStationPropId = null;
-    gameState.emitPropSessionEvent(new PropSessionEvent.StationChanged(actor.id, null, null, 0, null));
+    gameState.emit(new PropSessionEvent.StationChanged(actor.id, null, null, 0, null));
   }
 
   public void closeAllSessions(Actor actor) {
@@ -74,7 +74,7 @@ public class PropSessionService {
     }
     for (Actor viewer : state.actorsOnMap(prop.mapId())) {
       if (prop.id().equals(viewer.openContainerPropId)) {
-        state.emitPropSessionEvent(new PropSessionEvent.ContainerUpdated(viewer.id, prop));
+        state.emit(new PropSessionEvent.ContainerUpdated(viewer.id, prop));
       }
     }
   }
@@ -83,6 +83,6 @@ public class PropSessionService {
     if (prop.containerInventory().isEmpty()) {
       return;
     }
-    gameState.emitPropSessionEvent(new PropSessionEvent.ContainerUpdated(actor.id, prop));
+    gameState.emit(new PropSessionEvent.ContainerUpdated(actor.id, prop));
   }
 }

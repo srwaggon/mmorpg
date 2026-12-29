@@ -55,7 +55,7 @@ public class RecipeDefinitionEditorService {
     RecipeDefinition saved = recipeRepository.save(recipe);
     recipeRegistry.register(saved);
 
-    gameState.emitRecipesUpdated(new RecipesUpdatedEvent(recipeRegistry.allRecipes()));
+    gameState.emit(new RecipesUpdatedEvent(recipeRegistry.allRecipes()));
     chatService.sendSystemToActor(
         gameState,
         actor,
