@@ -12,17 +12,25 @@ function ensureStylesheetLoaded() {
 }
 
 export class CraftingDrawer {
-  constructor(spriteRegistry, {isJoined, onCraft, onCloseSession}) {
+  constructor(spriteRegistry, {
+    isJoined,
+    onCraft,
+    onCloseSession,
+    onCreateRecipe,
+    onEditRecipe,
+  }) {
     ensureStylesheetLoaded();
 
     this.sprites = spriteRegistry;
     this.isJoined = isJoined;
     this.onCraft = onCraft;
     this.onCloseSession = onCloseSession;
+    this.onCreateRecipe = onCreateRecipe;
+    this.onEditRecipe = onEditRecipe;
 
     this.recipes = [];
     this.inventoryCounts = new Map();
-    this.station = null; // { propId, displayName, stationType, tier } | null
+    this.station = null;
     this.enabled = false;
     this.iconCanvases = [];
 
@@ -104,13 +112,25 @@ export class CraftingDrawer {
     this.titleLabel = document.createElement("span");
     this.titleLabel.textContent = "CRAFTING [C]";
 
+    const controls = document.createElement("div");
+    controls.style.display = "flex";
+    controls.style.alignItems = "center";
+    controls.style.gap = "8px";
+
+    const newBtn = document.createElement("button");
+    newBtn.type = "button";
+    newBtn.className = "sprite-palette-link-btn";
+    newBtn.textContent = "+ New";
+    newBtn.addEventListener("click", () => this.onCreateRecipe?.(this.station));
+
     const closeBtn = document.createElement("button");
     closeBtn.type = "button";
     closeBtn.className = "inventory-close-btn";
     closeBtn.textContent = "×";
     closeBtn.addEventListener("click", () => this.close(true));
 
-    header.append(this.titleLabel, closeBtn);
+    controls.append(newBtn, closeBtn);
+    header.append(this.titleLabel, controls);
 
     this.listEl = document.createElement("div");
     this.listEl.className = "crafting-list";
@@ -208,6 +228,17 @@ export class CraftingDrawer {
       ingRow.appendChild(pill);
     }
 
+    const actions = document.createElement("div");
+    actions.style.display = "flex";
+    actions.style.alignItems = "center";
+    actions.style.gap = "6px";
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "sprite-palette-link-btn";
+    editBtn.textContent = "Edit";
+    editBtn.addEventListener("click", () => this.onEditRecipe?.(recipe));
+
     const craftBtn = document.createElement("button");
     craftBtn.type = "button";
     craftBtn.className = "crafting-craft-btn";
@@ -217,7 +248,8 @@ export class CraftingDrawer {
       this.onCraft?.(recipe.id, this.station?.propId ?? null);
     });
 
-    top.append(outputInfo, craftBtn);
+    actions.append(editBtn, craftBtn);
+    top.append(outputInfo, actions);
     card.append(top, ingRow);
     return card;
   }

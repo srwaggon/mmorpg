@@ -1,18 +1,18 @@
+const noop = () => {
+};
+
 export class GameNetwork {
   constructor({
     onChatMessage,
-    onContainerClosed = () => {
-    },
-    onContainerState = () => {
-    },
+    onContainerClosed = noop,
+    onContainerState = noop,
     onInventoryState,
     onJoinError,
     onMapData,
-    onPropDefinitionsUpdated = () => {
-    },
+    onPropDefinitionsUpdated = noop,
+    onRecipesUpdated = noop,
     onState,
-    onStationState = () => {
-    },
+    onStationState = noop,
     onWelcome,
   }) {
     const protocol = window.location.protocol === "https" ? "wss" : "ws";
@@ -42,6 +42,9 @@ export class GameNetwork {
           break;
         case "PROP_DEFINITIONS_UPDATED":
           onPropDefinitionsUpdated(message);
+          break;
+        case "RECIPES_UPDATED":
+          onRecipesUpdated(message);
           break;
         case "STATE":
           onState(message);
@@ -110,6 +113,10 @@ export class GameNetwork {
 
   sendRemoveProp(propId) {
     this.#send({type: "REMOVE_PROP", propId});
+  }
+
+  sendSaveRecipeDefinition(recipe) {
+    this.#send({type: "SAVE_RECIPE_DEFINITION", recipe});
   }
 
   sendSavePropDefinition(definition) {

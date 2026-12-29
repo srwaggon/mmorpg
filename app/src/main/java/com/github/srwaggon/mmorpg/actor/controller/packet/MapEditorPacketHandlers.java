@@ -1,5 +1,6 @@
 package com.github.srwaggon.mmorpg.actor.controller.packet;
 
+import com.github.srwaggon.mmorpg.crafting.RecipeDefinitionEditorService;
 import com.github.srwaggon.mmorpg.net.Packet;
 import com.github.srwaggon.mmorpg.world.map.MapEditorService;
 import com.github.srwaggon.mmorpg.world.prop.PropDefinitionEditorService;
@@ -15,7 +16,9 @@ public final class MapEditorPacketHandlers {
   public static void registerAll(
       PacketDispatcher.Builder builder,
       MapEditorService mapEditorService,
-      PropDefinitionEditorService propDefinitionEditorService) {
+      PropDefinitionEditorService propDefinitionEditorService,
+      RecipeDefinitionEditorService recipeDefinitionEditorService
+  ) {
     builder
         .register(SetTilePropertyInputPacket.class, invocation -> {
           mapEditorService.setTileProperties(
@@ -80,9 +83,13 @@ public final class MapEditorPacketHandlers {
                 invocation.packet().definition()
             )
         )
-
-
-
+        .register(Packet.SaveRecipeDefinitionInputPacket.class, invocation ->
+            recipeDefinitionEditorService.saveRecipe(
+                invocation.gameState(),
+                invocation.actor(),
+                invocation.packet().recipe()
+            )
+        )
     ;
   }
 }

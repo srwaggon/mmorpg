@@ -2,6 +2,8 @@ package com.github.srwaggon.mmorpg.simulation.time;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.chat.ChatDeliveredEvent;
+import com.github.srwaggon.mmorpg.crafting.RecipesUpdatedEvent;
+import com.github.srwaggon.mmorpg.item.ItemRegistry;
 import com.github.srwaggon.mmorpg.item.ground.GroundItem;
 import com.github.srwaggon.mmorpg.item.inventory.Inventory;
 import com.github.srwaggon.mmorpg.item.stack.ItemStack;
@@ -32,13 +34,20 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 import static com.github.srwaggon.mmorpg.net.Packet.PropDefinitionsUpdatedPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.RecipeSummaryPacket;
+import static com.github.srwaggon.mmorpg.net.Packet.RecipesUpdatedPacket;
 
 public class SnapshotBroadcastTask implements TickTask {
 
   private final Broadcaster broadcaster;
+  private final ItemRegistry itemRegistry;
 
-  public SnapshotBroadcastTask(Broadcaster broadcaster) {
+  public SnapshotBroadcastTask(
+      Broadcaster broadcaster,
+      ItemRegistry itemRegistry
+  ) {
     this.broadcaster = broadcaster;
+    this.itemRegistry = itemRegistry;
   }
 
   @Override
@@ -72,6 +81,18 @@ public class SnapshotBroadcastTask implements TickTask {
 
     for (PropDefinitionsUpdatedEvent event : gameState.drainPropDefinitionEvents()) {
       PropDefinitionsUpdatedPacket packet = new PropDefinitionsUpdatedPacket(event.definitions());
+      for (Actor actor : gameState.actors()) {
+        if (actor.isPlayerActor()) {
+          broadcaster.sendPacket(actor.id, packet);
+        }
+      }
+    }
+
+    for (RecipesUpdatedEvent event : gameState.drainRecipeEvents()) {
+      List<RecipeSummaryPacket> summaries = event.recipes().stream()
+          .map(r -> RecipeSummaryPacket.from(r, itemRegistry))
+          .toList();
+      RecipesUpdatedPacket packet = new RecipesUpdatedPacket(summaries);
       for (Actor actor : gameState.actors()) {
         if (actor.isPlayerActor()) {
           broadcaster.sendPacket(actor.id, packet);

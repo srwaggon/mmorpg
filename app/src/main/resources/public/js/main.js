@@ -11,6 +11,7 @@ import {ItemTooltip} from "./inventory/itemTooltip.js";
 import {MapEditor} from "./editor/mapEditor.js";
 import {PresetStorage} from "./editor/presetStorage.js";
 import {PropDefinitionModal} from "./editor/propDefinitionModal.js";
+import {RecipeDefinitionModal} from "./crafting/recipeDefinitionModal.js";
 import {SpritePaletteDrawer} from "./editor/spritePaletteDrawer.js";
 import {SpriteRegistry} from "./rendering/spriteRegistry.js";
 import {WorldState} from "./core/worldState.js";
@@ -40,9 +41,15 @@ if (savedName) {
 }
 playerNameInput.focus();
 
+const recipeDefinitionModal = new RecipeDefinitionModal(sprites, {
+  onSaveRecipe: (recipe) => network.sendSaveRecipeDefinition(recipe),
+});
+
 const craftingDrawer = new CraftingDrawer(sprites, {
   isJoined: () => worldState.isJoined && !chat.isTyping,
   onCraft: (recipeId, stationPropId) => network.sendCraftItem(recipeId, stationPropId),
+  onCreateRecipe: (station) => recipeDefinitionModal.open(null, station),
+  onEditRecipe: (recipe) => recipeDefinitionModal.open(recipe),
   onCloseSession: () => network.sendClosePropSession(),
 });
 
@@ -67,6 +74,7 @@ const network = new GameNetwork({
   },
   onMapData: (mapData) => worldState.ingestMapData(mapData),
   onPropDefinitionsUpdated: (msg) => editorState.setPropDefinitions(msg.propDefinitions),
+  onRecipesUpdated: (msg) => craftingDrawer.setRecipes(msg.recipes),
   onState: (stateMessage) => worldState.ingestState(stateMessage, performance.now()),
   onStationState: (stationPacket) => {
     craftingDrawer.openStation(stationPacket);
@@ -75,6 +83,7 @@ const network = new GameNetwork({
     craftingDrawer.setRecipes(welcomeMessage.recipes);
     editorState.setActorTemplates(welcomeMessage.actorTemplates);
     editorState.setPropDefinitions(welcomeMessage.propDefinitions);
+    recipeDefinitionModal.setItemCatalog(welcomeMessage.itemCatalog);
     worldState.setPlayerActorId(welcomeMessage.id);
     loginError.textContent = "";
     loginOverlay.style.display = "none";

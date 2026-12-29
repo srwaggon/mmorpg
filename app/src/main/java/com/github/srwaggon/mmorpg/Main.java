@@ -32,6 +32,7 @@ import com.github.srwaggon.mmorpg.command.TeleportMapCommand;
 import com.github.srwaggon.mmorpg.command.TeleportSpawnCommand;
 import com.github.srwaggon.mmorpg.crafting.CraftingService;
 import com.github.srwaggon.mmorpg.crafting.RecipeDefinition;
+import com.github.srwaggon.mmorpg.crafting.RecipeDefinitionEditorService;
 import com.github.srwaggon.mmorpg.crafting.RecipeRegistry;
 import com.github.srwaggon.mmorpg.faction.Faction;
 import com.github.srwaggon.mmorpg.faction.FactionRegistry;
@@ -162,6 +163,7 @@ public class Main {
     JsonRepository<RecipeDefinition, String> recipeRepository = new JsonRepository<>(objectMapper, dataDirectory, RecipeDefinition.class, RecipeDefinition::id);
     seedLoader.seedIfEmpty(recipeRepository, RecipeDefinition.class, "/seed/recipes");
     RecipeRegistry recipeRegistry = new RecipeRegistry(recipeRepository.findAll());
+    RecipeDefinitionEditorService recipeDefinitionEditorService = new RecipeDefinitionEditorService(recipeRepository, recipeRegistry, itemRegistry, chatService);
     CraftingService craftingService = new CraftingService(recipeRegistry, itemRegistry, propInteractionConstraintEvaluator, chatService, clock);
 
     LootDropSpawner lootDropSpawner = new LootDropSpawner(itemRegistry);
@@ -222,7 +224,7 @@ public class Main {
     ChatPacketHandlers.registerAll(packetDispatcherBuilder, commandChain, chatService);
     CombatPacketHandlers.registerAll(packetDispatcherBuilder, meleeResolver, rangedAttackResolver);
     InventoryPacketHandlers.registerAll(packetDispatcherBuilder, groundItemPickupService, inventoryActionService);
-    MapEditorPacketHandlers.registerAll(packetDispatcherBuilder, mapEditorService, propDefinitionEditorService);
+    MapEditorPacketHandlers.registerAll(packetDispatcherBuilder, mapEditorService, propDefinitionEditorService, recipeDefinitionEditorService);
     MovementPacketHandlers.registerAll(packetDispatcherBuilder);
     packetDispatcherBuilder.register(InteractInputPacket.class, new InteractionInputPacketHandler(propInteractionService));
     packetDispatcherBuilder.register(ClosePropSessionInputPacket.class, (invocation) -> propSessionService.closeAllSessions(invocation.actor()));
@@ -263,7 +265,7 @@ public class Main {
         .addTask(new GroundItemCleanupSystem())
         .addTask(new PropRespawnSystem(propContainerInitializer))
         .addTask(new PropSessionSystem(propInteractionConstraintEvaluator, propSessionService))
-        .addTask(new SnapshotBroadcastTask(broadcaster));
+        .addTask(new SnapshotBroadcastTask(broadcaster, itemRegistry));
 
     startWebServer(config, gameWebSocketHandler, spriteManifestService);
 

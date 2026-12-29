@@ -74,6 +74,7 @@ import static com.github.srwaggon.mmorpg.net.Packet.WorldStatePacket;
     @JsonSubTypes.Type(value = JoinErrorPacket.class, name = "JOIN_ERROR"),
     @JsonSubTypes.Type(value = MapDataPacket.class, name = "MAP_DATA"),
     @JsonSubTypes.Type(value = PropDefinitionsUpdatedPacket.class, name = "PROP_DEFINITIONS_UPDATED"),
+    @JsonSubTypes.Type(value = RecipesUpdatedPacket.class, name = "RECIPES_UPDATED"),
     @JsonSubTypes.Type(value = StationStatePacket.class, name = "STATION_STATE"),
     @JsonSubTypes.Type(value = WelcomePacket.class, name = "WELCOME"),
     @JsonSubTypes.Type(value = WorldStatePacket.class, name = "STATE"),
@@ -93,6 +94,7 @@ import static com.github.srwaggon.mmorpg.net.Packet.WorldStatePacket;
     @JsonSubTypes.Type(value = PlacePropInputPacket.class, name = "PLACE_PROP"),
     @JsonSubTypes.Type(value = RemovePropInputPacket.class, name = "REMOVE_PROP"),
     @JsonSubTypes.Type(value = SavePropDefinitionInputPacket.class, name = "SAVE_PROP_DEFINITION"),
+    @JsonSubTypes.Type(value = SaveRecipeDefinitionInputPacket.class, name = "SAVE_RECIPE_DEFINITION"),
     @JsonSubTypes.Type(value = SelectTargetInputPacket.class, name = "SELECT_TARGET"),
     @JsonSubTypes.Type(value = SetTilePropertyInputPacket.class, name = "SET_TILE_PROPERTIES"),
     @JsonSubTypes.Type(value = SetTileSpawnInputPacket.class, name = "SET_TILE_SPAWN"),
@@ -233,6 +235,16 @@ public sealed interface Packet {
           item.weaponProfile(),
           equipped
       );
+    }
+  }
+
+  record ItemSummaryPacket(
+      String id,
+      String displayName,
+      String spriteId
+  ) {
+    public static ItemSummaryPacket from(ItemDefinition item) {
+      return new ItemSummaryPacket(item.id(), item.displayName(), item.spriteId());
     }
   }
 
@@ -415,6 +427,13 @@ public sealed interface Packet {
     }
   }
 
+  record RecipesUpdatedPacket(
+      List<RecipeSummaryPacket> recipes
+  ) implements Packet {}
+
+  record SaveRecipeDefinitionInputPacket(
+      RecipeDefinition recipe
+  ) implements Packet {}
 
   record StationStatePacket(
       @Nullable String propId,
@@ -427,7 +446,8 @@ public sealed interface Packet {
       String id,
       List<ActorRecordSummaryPacket> actorTemplates,
       List<PropDefinition> propDefinitions,
-      List<RecipeSummaryPacket> recipes
+      List<RecipeSummaryPacket> recipes,
+      List<ItemSummaryPacket> itemCatalog
   ) implements Packet {}
 
   record WorldStatePacket(

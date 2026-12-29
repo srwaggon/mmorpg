@@ -2,6 +2,7 @@ package com.github.srwaggon.mmorpg.world;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.chat.ChatDeliveredEvent;
+import com.github.srwaggon.mmorpg.crafting.RecipesUpdatedEvent;
 import com.github.srwaggon.mmorpg.item.ground.GroundItem;
 import com.github.srwaggon.mmorpg.simulation.combat.Projectile;
 import com.github.srwaggon.mmorpg.world.map.PlayerMapChangedEvent;
@@ -34,6 +35,8 @@ public class GameState {
   private final List<PlayerMapChangedEvent> pendingPlayerMapChangedEvents = new ArrayList<>();
   private final List<PropSessionEvent> pendingPropSessionEvents = new ArrayList<>();
   private final List<PropDefinitionsUpdatedEvent> pendingPropDefinitionEvents = new ArrayList<>();
+
+  private final List<RecipesUpdatedEvent> pendingRecipeEvents = new ArrayList<>();
 
   private Function<String, Optional<TileMap>> mapFaultHandler;
 
@@ -201,4 +204,17 @@ public class GameState {
     pendingPropDefinitionEvents.clear();
     return events;
   }
+
+  public void emitRecipesUpdated(RecipesUpdatedEvent event) {
+    if (event != null) {
+      pendingRecipeEvents.add(event);
+    }
+  }
+
+  public List<RecipesUpdatedEvent> drainRecipeEvents() {
+    List<RecipesUpdatedEvent> events = List.copyOf(pendingRecipeEvents);
+    pendingRecipeEvents.clear();
+    return events;
+  }
+
 }

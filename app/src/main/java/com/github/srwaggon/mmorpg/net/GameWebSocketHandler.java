@@ -28,7 +28,7 @@ import static com.github.srwaggon.mmorpg.net.Packet.InventoryStatePacket;
 import static com.github.srwaggon.mmorpg.net.Packet.JoinErrorPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.JoinInputPacket;
 import static com.github.srwaggon.mmorpg.net.Packet.MapDataPacket;
-import static com.github.srwaggon.mmorpg.net.Packet.RecipeSummaryPacket.*;
+import static com.github.srwaggon.mmorpg.net.Packet.RecipeSummaryPacket.from;
 import static com.github.srwaggon.mmorpg.net.Packet.WelcomePacket;
 import static com.github.srwaggon.mmorpg.net.Packet.WorldStatePacket;
 
@@ -97,18 +97,22 @@ public class GameWebSocketHandler implements Broadcaster {
       case PlayerSessionManager.JoinResult.Success(var player, var initialMap) -> {
         context.attribute(PLAYER_ID_ATTRIBUTE, player.id);
         sessionsByPlayerId.put(player.id, context);
+
         List<ActorRecordSummaryPacket> records = actorRepository.findAll().stream()
             .map((ActorRecord record) -> ActorRecordSummaryPacket.from(
                 record,
                 actorRepository.relativeDirectoryOf(record.id())
             ))
             .toList();
+
         List<Packet.RecipeSummaryPacket> recipes = recipeRegistry.allRecipes().stream()
             .map(recipe -> from(
                 recipe,
                 itemRegistry))
             .toList();
-        sendPacket(context, new WelcomePacket(player.id, records, propRegistry.allDefinitions(), recipes));
+
+        List<Packet.ItemSummaryPacket> itemCatalog = itemRegistry.allItems().stream().map(Packet.ItemSummaryPacket::from).toList();
+        sendPacket(context, new WelcomePacket(player.id, records, propRegistry.allDefinitions(), recipes, itemCatalog));
         sendMapData(context, initialMap);
         player.inventoryDirty = false;
         sendPacket(context, InventoryStatePacket.from(player));
