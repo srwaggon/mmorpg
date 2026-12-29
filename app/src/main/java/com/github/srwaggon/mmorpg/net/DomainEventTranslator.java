@@ -1,28 +1,27 @@
 package com.github.srwaggon.mmorpg.net;
 
-import com.github.srwaggon.mmorpg.chat.ChatDeliveredEvent;
-import com.github.srwaggon.mmorpg.crafting.RecipesUpdatedEvent;
 import com.github.srwaggon.mmorpg.item.ItemRegistry;
 import com.github.srwaggon.mmorpg.net.Packet.GameEvent;
-import com.github.srwaggon.mmorpg.net.Packet.MapDataPacket;
-import com.github.srwaggon.mmorpg.net.Packet.PropDefinitionsUpdatedPacket;
-import com.github.srwaggon.mmorpg.net.Packet.RecipeSummaryPacket;
-import com.github.srwaggon.mmorpg.net.Packet.RecipesUpdatedPacket;
-import com.github.srwaggon.mmorpg.net.event.AttackBlockedPacketMapper;
-import com.github.srwaggon.mmorpg.net.event.AttackParriedPacketMapper;
-import com.github.srwaggon.mmorpg.net.event.DamageDealtPacketMapper;
-import com.github.srwaggon.mmorpg.net.event.MapSpawnsUpdatedPacketMapper;
-import com.github.srwaggon.mmorpg.net.event.PropSessionEventTranslators;
-import com.github.srwaggon.mmorpg.net.event.SlashPacketMapper;
-import com.github.srwaggon.mmorpg.net.event.TileUpdatedPacketMapper;
+import com.github.srwaggon.mmorpg.net.event.AttackBlockedTranslator;
+import com.github.srwaggon.mmorpg.net.event.AttackParriedTranslator;
+import com.github.srwaggon.mmorpg.net.event.ChatDeliveredTranslator;
+import com.github.srwaggon.mmorpg.net.event.ContainerClosedTranslator;
+import com.github.srwaggon.mmorpg.net.event.ContainerUpdatedTranslator;
+import com.github.srwaggon.mmorpg.net.event.DamageDealtTranslator;
+import com.github.srwaggon.mmorpg.net.event.MapSpawnsUpdatedTranslator;
+import com.github.srwaggon.mmorpg.net.event.PlayerMapChangedTranslator;
+import com.github.srwaggon.mmorpg.net.event.PropDefinitionsUpdatedTranslator;
+import com.github.srwaggon.mmorpg.net.event.RecipesUpdatedTranslator;
+import com.github.srwaggon.mmorpg.net.event.SlashPerformedTranslator;
+import com.github.srwaggon.mmorpg.net.event.StationChangedTranslator;
+import com.github.srwaggon.mmorpg.net.event.TileUpdatedTranslator;
 import com.github.srwaggon.mmorpg.utility.HandlerRegistry;
 import com.github.srwaggon.mmorpg.utility.TypeHandler;
 import com.github.srwaggon.mmorpg.world.WorldEvent;
-import com.github.srwaggon.mmorpg.world.map.PlayerMapChangedEvent;
-import com.github.srwaggon.mmorpg.world.map.TileMap;
-import com.github.srwaggon.mmorpg.world.prop.PropDefinitionsUpdatedEvent;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 public class DomainEventTranslator {
 
@@ -31,45 +30,27 @@ public class DomainEventTranslator {
   public DomainEventTranslator(ItemRegistry itemRegistry) {
     HandlerRegistry.Builder<Object, List<OutboundMessage>> builder = HandlerRegistry.builder();
 
-    registerWorldEventMappers(builder, List.of(
-        new SlashPacketMapper(),
-        new AttackBlockedPacketMapper(),
-        new DamageDealtPacketMapper(),
-        new AttackParriedPacketMapper(),
-        new TileUpdatedPacketMapper(),
-        new MapSpawnsUpdatedPacketMapper()
-    ));
+    Stream.<TypeHandler<? extends WorldEvent, GameEvent>>of(
+            new SlashPerformedTranslator(),
+            new AttackBlockedTranslator(),
+            new DamageDealtTranslator(),
+            new AttackParriedTranslator(),
+            new TileUpdatedTranslator(),
+            new MapSpawnsUpdatedTranslator()
+        )
+        .map(DomainEventTranslator::wrapWorldEventMapper)
+        .toList()
+        .forEach(builder::register);
 
-    registerTranslators(builder, PropSessionEventTranslators.all());
-
-    builder.register(TypeHandler.of(ChatDeliveredEvent.class, event ->
-        List.of(OutboundMessage.toPlayers(event.recipientActorIds(), event.message()))
-    ));
-
-    builder.register(TypeHandler.of(PlayerMapChangedEvent.class, event -> {
-      TileMap destination = event.destinationMap();
-      return List.of(OutboundMessage.beforeSnapshotToPlayer(
-          event.playerId(),
-          new MapDataPacket(
-              destination.id,
-              TileMap.TILE_SIZE,
-              destination.getWorldCoordinate().orElse(null),
-              destination.tiles(),
-              destination.spawns()
-          )
-      ));
-    }));
-
-    builder.register(TypeHandler.of(PropDefinitionsUpdatedEvent.class, event ->
-        List.of(OutboundMessage.toAll(new PropDefinitionsUpdatedPacket(event.definitions())))
-    ));
-
-    builder.register(TypeHandler.of(RecipesUpdatedEvent.class, event -> {
-      List<RecipeSummaryPacket> summaries = event.recipes().stream()
-          .map(r -> RecipeSummaryPacket.from(r, itemRegistry))
-          .toList();
-      return List.of(OutboundMessage.toAll(new RecipesUpdatedPacket(summaries)));
-    }));
+    List.<TypeHandler<?, List<OutboundMessage>>>of(
+        new ContainerUpdatedTranslator(),
+        new ContainerClosedTranslator(),
+        new StationChangedTranslator(),
+        new ChatDeliveredTranslator(),
+        new PlayerMapChangedTranslator(),
+        new PropDefinitionsUpdatedTranslator(),
+        new RecipesUpdatedTranslator(itemRegistry)
+    ).forEach(builder::register);
 
     this.registry = builder.build();
   }
@@ -81,29 +62,11 @@ public class DomainEventTranslator {
   private static <E extends WorldEvent> TypeHandler<E, List<OutboundMessage>> wrapWorldEventMapper(
       TypeHandler<E, GameEvent> mapper
   ) {
-    return TypeHandler.of(mapper.handledType(), event -> {
-      GameEvent packet = mapper.handle(event);
-      return packet == null ? List.of() : List.of(OutboundMessage.inMapSnapshot(packet));
-    });
+    return TypeHandler.of(mapper.handledType(), event ->
+        Optional.ofNullable(mapper.handle(event))
+            .map(OutboundMessage::inMapSnapshot)
+            .map(List::of)
+            .orElse(List.of()));
   }
 
-  @SuppressWarnings({"unchecked", "rawtypes"})
-  private static void registerWorldEventMappers(
-      HandlerRegistry.Builder<Object, List<OutboundMessage>> builder,
-      List<TypeHandler<? extends WorldEvent, GameEvent>> mappers
-  ) {
-    for (TypeHandler mapper : mappers) {
-      builder.register(wrapWorldEventMapper(mapper));
-    }
-  }
-
-  @SuppressWarnings({"unchecked", "rawtypes"})
-  private static void registerTranslators(
-      HandlerRegistry.Builder<Object, List<OutboundMessage>> builder,
-      List<TypeHandler<?, List<OutboundMessage>>> handlers
-  ) {
-    for (TypeHandler handler : handlers) {
-      builder.register(handler);
-    }
-  }
 }

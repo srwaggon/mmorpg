@@ -6,7 +6,7 @@ import com.github.srwaggon.mmorpg.utility.TypeHandler;
 import static com.github.srwaggon.mmorpg.net.Packet.GameEvent;
 import static com.github.srwaggon.mmorpg.world.WorldEvent.DamageDealt;
 
-public class DamageDealtPacketMapper implements TypeHandler<DamageDealt, GameEvent> {
+public class DamageDealtTranslator implements TypeHandler<DamageDealt, GameEvent> {
   @Override
   public Class<DamageDealt> handledType() {
     return DamageDealt.class;

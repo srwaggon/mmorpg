@@ -37,7 +37,6 @@ public class GameState {
     return events;
   }
 
-
   private Function<String, Optional<TileMap>> mapFaultHandler;
 
   public GameState() {

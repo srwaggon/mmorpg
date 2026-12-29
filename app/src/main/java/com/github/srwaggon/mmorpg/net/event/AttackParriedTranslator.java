@@ -6,7 +6,7 @@ import com.github.srwaggon.mmorpg.utility.TypeHandler;
 import static com.github.srwaggon.mmorpg.net.Packet.GameEvent;
 import static com.github.srwaggon.mmorpg.world.WorldEvent.AttackParried;
 
-public class AttackParriedPacketMapper implements TypeHandler<AttackParried, GameEvent> {
+public class AttackParriedTranslator implements TypeHandler<AttackParried, GameEvent> {
   @Override
   public Class<AttackParried> handledType() {
     return AttackParried.class;

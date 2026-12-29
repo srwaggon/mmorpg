@@ -1,12 +1,12 @@
 package com.github.srwaggon.mmorpg.net;
 
 import com.github.srwaggon.mmorpg.net.Packet.GameEvent;
-import com.github.srwaggon.mmorpg.net.event.AttackBlockedPacketMapper;
-import com.github.srwaggon.mmorpg.net.event.AttackParriedPacketMapper;
-import com.github.srwaggon.mmorpg.net.event.DamageDealtPacketMapper;
-import com.github.srwaggon.mmorpg.net.event.MapSpawnsUpdatedPacketMapper;
-import com.github.srwaggon.mmorpg.net.event.SlashPacketMapper;
-import com.github.srwaggon.mmorpg.net.event.TileUpdatedPacketMapper;
+import com.github.srwaggon.mmorpg.net.event.AttackBlockedTranslator;
+import com.github.srwaggon.mmorpg.net.event.AttackParriedTranslator;
+import com.github.srwaggon.mmorpg.net.event.DamageDealtTranslator;
+import com.github.srwaggon.mmorpg.net.event.MapSpawnsUpdatedTranslator;
+import com.github.srwaggon.mmorpg.net.event.SlashPerformedTranslator;
+import com.github.srwaggon.mmorpg.net.event.TileUpdatedTranslator;
 import com.github.srwaggon.mmorpg.utility.HandlerRegistry;
 import com.github.srwaggon.mmorpg.utility.TypeHandler;
 import com.github.srwaggon.mmorpg.world.WorldEvent;
@@ -30,12 +30,12 @@ public class WorldEventPacketMapper {
 
   public static WorldEventPacketMapper defaultMapper() {
     return new WorldEventPacketMapper(List.of(
-        new SlashPacketMapper(),
-        new AttackBlockedPacketMapper(),
-        new DamageDealtPacketMapper(),
-        new AttackParriedPacketMapper(),
-        new TileUpdatedPacketMapper(),
-        new MapSpawnsUpdatedPacketMapper()
+        new SlashPerformedTranslator(),
+        new AttackBlockedTranslator(),
+        new DamageDealtTranslator(),
+        new AttackParriedTranslator(),
+        new TileUpdatedTranslator(),
+        new MapSpawnsUpdatedTranslator()
     ));
   }
 }

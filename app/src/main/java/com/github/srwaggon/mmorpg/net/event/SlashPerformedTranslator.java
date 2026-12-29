@@ -6,7 +6,7 @@ import static com.github.srwaggon.mmorpg.net.Packet.GameEvent;
 import static com.github.srwaggon.mmorpg.net.Packet.SlashEvent;
 import static com.github.srwaggon.mmorpg.world.WorldEvent.SlashPerformed;
 
-public class SlashPacketMapper implements TypeHandler<SlashPerformed, GameEvent> {
+public class SlashPerformedTranslator implements TypeHandler<SlashPerformed, GameEvent> {
   @Override
   public Class<SlashPerformed> handledType() {
     return SlashPerformed.class;

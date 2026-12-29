@@ -6,7 +6,7 @@ import com.github.srwaggon.mmorpg.world.WorldEvent.AttackBlocked;
 import static com.github.srwaggon.mmorpg.net.Packet.BlockEvent;
 import static com.github.srwaggon.mmorpg.net.Packet.GameEvent;
 
-public class AttackBlockedPacketMapper implements TypeHandler<AttackBlocked, GameEvent> {
+public class AttackBlockedTranslator implements TypeHandler<AttackBlocked, GameEvent> {
   @Override
   public Class<AttackBlocked> handledType() {
     return AttackBlocked.class;
