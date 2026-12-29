@@ -2,6 +2,9 @@ package com.github.srwaggon.mmorpg.net;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.item.ground.GroundItem;
+import com.github.srwaggon.mmorpg.net.OutboundMessage.Audience;
+import com.github.srwaggon.mmorpg.net.OutboundMessage.DeliveryStage;
+import com.github.srwaggon.mmorpg.net.OutboundMessage.Payload;
 import com.github.srwaggon.mmorpg.net.Packet.ActorStatePacket;
 import com.github.srwaggon.mmorpg.net.Packet.GameEvent;
 import com.github.srwaggon.mmorpg.net.Packet.GroundItemStatePacket;
@@ -10,16 +13,15 @@ import com.github.srwaggon.mmorpg.net.Packet.ProjectileStatePacket;
 import com.github.srwaggon.mmorpg.net.Packet.PropStatePacket;
 import com.github.srwaggon.mmorpg.net.Packet.WorldStatePacket;
 import com.github.srwaggon.mmorpg.simulation.time.TickTask;
-import com.github.srwaggon.mmorpg.utility.HandlerRegistry;
-import com.github.srwaggon.mmorpg.utility.TypeHandler;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
 
-import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 public class SnapshotBroadcastTask implements TickTask {
@@ -31,48 +33,45 @@ public class SnapshotBroadcastTask implements TickTask {
       Broadcaster broadcaster,
       DomainEventTranslator eventTranslator
   ) {
-    this.broadcaster = broadcaster;
-    this.eventTranslator = eventTranslator;
+    this.broadcaster = Objects.requireNonNull(broadcaster);
+    this.eventTranslator = Objects.requireNonNull(eventTranslator);
   }
 
   @Override
   public void run(GameState gameState, float deltaSeconds, long nowMs) {
-    List<OutboundDelivery> deliveries = gameState.drainDomainEvents().stream()
+    Map<DeliveryStage, List<OutboundMessage>> byStage = gameState.drainDomainEvents().stream()
         .flatMap(event -> eventTranslator.translate(event).stream())
+        .collect(Collectors.groupingBy(
+            OutboundMessage::stage,
+            () -> new EnumMap<>(DeliveryStage.class),
+            Collectors.toList()
+        ));
+
+    deliverStandalone(byStage.getOrDefault(DeliveryStage.BEFORE_SNAPSHOT, List.of()));
+
+    List<GameEvent> snapshotEvents = byStage.getOrDefault(DeliveryStage.IN_SNAPSHOT, List.of()).stream()
+        .map(OutboundMessage::payload)
+        .filter(Payload.SnapshotEvent.class::isInstance)
+        .map(p -> ((Payload.SnapshotEvent) p).event())
         .toList();
 
-    List<GameEvent> mapSnapshotEvents = new ArrayList<>();
-    List<Runnable> postSnapshotActions = new ArrayList<>();
+    broadcaster.broadcastByMap(buildSnapshotByMap(gameState, snapshotEvents));
 
-    HandlerRegistry<OutboundDelivery, Void> router = HandlerRegistry.<OutboundDelivery, Void>builder()
-        .register(TypeHandler.of(OutboundDelivery.PreSnapshotToPlayers.class, d -> {
-          d.recipientActorIds().forEach(id -> broadcaster.sendPacket(id, d.packet()));
-          return null;
-        }))
-        .register(TypeHandler.of(OutboundDelivery.InMapSnapshot.class, d -> {
-          mapSnapshotEvents.add(d.event());
-          return null;
-        }))
-        .register(TypeHandler.of(OutboundDelivery.ToPlayers.class, d -> {
-          postSnapshotActions.add(() ->
-              d.recipientActorIds().forEach(id -> broadcaster.sendPacket(id, d.packet())));
-          return null;
-        }))
-        .register(TypeHandler.of(OutboundDelivery.ToAllPlayers.class, d -> {
-          postSnapshotActions.add(() ->
-              gameState.actors().stream()
-                  .filter(Actor::isPlayerActor)
-                  .forEach(actor -> broadcaster.sendPacket(actor.id, d.packet())));
-          return null;
-        }))
-        .build();
-
-    deliveries.forEach(router::dispatch);
-
-    broadcaster.broadcastByMap(buildSnapshotByMap(gameState, mapSnapshotEvents));
-
-    postSnapshotActions.forEach(Runnable::run);
+    deliverStandalone(byStage.getOrDefault(DeliveryStage.AFTER_SNAPSHOT, List.of()));
     flushDirtyInventories(gameState);
+  }
+
+  private void deliverStandalone(List<OutboundMessage> messages) {
+    for (OutboundMessage message : messages) {
+      if (!(message.payload() instanceof Payload.Standalone(Packet packet))) {
+        continue;
+      }
+      switch (message.audience()) {
+        case Audience.Direct(List<String> playerIds) -> broadcaster.sendToPlayers(playerIds, packet);
+        case Audience.MapScope(String mapId) -> broadcaster.sendToMap(mapId, packet);
+        case Audience.Global() -> broadcaster.sendToAll(packet);
+      }
+    }
   }
 
   private void flushDirtyInventories(GameState gameState) {

@@ -26,10 +26,10 @@ import java.util.List;
 
 public class DomainEventTranslator {
 
-  private final HandlerRegistry<Object, List<OutboundDelivery>> registry;
+  private final HandlerRegistry<Object, List<OutboundMessage>> registry;
 
   public DomainEventTranslator(ItemRegistry itemRegistry) {
-    HandlerRegistry.Builder<Object, List<OutboundDelivery>> builder = HandlerRegistry.builder();
+    HandlerRegistry.Builder<Object, List<OutboundMessage>> builder = HandlerRegistry.builder();
 
     registerWorldEventMappers(builder, List.of(
         new SlashPacketMapper(),
@@ -43,12 +43,12 @@ public class DomainEventTranslator {
     registerTranslators(builder, PropSessionEventTranslators.all());
 
     builder.register(TypeHandler.of(ChatDeliveredEvent.class, event ->
-        List.of(OutboundDelivery.ToPlayers.of(event.recipientActorIds(), event.message()))
+        List.of(OutboundMessage.toPlayers(event.recipientActorIds(), event.message()))
     ));
 
     builder.register(TypeHandler.of(PlayerMapChangedEvent.class, event -> {
       TileMap destination = event.destinationMap();
-      return List.of(OutboundDelivery.PreSnapshotToPlayers.of(
+      return List.of(OutboundMessage.beforeSnapshotToPlayer(
           event.playerId(),
           new MapDataPacket(
               destination.id,
@@ -61,37 +61,35 @@ public class DomainEventTranslator {
     }));
 
     builder.register(TypeHandler.of(PropDefinitionsUpdatedEvent.class, event ->
-        List.of(new OutboundDelivery.ToAllPlayers(
-            new PropDefinitionsUpdatedPacket(event.definitions())
-        ))
+        List.of(OutboundMessage.toAll(new PropDefinitionsUpdatedPacket(event.definitions())))
     ));
 
     builder.register(TypeHandler.of(RecipesUpdatedEvent.class, event -> {
       List<RecipeSummaryPacket> summaries = event.recipes().stream()
           .map(r -> RecipeSummaryPacket.from(r, itemRegistry))
           .toList();
-      return List.of(new OutboundDelivery.ToAllPlayers(new RecipesUpdatedPacket(summaries)));
+      return List.of(OutboundMessage.toAll(new RecipesUpdatedPacket(summaries)));
     }));
 
     this.registry = builder.build();
   }
 
-  public List<OutboundDelivery> translate(Object domainEvent) {
+  public List<OutboundMessage> translate(Object domainEvent) {
     return registry.dispatch(domainEvent).orElse(List.of());
   }
 
-  private static <E extends WorldEvent> TypeHandler<E, List<OutboundDelivery>> wrapWorldEventMapper(
+  private static <E extends WorldEvent> TypeHandler<E, List<OutboundMessage>> wrapWorldEventMapper(
       TypeHandler<E, GameEvent> mapper
   ) {
     return TypeHandler.of(mapper.handledType(), event -> {
       GameEvent packet = mapper.handle(event);
-      return packet == null ? List.of() : List.of(new OutboundDelivery.InMapSnapshot(packet));
+      return packet == null ? List.of() : List.of(OutboundMessage.inMapSnapshot(packet));
     });
   }
 
   @SuppressWarnings({"unchecked", "rawtypes"})
   private static void registerWorldEventMappers(
-      HandlerRegistry.Builder<Object, List<OutboundDelivery>> builder,
+      HandlerRegistry.Builder<Object, List<OutboundMessage>> builder,
       List<TypeHandler<? extends WorldEvent, GameEvent>> mappers
   ) {
     for (TypeHandler mapper : mappers) {
@@ -101,8 +99,8 @@ public class DomainEventTranslator {
 
   @SuppressWarnings({"unchecked", "rawtypes"})
   private static void registerTranslators(
-      HandlerRegistry.Builder<Object, List<OutboundDelivery>> builder,
-      List<TypeHandler<?, List<OutboundDelivery>>> handlers
+      HandlerRegistry.Builder<Object, List<OutboundMessage>> builder,
+      List<TypeHandler<?, List<OutboundMessage>>> handlers
   ) {
     for (TypeHandler handler : handlers) {
       builder.register(handler);

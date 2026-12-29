@@ -28,6 +28,36 @@ public class WebSocketBroadcaster implements Broadcaster {
   }
 
   @Override
+  public void sendToMap(String mapId, Packet packet) {
+    if (mapId == null || packet == null) {
+      return;
+    }
+    String json = packetCodec.encode(packet).orElse(null);
+    if (json == null) {
+      return;
+    }
+    sessionRegistry.forEachOpenSession((playerId, session) ->
+        gameState.findActor(playerId)
+            .filter(actor -> actor.isOnMap(mapId))
+            .ifPresent(actor -> sessionRegistry.sendRawJson(playerId, json))
+    );
+  }
+
+  @Override
+  public void sendToAll(Packet packet) {
+    if (packet == null) {
+      return;
+    }
+    String json = packetCodec.encode(packet).orElse(null);
+    if (json == null) {
+      return;
+    }
+    sessionRegistry.forEachOpenSession((playerId, session) ->
+        sessionRegistry.sendRawJson(playerId, json)
+    );
+  }
+
+  @Override
   public void broadcastByMap(Map<String, WorldStatePacket> stateByMap) {
     Map<String, String> encodedJsonByMap = new HashMap<>();
 

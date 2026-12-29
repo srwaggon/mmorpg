@@ -2,7 +2,7 @@ package com.github.srwaggon.mmorpg.net.event;
 
 import com.github.srwaggon.mmorpg.item.inventory.Inventory;
 import com.github.srwaggon.mmorpg.item.stack.ItemStack;
-import com.github.srwaggon.mmorpg.net.OutboundDelivery;
+import com.github.srwaggon.mmorpg.net.OutboundMessage;
 import com.github.srwaggon.mmorpg.net.Packet.ContainerClosedPacket;
 import com.github.srwaggon.mmorpg.net.Packet.ContainerStatePacket;
 import com.github.srwaggon.mmorpg.net.Packet.InventorySlotStatePacket;
@@ -22,7 +22,7 @@ public final class PropSessionEventTranslators {
 
   private PropSessionEventTranslators() {}
 
-  public static List<TypeHandler<?, List<OutboundDelivery>>> all() {
+  public static List<TypeHandler<?, List<OutboundMessage>>> all() {
     return List.of(
         new ContainerUpdatedTranslator(),
         new ContainerClosedTranslator(),
@@ -30,19 +30,19 @@ public final class PropSessionEventTranslators {
     );
   }
 
-  public static class ContainerUpdatedTranslator implements TypeHandler<ContainerUpdated, List<OutboundDelivery>> {
+  public static class ContainerUpdatedTranslator implements TypeHandler<ContainerUpdated, List<OutboundMessage>> {
     @Override
     public Class<ContainerUpdated> handledType() {
       return ContainerUpdated.class;
     }
 
     @Override
-    public List<OutboundDelivery> handle(ContainerUpdated event) {
+    public List<OutboundMessage> handle(ContainerUpdated event) {
       Prop prop = event.prop();
       if (prop.containerInventory().isEmpty() || prop.definition().containerProfile() == null) {
         return List.of();
       }
-      return List.of(OutboundDelivery.ToPlayers.of(event.recipientActorId(), buildContainerPacket(prop)));
+      return List.of(OutboundMessage.toPlayer(event.recipientActorId(), buildContainerPacket(prop)));
     }
 
     private ContainerStatePacket buildContainerPacket(Prop prop) {
@@ -66,30 +66,30 @@ public final class PropSessionEventTranslators {
     }
   }
 
-  public static class ContainerClosedTranslator implements TypeHandler<ContainerClosed, List<OutboundDelivery>> {
+  public static class ContainerClosedTranslator implements TypeHandler<ContainerClosed, List<OutboundMessage>> {
     @Override
     public Class<ContainerClosed> handledType() {
       return ContainerClosed.class;
     }
 
     @Override
-    public List<OutboundDelivery> handle(ContainerClosed event) {
-      return List.of(OutboundDelivery.ToPlayers.of(
+    public List<OutboundMessage> handle(ContainerClosed event) {
+      return List.of(OutboundMessage.toPlayer(
           event.recipientActorId(),
           new ContainerClosedPacket(event.propId())
       ));
     }
   }
 
-  public static class StationChangedTranslator implements TypeHandler<StationChanged, List<OutboundDelivery>> {
+  public static class StationChangedTranslator implements TypeHandler<StationChanged, List<OutboundMessage>> {
     @Override
     public Class<StationChanged> handledType() {
       return StationChanged.class;
     }
 
     @Override
-    public List<OutboundDelivery> handle(StationChanged event) {
-      return List.of(OutboundDelivery.ToPlayers.of(
+    public List<OutboundMessage> handle(StationChanged event) {
+      return List.of(OutboundMessage.toPlayer(
           event.recipientActorId(),
           new StationStatePacket(event.propId(), event.stationType(), event.tier(), event.displayName())
       ));
