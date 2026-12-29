@@ -20,8 +20,6 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
-import static com.github.srwaggon.mmorpg.net.Packet.GameEvent;
-
 public class GameState {
 
   private final Map<WorldCoordinate, TileMap> mapsByCoordinate = new ConcurrentHashMap<>();
@@ -30,7 +28,7 @@ public class GameState {
   private final Map<String, Projectile> projectiles = new ConcurrentHashMap<>();
   private final Map<String, GroundItem> groundItems = new ConcurrentHashMap<>();
 
-  private final List<GameEvent> pendingEvents = new ArrayList<>();
+  private final List<WorldEvent> pendingEvents = new ArrayList<>();
   private final List<ChatDeliveredEvent> pendingChatEvents = new ArrayList<>();
   private final List<PlayerMapChangedEvent> pendingPlayerMapChangedEvents = new ArrayList<>();
   private final List<PropSessionEvent> pendingPropSessionEvents = new ArrayList<>();
@@ -151,12 +149,12 @@ public class GameState {
         .toList();
   }
 
-  public void emit(GameEvent event) {
+  public void emit(WorldEvent event) {
     pendingEvents.add(event);
   }
 
-  public List<GameEvent> drainEvents() {
-    List<GameEvent> gameEvents = List.copyOf(pendingEvents);
+  public List<WorldEvent> drainEvents() {
+    List<WorldEvent> gameEvents = List.copyOf(pendingEvents);
     pendingEvents.clear();
     return gameEvents;
   }

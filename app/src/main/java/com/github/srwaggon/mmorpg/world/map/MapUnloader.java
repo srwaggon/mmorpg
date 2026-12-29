@@ -2,7 +2,6 @@ package com.github.srwaggon.mmorpg.world.map;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.world.GameState;
-import com.github.srwaggon.mmorpg.world.prop.persistence.PropContainerPersistenceService;
 
 import java.util.List;
 import java.util.Set;
@@ -10,15 +9,14 @@ import java.util.stream.Collectors;
 
 public class MapUnloader {
 
-  private final PropContainerPersistenceService propContainerPersistenceService;
+  private final List<MapLifecycleListener> lifecycleListeners;
   private final long idleTimeoutMs;
 
-
   public MapUnloader(
-      PropContainerPersistenceService propContainerPersistenceService,
+      List<MapLifecycleListener> lifecycleListeners,
       long idleTimeoutMs
   ) {
-    this.propContainerPersistenceService = propContainerPersistenceService;
+    this.lifecycleListeners = lifecycleListeners == null ? List.of() : List.copyOf(lifecycleListeners);
     this.idleTimeoutMs = idleTimeoutMs;
   }
 
@@ -46,7 +44,9 @@ public class MapUnloader {
 
     gameState.actorsOnMap(mapId).forEach(actor -> gameState.removeActor(actor.getId()));
 
-    gameState.getMap(mapId).ifPresent(propContainerPersistenceService::saveMapContainers);
+    gameState.getMap(mapId).ifPresent(tileMap ->
+        lifecycleListeners.forEach(listener -> listener.onMapUnloading(tileMap))
+    );
     gameState.removeMap(mapId);
 
     gameState.projectiles().stream()

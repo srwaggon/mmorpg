@@ -19,6 +19,7 @@ import com.github.srwaggon.mmorpg.net.Packet.ProjectileStatePacket;
 import com.github.srwaggon.mmorpg.net.Packet.PropStatePacket;
 import com.github.srwaggon.mmorpg.net.Packet.StationStatePacket;
 import com.github.srwaggon.mmorpg.net.Packet.WorldStatePacket;
+import com.github.srwaggon.mmorpg.net.WorldEventPacketMapper;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
@@ -31,6 +32,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.github.srwaggon.mmorpg.net.Packet.PropDefinitionsUpdatedPacket;
@@ -41,13 +43,16 @@ public class SnapshotBroadcastTask implements TickTask {
 
   private final Broadcaster broadcaster;
   private final ItemRegistry itemRegistry;
+  private final WorldEventPacketMapper worldEventPacketMapper;
 
   public SnapshotBroadcastTask(
       Broadcaster broadcaster,
-      ItemRegistry itemRegistry
+      ItemRegistry itemRegistry,
+      WorldEventPacketMapper worldEventPacketMapper
   ) {
     this.broadcaster = broadcaster;
     this.itemRegistry = itemRegistry;
+    this.worldEventPacketMapper = worldEventPacketMapper;
   }
 
   @Override
@@ -177,6 +182,9 @@ public class SnapshotBroadcastTask implements TickTask {
         ));
 
     Map<String, List<GameEvent>> eventsByMap = gameState.drainEvents().stream()
+        .map(worldEventPacketMapper::toPacket)
+        .filter(Optional::isPresent)
+        .map(Optional::get)
         .collect(Collectors.groupingBy(GameEvent::mapId, Collectors.toList()));
 
     Map<String, WorldStatePacket> snapshots = new HashMap<>();
