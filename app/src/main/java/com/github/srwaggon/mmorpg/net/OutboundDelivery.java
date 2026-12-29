@@ -5,6 +5,23 @@ import java.util.List;
 
 public sealed interface OutboundDelivery {
 
+  record PreSnapshotToPlayers(
+      List<String> recipientActorIds,
+      Packet packet
+  ) implements OutboundDelivery {
+    public PreSnapshotToPlayers {
+      recipientActorIds = recipientActorIds == null ? List.of() : List.copyOf(recipientActorIds);
+    }
+
+    public static PreSnapshotToPlayers of(String recipientActorId, Packet packet) {
+      return new PreSnapshotToPlayers(List.of(recipientActorId), packet);
+    }
+  }
+
+  record InMapSnapshot(
+      Packet.GameEvent event
+  ) implements OutboundDelivery {}
+
   record ToPlayers(
       List<String> recipientActorIds,
       Packet packet
@@ -21,10 +38,6 @@ public sealed interface OutboundDelivery {
       return new ToPlayers(List.copyOf(recipientActorIds), packet);
     }
   }
-
-  record ToMapSnapshot(
-      Packet.GameEvent event
-  ) implements OutboundDelivery {}
 
   record ToAllPlayers(
       Packet packet

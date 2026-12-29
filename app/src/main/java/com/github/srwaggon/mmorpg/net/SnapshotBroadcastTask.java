@@ -1,17 +1,17 @@
-package com.github.srwaggon.mmorpg.simulation.time;
+package com.github.srwaggon.mmorpg.net;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.item.ground.GroundItem;
-import com.github.srwaggon.mmorpg.net.DomainEventTranslator;
-import com.github.srwaggon.mmorpg.net.OutboundDelivery;
 import com.github.srwaggon.mmorpg.net.Packet.ActorStatePacket;
 import com.github.srwaggon.mmorpg.net.Packet.GameEvent;
 import com.github.srwaggon.mmorpg.net.Packet.GroundItemStatePacket;
 import com.github.srwaggon.mmorpg.net.Packet.InventoryStatePacket;
-import com.github.srwaggon.mmorpg.net.Packet.MapDataPacket;
 import com.github.srwaggon.mmorpg.net.Packet.ProjectileStatePacket;
 import com.github.srwaggon.mmorpg.net.Packet.PropStatePacket;
 import com.github.srwaggon.mmorpg.net.Packet.WorldStatePacket;
+import com.github.srwaggon.mmorpg.simulation.time.TickTask;
+import com.github.srwaggon.mmorpg.utility.HandlerRegistry;
+import com.github.srwaggon.mmorpg.utility.TypeHandler;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
@@ -42,44 +42,37 @@ public class SnapshotBroadcastTask implements TickTask {
         .toList();
 
     List<GameEvent> mapSnapshotEvents = new ArrayList<>();
-    List<OutboundDelivery> postSnapshotDeliveries = new ArrayList<>();
+    List<Runnable> postSnapshotActions = new ArrayList<>();
 
-    for (OutboundDelivery delivery : deliveries) {
-      if (delivery instanceof OutboundDelivery.ToMapSnapshot(GameEvent event)) {
-        mapSnapshotEvents.add(event);
-      } else if (delivery instanceof OutboundDelivery.ToPlayers toPlayers
-          && toPlayers.packet() instanceof MapDataPacket) {
-        deliver(gameState, delivery);
-      } else {
-        postSnapshotDeliveries.add(delivery);
-      }
-    }
+    HandlerRegistry<OutboundDelivery, Void> router = HandlerRegistry.<OutboundDelivery, Void>builder()
+        .register(TypeHandler.of(OutboundDelivery.PreSnapshotToPlayers.class, d -> {
+          d.recipientActorIds().forEach(id -> broadcaster.sendPacket(id, d.packet()));
+          return null;
+        }))
+        .register(TypeHandler.of(OutboundDelivery.InMapSnapshot.class, d -> {
+          mapSnapshotEvents.add(d.event());
+          return null;
+        }))
+        .register(TypeHandler.of(OutboundDelivery.ToPlayers.class, d -> {
+          postSnapshotActions.add(() ->
+              d.recipientActorIds().forEach(id -> broadcaster.sendPacket(id, d.packet())));
+          return null;
+        }))
+        .register(TypeHandler.of(OutboundDelivery.ToAllPlayers.class, d -> {
+          postSnapshotActions.add(() ->
+              gameState.actors().stream()
+                  .filter(Actor::isPlayerActor)
+                  .forEach(actor -> broadcaster.sendPacket(actor.id, d.packet())));
+          return null;
+        }))
+        .build();
+
+    deliveries.forEach(router::dispatch);
 
     broadcaster.broadcastByMap(buildSnapshotByMap(gameState, mapSnapshotEvents));
 
-    for (OutboundDelivery delivery : postSnapshotDeliveries) {
-      deliver(gameState, delivery);
-    }
-
+    postSnapshotActions.forEach(Runnable::run);
     flushDirtyInventories(gameState);
-  }
-
-  private void deliver(GameState gameState, OutboundDelivery delivery) {
-    switch (delivery) {
-      case OutboundDelivery.ToPlayers(List<String> recipientIds, var packet) -> {
-        for (String recipientId : recipientIds) {
-          broadcaster.sendPacket(recipientId, packet);
-        }
-      }
-      case OutboundDelivery.ToAllPlayers(var packet) -> {
-        for (Actor actor : gameState.actors()) {
-          if (actor.isPlayerActor()) {
-            broadcaster.sendPacket(actor.id, packet);
-          }
-        }
-      }
-      case OutboundDelivery.ToMapSnapshot ignored -> {}
-    }
   }
 
   private void flushDirtyInventories(GameState gameState) {

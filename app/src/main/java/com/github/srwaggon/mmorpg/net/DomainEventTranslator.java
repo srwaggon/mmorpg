@@ -48,7 +48,7 @@ public class DomainEventTranslator {
 
     builder.register(TypeHandler.of(PlayerMapChangedEvent.class, event -> {
       TileMap destination = event.destinationMap();
-      return List.of(OutboundDelivery.ToPlayers.of(
+      return List.of(OutboundDelivery.PreSnapshotToPlayers.of(
           event.playerId(),
           new MapDataPacket(
               destination.id,
@@ -85,7 +85,7 @@ public class DomainEventTranslator {
   ) {
     return TypeHandler.of(mapper.handledType(), event -> {
       GameEvent packet = mapper.handle(event);
-      return packet == null ? List.of() : List.of(new OutboundDelivery.ToMapSnapshot(packet));
+      return packet == null ? List.of() : List.of(new OutboundDelivery.InMapSnapshot(packet));
     });
   }
 

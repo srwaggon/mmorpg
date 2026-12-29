@@ -46,8 +46,12 @@ import com.github.srwaggon.mmorpg.item.inventory.InventorySerializer;
 import com.github.srwaggon.mmorpg.item.loot.LootDropSpawner;
 import com.github.srwaggon.mmorpg.net.DomainEventTranslator;
 import com.github.srwaggon.mmorpg.net.GameWebSocketHandler;
+import com.github.srwaggon.mmorpg.net.JoinHandshakeService;
 import com.github.srwaggon.mmorpg.net.Packet.CraftItemInputPacket;
 import com.github.srwaggon.mmorpg.net.PacketCodec;
+import com.github.srwaggon.mmorpg.net.PlayerSessionRegistry;
+import com.github.srwaggon.mmorpg.net.SnapshotBroadcastTask;
+import com.github.srwaggon.mmorpg.net.WebSocketBroadcaster;
 import com.github.srwaggon.mmorpg.persistence.ClasspathSeedLoader;
 import com.github.srwaggon.mmorpg.persistence.JsonRepository;
 import com.github.srwaggon.mmorpg.simulation.combat.AttackCooldownResolver;
@@ -63,10 +67,8 @@ import com.github.srwaggon.mmorpg.simulation.combat.RangedAttackResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.TargetingPolicy;
 import com.github.srwaggon.mmorpg.simulation.movement.Movement;
 import com.github.srwaggon.mmorpg.simulation.movement.TeleportService;
-import com.github.srwaggon.mmorpg.simulation.time.Broadcaster;
 import com.github.srwaggon.mmorpg.simulation.time.GameLoop;
 import com.github.srwaggon.mmorpg.simulation.time.PeriodicTask;
-import com.github.srwaggon.mmorpg.simulation.time.SnapshotBroadcastTask;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.WarpTileSystem;
 import com.github.srwaggon.mmorpg.world.WorldAtlas;
@@ -242,8 +244,25 @@ public class Main {
     PacketDispatcher packetDispatcher = packetDispatcherBuilder.build();
 
     PlayerSessionManager playerSessionManager = new PlayerSessionManager(gameState, playerService, chatService, packetDispatcher, clock);
-    GameWebSocketHandler gameWebSocketHandler = new GameWebSocketHandler(gameState, playerSessionManager, packetCodec, actorRepository, propRegistry, itemRegistry, recipeRegistry);
-    Broadcaster broadcaster = gameWebSocketHandler;
+    PlayerSessionRegistry playerSessionRegistry = new PlayerSessionRegistry(packetCodec);
+    JoinHandshakeService joinHandshakeService = new JoinHandshakeService(
+        playerSessionRegistry,
+        actorRepository,
+        propRegistry,
+        itemRegistry,
+        recipeRegistry
+      );
+    GameWebSocketHandler gameWebSocketHandler = new GameWebSocketHandler(
+        playerSessionManager,
+        playerSessionRegistry,
+        joinHandshakeService,
+        packetCodec
+    );
+    WebSocketBroadcaster webSocketBroadcaster = new WebSocketBroadcaster(
+        playerSessionRegistry,
+        gameState,
+        packetCodec
+    );
 
     MapLoader mapLoader = new MapLoader(actorRepository, tileMapRepository, tilePalette, actorFactory, worldAtlas, propRegistry, propContainerInitializer);
     gameState.setMapFaultHandler(mapId -> mapLoader.loadMap(gameState, mapId));
@@ -268,7 +287,7 @@ public class Main {
         .addTask(new GroundItemCleanupSystem())
         .addTask(new PropRespawnSystem(propContainerInitializer))
         .addTask(new PropSessionSystem(propInteractionConstraintEvaluator, propSessionService))
-        .addTask(new SnapshotBroadcastTask(broadcaster, domainEventTranslator));
+        .addTask(new SnapshotBroadcastTask(webSocketBroadcaster, domainEventTranslator));
 
     startWebServer(config, gameWebSocketHandler, spriteManifestService);
 
