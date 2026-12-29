@@ -17,7 +17,7 @@ public class Prop {
 
   private final String id;
   private final String mapId;
-  private final PropDefinition definition;
+  private PropDefinition definition;
   private final float x;
   private final float y;
   private final @Nullable String customText;
@@ -27,7 +27,7 @@ public class Prop {
   private @Nullable Long respawnAtEpochMs;
   private int remainingCharges;
   private int currentHitPoints;
-  private final @Nullable Inventory containerInventory;
+  private @Nullable Inventory containerInventory;
 
   public Prop(
       String id,
@@ -182,5 +182,22 @@ public class Prop {
 
   public Optional<Inventory> containerInventory() {
     return Optional.ofNullable(containerInventory);
+  }
+
+  public void refreshDefinition(PropDefinition updatedDefinition) {
+    if (updatedDefinition == null || !updatedDefinition.id().equals(this.definition.id())) {
+      return;
+    }
+    this.definition = updatedDefinition;
+    restore();
+
+    if (updatedDefinition.containerProfile() != null) {
+      int newCapacity = updatedDefinition.containerProfile().capacity();
+      if (this.containerInventory == null || this.containerInventory.capacity() != newCapacity) {
+        this.containerInventory = new Inventory(newCapacity);
+      }
+    } else {
+      this.containerInventory = null;
+    }
   }
 }

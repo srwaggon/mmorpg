@@ -142,7 +142,10 @@ public class Main {
     JsonRepository<PropDefinition, String> propRepository = new JsonRepository<>(objectMapper, dataDirectory, PropDefinition.class, PropDefinition::id);
     seedLoader.seedIfEmpty(propRepository, PropDefinition.class, "/seed/props");
     PropRegistry propRegistry = new PropRegistry(propRepository.findAll());
-    PropDefinitionEditorService propDefinitionEditorService = new PropDefinitionEditorService(propRepository, propRegistry);
+    JsonRepository<ContainerRecord, String> containerRepository = new JsonRepository<>(objectMapper, dataDirectory, ContainerRecord.class, ContainerRecord::propId);
+    PropContainerPersistenceService propContainerPersistenceService = new PropContainerPersistenceService(containerRepository, inventorySerializer);
+    PropContainerInitializer propContainerInitializer = new PropContainerInitializer(itemRegistry, propContainerPersistenceService);
+    PropDefinitionEditorService propDefinitionEditorService = new PropDefinitionEditorService(propRepository, propRegistry, propContainerInitializer);
     PropToolEvaluator toolEvaluator = new PropToolEvaluator(chatService);
     PropYieldDropper yieldDropper = new PropYieldDropper(itemRegistry);
     PropDestructibleHandler propDestructibleHandler = new PropDestructibleHandler(toolEvaluator, yieldDropper);
@@ -150,10 +153,7 @@ public class Main {
     PropHarvestHandler harvestHandler = new PropHarvestHandler(toolEvaluator, yieldDropper);
     PropSessionService propSessionService = new PropSessionService(gameState);
     PropInteractionService propInteractionService = new PropInteractionService(propInteractionConstraintEvaluator, chatService, harvestHandler, propDestructibleHandler, propSessionService);
-    JsonRepository<ContainerRecord, String> containerRepository = new JsonRepository<>(objectMapper, dataDirectory, ContainerRecord.class, ContainerRecord::propId);
-    PropContainerPersistenceService propContainerPersistenceService = new PropContainerPersistenceService(containerRepository, inventorySerializer);
     PropContainerService propContainerService = new PropContainerService(propInteractionConstraintEvaluator, propSessionService, propContainerPersistenceService);
-    PropContainerInitializer propContainerInitializer = new PropContainerInitializer(itemRegistry, propContainerPersistenceService);
 
     LootDropSpawner lootDropSpawner = new LootDropSpawner(itemRegistry);
     AttackCooldownResolver attackCooldownResolver = new AttackCooldownResolver();

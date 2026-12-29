@@ -5,6 +5,7 @@ import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.WorldCoordinate;
 import com.github.srwaggon.mmorpg.world.map.tile.Tile;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
+import com.github.srwaggon.mmorpg.world.prop.PropDefinition;
 
 import org.jspecify.annotations.NonNull;
 
@@ -205,4 +206,16 @@ public class TileMap {
   public boolean removePropById(String objectId) {
     return props.removeIf(object -> object.id().equals(objectId));
   }
+
+  public void refreshPropsForDefinition(PropDefinition updatedDefinition) {
+    if (updatedDefinition == null) {
+      return;
+    }
+    for (Prop prop : props) {
+      if (prop.definition().id().equals(updatedDefinition.id())) {
+        prop.refreshDefinition(updatedDefinition);
+      }
+    }
+  }
+
 }
