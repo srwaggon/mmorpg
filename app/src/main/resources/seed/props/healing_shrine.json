@@ -1,0 +1,30 @@
+{
+  "id": "healing_shrine",
+  "displayName": "Shrine of Renewal",
+  "spriteId": "healing_shrine_active",
+  "renderWidth": 20,
+  "renderHeight": 28,
+  "anchor": "BOTTOM_CENTER",
+  "collisionProfile": {
+    "offsetX": -8,
+    "offsetY": -10,
+    "width": 16,
+    "height": 10,
+    "blocksWalking": true,
+    "blocksProjectiles": false
+  },
+  "interactionProfile": {
+    "rangeMode": "ACTOR_REACH",
+    "extraReachMargin": 4,
+    "minRange": 0,
+    "maxRange": 0,
+    "requireFacing": true,
+    "promptLabel": "Pray"
+  },
+  "shrineProfile": {
+    "healAmount": 0,
+    "cooldownMs": 15000,
+    "cooldownSpriteId": "healing_shrine_depleted",
+    "activationMessage": "Warm light washes over you, restoring your strength."
+  }
+}

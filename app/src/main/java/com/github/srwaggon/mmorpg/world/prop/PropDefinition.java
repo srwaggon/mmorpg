@@ -5,8 +5,10 @@ import com.github.srwaggon.mmorpg.world.SpriteAnchor;
 import com.github.srwaggon.mmorpg.world.prop.profile.CollisionProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.ContainerProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.DestructibleProfile;
+import com.github.srwaggon.mmorpg.world.prop.profile.DoorProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.HarvestableProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.InteractionProfile;
+import com.github.srwaggon.mmorpg.world.prop.profile.ShrineProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.SignProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.StationProfile;
 
@@ -27,7 +29,10 @@ public record PropDefinition(
     @Nullable HarvestableProfile harvestableProfile,
     @Nullable DestructibleProfile destructibleProfile,
     @Nullable ContainerProfile containerProfile,
-    @Nullable StationProfile stationProfile) {
+    @Nullable StationProfile stationProfile,
+    @Nullable DoorProfile doorProfile,
+    @Nullable ShrineProfile shrineProfile
+) {
   public PropDefinition {
     Objects.requireNonNull(id, "id must not be null");
     Objects.requireNonNull(displayName, "displayName must not be null");

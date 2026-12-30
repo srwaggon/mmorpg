@@ -23,18 +23,21 @@ public class PropRespawnSystem implements TickTask {
     for (String mapId : gameState.mapIds()) {
       gameState.getMap(mapId).ifPresent(tileMap -> {
         for (Prop prop : tileMap.props()) {
-          if (!prop.isReadyToRespawn(nowMs)) {
-            continue;
+          prop.tickCooldowns(nowMs);
+
+          if (prop.isReadyToAutoClose(nowMs) && !wouldTrapActorOnRestore(gameState, prop)) {
+            prop.closeDoor();
           }
-          if (wouldTrapActorOnRestore(gameState, prop)) {
-            continue;
+
+          if (prop.isReadyToRespawn(nowMs) && !wouldTrapActorOnRestore(gameState, prop)) {
+            prop.restore();
+            containerInitializer.populateInitialItems(prop);
           }
-          prop.restore();
-          containerInitializer.populateInitialItems(prop);
         }
       });
     }
   }
+
 
   private boolean wouldTrapActorOnRestore(GameState gameState, Prop prop) {
     Optional<Sized> activeBounds = prop.activeWalkingCollisionBounds();

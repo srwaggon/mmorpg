@@ -16,10 +16,7 @@ import java.util.Optional;
 public class PropInteractionService {
 
   private final PropInteractionConstraintEvaluator constraintEvaluator;
-  private final ChatService chatService;
-  private final PropHarvestHandler harvestHandler;
-  private final PropDestructibleHandler destructibleHandler;
-  private final PropSessionService sessionService;
+  private final List<PropInteractionBehavior> behaviors;
 
   public PropInteractionService(
       PropInteractionConstraintEvaluator constraintEvaluator,
@@ -29,10 +26,32 @@ public class PropInteractionService {
       PropSessionService sessionService
   ) {
     this.constraintEvaluator = Objects.requireNonNull(constraintEvaluator);
-    this.chatService = Objects.requireNonNull(chatService);
-    this.harvestHandler = harvestHandler;
-    this.destructibleHandler = destructibleHandler;
-    this.sessionService = sessionService;
+    Objects.requireNonNull(chatService);
+
+    this.behaviors = List.of(
+        new DoorInteractionBehavior(chatService),
+        new ShrineInteractionBehavior(chatService),
+        behaviorOf(
+            prop -> prop.definition().harvestableProfile() != null,
+            (gs, actor, prop, nowMs) -> harvestHandler.harvest(gs, actor, prop, nowMs)
+        ),
+        behaviorOf(
+            prop -> prop.definition().destructibleProfile() != null,
+            (gs, actor, prop, nowMs) -> destructibleHandler.damage(gs, actor, prop, 1, nowMs)
+        ),
+        behaviorOf(
+            prop -> prop.definition().containerProfile() != null,
+            (gs, actor, prop, nowMs) -> sessionService.openContainer(actor, prop)
+        ),
+        behaviorOf(
+            prop -> prop.definition().stationProfile() != null,
+            (gs, actor, prop, nowMs) -> sessionService.activateStation(actor, prop)
+        ),
+        behaviorOf(
+            prop -> prop.definition().signProfile() != null || prop.customText().isPresent(),
+            (gs, actor, prop, nowMs) -> readSign(chatService, gs, actor, prop)
+        )
+    );
   }
 
   public boolean tryInteract(GameState gameState, Actor actor, @Nullable String targetPropId, long nowMs) {
@@ -65,31 +84,45 @@ public class PropInteractionService {
   }
 
   private boolean executeInteraction(GameState gameState, Actor actor, Prop prop, long nowMs) {
-    if (prop.definition().harvestableProfile() != null) {
-      return harvestHandler.harvest(gameState, actor, prop, nowMs);
-    }
-    if (prop.definition().destructibleProfile() != null) {
-      return destructibleHandler.damage(gameState, actor, prop, 1, nowMs);
-    }
-    if (prop.definition().containerProfile() != null) {
-      return sessionService.openContainer(actor, prop);
-    }
-    if (prop.definition().stationProfile() != null) {
-      return sessionService.activateStation(actor, prop);
-    }
-
-    SignProfile signProfile = prop.definition().signProfile();
-    if (signProfile != null || prop.customText().isPresent()) {
-      List<String> lines = prop.customText()
-          .map(List::of)
-          .orElseGet(() -> signProfile != null ? signProfile.lines() : List.of());
-
-      for (String line : lines) {
-        chatService.sendSystemToActor(gameState, actor, "[" + prop.definition().displayName() + "] " + line);
+    for (PropInteractionBehavior behavior : behaviors) {
+      if (behavior.supports(prop)) {
+        return behavior.interact(gameState, actor, prop, nowMs);
       }
-      return !lines.isEmpty();
     }
     return false;
   }
 
+  private static boolean readSign(ChatService chatService, GameState gameState, Actor actor, Prop prop) {
+    SignProfile signProfile = prop.definition().signProfile();
+    List<String> lines = prop.customText()
+        .map(List::of)
+        .orElseGet(() -> signProfile != null ? signProfile.lines() : List.of());
+
+    for (String line : lines) {
+      chatService.sendSystemToActor(gameState, actor, "[" + prop.definition().displayName() + "] " + line);
+    }
+    return !lines.isEmpty();
+  }
+
+  private static PropInteractionBehavior behaviorOf(
+      java.util.function.Predicate<Prop> predicate,
+      QuadInteractionFunction fn
+  ) {
+    return new PropInteractionBehavior() {
+      @Override
+      public boolean supports(Prop prop) {
+        return predicate.test(prop);
+      }
+
+      @Override
+      public boolean interact(GameState gameState, Actor actor, Prop prop, long nowMs) {
+        return fn.apply(gameState, actor, prop, nowMs);
+      }
+    };
+  }
+
+  @FunctionalInterface
+  private interface QuadInteractionFunction {
+    boolean apply(GameState gameState, Actor actor, Prop prop, long nowMs);
+  }
 }

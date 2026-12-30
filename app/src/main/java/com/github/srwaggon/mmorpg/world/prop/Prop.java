@@ -7,7 +7,10 @@ import com.github.srwaggon.mmorpg.world.prop.profile.CollisionProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.DepletionMode;
 import com.github.srwaggon.mmorpg.world.prop.profile.DepletionProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.DestructibleProfile;
+import com.github.srwaggon.mmorpg.world.prop.profile.DoorProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.HarvestableProfile;
+import com.github.srwaggon.mmorpg.world.prop.profile.ShrineProfile;
+
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
@@ -28,6 +31,10 @@ public class Prop {
   private int remainingCharges;
   private int currentHitPoints;
   private @Nullable Inventory containerInventory;
+  private boolean open = false;
+  private @Nullable Long autoCloseAtEpochMs;
+  private @Nullable Long cooldownUntilEpochMs;
+
 
   public Prop(
       String id,
@@ -53,6 +60,12 @@ public class Prop {
 
     DestructibleProfile destructible = definition.destructibleProfile();
     this.currentHitPoints = destructible != null ? destructible.maxHitPoints() : 0;
+
+    DoorProfile door = definition.doorProfile();
+    this.open = door != null && door.startsOpen();
+    this.autoCloseAtEpochMs = null;
+    this.cooldownUntilEpochMs = null;
+
   }
 
   public String id() { return id; }
@@ -84,12 +97,24 @@ public class Prop {
         && activeDepletionProfile.depletedSpriteId() != null) {
       return activeDepletionProfile.depletedSpriteId();
     }
+    DoorProfile door = definition.doorProfile();
+    if (door != null && open) {
+      return door.openSpriteId();
+    }
+    ShrineProfile shrine = definition.shrineProfile();
+    if (shrine != null && cooldownUntilEpochMs != null && shrine.cooldownSpriteId() != null) {
+      return shrine.cooldownSpriteId();
+    }
     return definition.spriteId();
   }
 
   public boolean blocksWalking() {
     if (!definition.hasSolidCollision()) {
       return false;
+    }
+    DoorProfile door = definition.doorProfile();
+    if (door != null && open) {
+      return door.blocksWalkingWhenOpen();
     }
     if (active) {
       return true;
@@ -102,7 +127,14 @@ public class Prop {
 
   public boolean blocksProjectiles() {
     CollisionProfile profile = definition.collisionProfile();
-    return active && profile != null && profile.blocksProjectiles();
+    if (!active || profile == null || !profile.blocksProjectiles()) {
+      return false;
+    }
+    DoorProfile door = definition.doorProfile();
+    if (door != null && open) {
+      return door.blocksProjectilesWhenOpen();
+    }
+    return true;
   }
 
   public Optional<Sized> walkingCollisionBounds() {
@@ -200,4 +232,69 @@ public class Prop {
       this.containerInventory = null;
     }
   }
+
+  public boolean isOpen() {
+    return open;
+  }
+
+  public boolean toggleDoor(long nowMs) {
+    DoorProfile door = definition.doorProfile();
+    if (door == null || !active) {
+      return false;
+    }
+    this.open = !this.open;
+    if (this.open && door.autoCloseAfterMs() != null) {
+      this.autoCloseAtEpochMs = nowMs + door.autoCloseAfterMs();
+    } else {
+      this.autoCloseAtEpochMs = null;
+    }
+    return true;
+  }
+
+  public boolean isReadyToAutoClose(long nowMs) {
+    return open && autoCloseAtEpochMs != null && nowMs >= autoCloseAtEpochMs;
+  }
+
+  public void closeDoor() {
+    this.open = false;
+    this.autoCloseAtEpochMs = null;
+  }
+
+  public boolean isShrineReady(long nowMs) {
+    return cooldownUntilEpochMs == null || nowMs >= cooldownUntilEpochMs;
+  }
+
+  public long remainingShrineCooldownMs(long nowMs) {
+    if (cooldownUntilEpochMs == null || nowMs >= cooldownUntilEpochMs) {
+      return 0L;
+    }
+    return cooldownUntilEpochMs - nowMs;
+  }
+
+  public void triggerShrineCooldown(long nowMs) {
+    ShrineProfile shrine = definition.shrineProfile();
+    if (shrine != null && shrine.cooldownMs() > 0) {
+      this.cooldownUntilEpochMs = nowMs + shrine.cooldownMs();
+    }
+  }
+
+  public void tickTimedState(long nowMs) {
+    if (isReadyToRespawn(nowMs)) {
+      restore();
+    }
+    if (open && autoCloseAtEpochMs != null && nowMs >= autoCloseAtEpochMs) {
+      this.open = false;
+      this.autoCloseAtEpochMs = null;
+    }
+    if (cooldownUntilEpochMs != null && nowMs >= cooldownUntilEpochMs) {
+      this.cooldownUntilEpochMs = null;
+    }
+  }
+
+  public void tickCooldowns(long nowMs) {
+    if (cooldownUntilEpochMs != null && nowMs >= cooldownUntilEpochMs) {
+      this.cooldownUntilEpochMs = null;
+    }
+  }
+
 }

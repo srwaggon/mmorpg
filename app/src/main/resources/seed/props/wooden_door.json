@@ -1,0 +1,31 @@
+{
+  "id": "wooden_door",
+  "displayName": "Wooden Door",
+  "spriteId": "wooden_door_closed",
+  "renderWidth": 16,
+  "renderHeight": 24,
+  "anchor": "BOTTOM_CENTER",
+  "collisionProfile": {
+    "offsetX": -8,
+    "offsetY": -12,
+    "width": 16,
+    "height": 12,
+    "blocksWalking": true,
+    "blocksProjectiles": true
+  },
+  "interactionProfile": {
+    "rangeMode": "ACTOR_REACH",
+    "extraReachMargin": 2,
+    "minRange": 0,
+    "maxRange": 0,
+    "requireFacing": true,
+    "promptLabel": "Open / Close"
+  },
+  "doorProfile": {
+    "openSpriteId": "wooden_door_open",
+    "startsOpen": false,
+    "blocksWalkingWhenOpen": false,
+    "blocksProjectilesWhenOpen": false,
+    "autoCloseAfterMs": 8000
+  }
+}
