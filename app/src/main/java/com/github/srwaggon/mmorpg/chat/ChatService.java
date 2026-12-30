@@ -1,6 +1,7 @@
 package com.github.srwaggon.mmorpg.chat;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
+import com.github.srwaggon.mmorpg.chat.net.ChatMessagePacket;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
 
@@ -11,8 +12,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import com.github.srwaggon.mmorpg.chat.net.ChatMessagePacket;
 
 public class ChatService {
   private static final int MAX_MESSAGE_LENGTH = 200;
@@ -80,7 +79,6 @@ public class ChatService {
     );
     gameState.emit(new ChatDeliveredEvent(Set.of(recipient.id), packet));
   }
-
 
   public void broadcastSystem(GameState gameState, String message) {
     var packet = new ChatMessagePacket(
@@ -150,5 +148,24 @@ public class ChatService {
 
   private static boolean matchesPrefix(String prefix, String input) {
     return prefix != null && !prefix.isEmpty() && input.startsWith(prefix.toLowerCase());
+  }
+
+  public boolean isChannelCommand(String rawInput) {
+    if (rawInput == null || rawInput.isBlank()) {
+      return false;
+    }
+    String lowerTrimmed = rawInput.trim().toLowerCase();
+    for (ChatChannel channel : channels) {
+      String prefix = channel.commandPrefix();
+      if (prefix == null || prefix.isEmpty()) {
+        continue;
+      }
+      String lowerPrefix = prefix.toLowerCase();
+      String trimmedPrefix = lowerPrefix.trim();
+      if (lowerTrimmed.startsWith(lowerPrefix) || lowerTrimmed.equals(trimmedPrefix)) {
+        return true;
+      }
+    }
+    return false;
   }
 }

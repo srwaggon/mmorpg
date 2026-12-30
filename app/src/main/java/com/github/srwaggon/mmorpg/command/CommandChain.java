@@ -21,7 +21,7 @@ public class CommandChain {
       return false;
     }
     String trimmed = rawText.trim();
-    if (!trimmed.startsWith("/")) {
+    if (!trimmed.startsWith("/") || chatService.isChannelCommand(trimmed)) {
       return false;
     }
 
