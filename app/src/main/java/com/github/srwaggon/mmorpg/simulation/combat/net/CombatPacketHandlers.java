@@ -16,9 +16,7 @@ public class CombatPacketHandlers {
     builder
         .register(AttackInputPacket.class, new AttackInputPacketHandler(meleeResolver, rangedAttackResolver))
         .register(BlockInputPacket.class, new BlockInputPacketHandler())
-        .register(SelectTargetInputPacket.class, invocation -> {
-          invocation.actor().targetActorId = invocation.packet().targetActorId();
-        })
+        .register(SelectTargetInputPacket.class, new SelectTargetInputPacketHandler())
     ;
   }
 }

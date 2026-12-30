@@ -10,16 +10,10 @@ import com.github.srwaggon.mmorpg.actor.PlayerProfileSerializer;
 import com.github.srwaggon.mmorpg.actor.PlayerService;
 import com.github.srwaggon.mmorpg.actor.PlayerSessionManager;
 import com.github.srwaggon.mmorpg.actor.RespawnSystem;
-import com.github.srwaggon.mmorpg.chat.net.ChatPacketHandlers;
-import com.github.srwaggon.mmorpg.simulation.combat.net.CombatPacketHandlers;
-import com.github.srwaggon.mmorpg.world.prop.net.InteractionInputPacketHandler;
-import com.github.srwaggon.mmorpg.item.inventory.net.InventoryPacketHandlers;
-import com.github.srwaggon.mmorpg.world.map.net.MapEditorPacketHandlers;
-import com.github.srwaggon.mmorpg.simulation.movement.net.MovementPacketHandlers;
-import com.github.srwaggon.mmorpg.net.packet.PacketDispatcher;
 import com.github.srwaggon.mmorpg.asset.SpriteManifestService;
 import com.github.srwaggon.mmorpg.chat.ChatChannel;
 import com.github.srwaggon.mmorpg.chat.ChatService;
+import com.github.srwaggon.mmorpg.chat.net.ChatPacketHandlers;
 import com.github.srwaggon.mmorpg.command.ChatCommand;
 import com.github.srwaggon.mmorpg.command.CommandChain;
 import com.github.srwaggon.mmorpg.command.GiveItemCommand;
@@ -34,6 +28,8 @@ import com.github.srwaggon.mmorpg.crafting.CraftingService;
 import com.github.srwaggon.mmorpg.crafting.RecipeDefinition;
 import com.github.srwaggon.mmorpg.crafting.RecipeDefinitionEditorService;
 import com.github.srwaggon.mmorpg.crafting.RecipeRegistry;
+import com.github.srwaggon.mmorpg.crafting.net.CraftItemInputPacket;
+import com.github.srwaggon.mmorpg.crafting.net.CraftItemInputPacketHandler;
 import com.github.srwaggon.mmorpg.faction.Faction;
 import com.github.srwaggon.mmorpg.faction.FactionRegistry;
 import com.github.srwaggon.mmorpg.item.ItemDefinition;
@@ -43,15 +39,16 @@ import com.github.srwaggon.mmorpg.item.ground.GroundItemCleanupSystem;
 import com.github.srwaggon.mmorpg.item.ground.GroundItemPickupService;
 import com.github.srwaggon.mmorpg.item.inventory.InventoryActionService;
 import com.github.srwaggon.mmorpg.item.inventory.InventorySerializer;
+import com.github.srwaggon.mmorpg.item.inventory.net.InventoryPacketHandlers;
 import com.github.srwaggon.mmorpg.item.loot.LootDropSpawner;
 import com.github.srwaggon.mmorpg.net.DomainEventTranslator;
 import com.github.srwaggon.mmorpg.net.GameWebSocketHandler;
-import com.github.srwaggon.mmorpg.net.session.JoinHandshakeService;
-import com.github.srwaggon.mmorpg.crafting.net.CraftItemInputPacket;
-import com.github.srwaggon.mmorpg.net.packet.PacketCodec;
-import com.github.srwaggon.mmorpg.net.session.PlayerSessionRegistry;
 import com.github.srwaggon.mmorpg.net.SnapshotBroadcastTask;
 import com.github.srwaggon.mmorpg.net.WebSocketBroadcaster;
+import com.github.srwaggon.mmorpg.net.packet.PacketCodec;
+import com.github.srwaggon.mmorpg.net.packet.PacketDispatcher;
+import com.github.srwaggon.mmorpg.net.session.JoinHandshakeService;
+import com.github.srwaggon.mmorpg.net.session.PlayerSessionRegistry;
 import com.github.srwaggon.mmorpg.persistence.ClasspathSeedLoader;
 import com.github.srwaggon.mmorpg.persistence.JsonRepository;
 import com.github.srwaggon.mmorpg.simulation.combat.AttackCooldownResolver;
@@ -65,8 +62,10 @@ import com.github.srwaggon.mmorpg.simulation.combat.MeleeResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.ProjectileSystem;
 import com.github.srwaggon.mmorpg.simulation.combat.RangedAttackResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.TargetingPolicy;
+import com.github.srwaggon.mmorpg.simulation.combat.net.CombatPacketHandlers;
 import com.github.srwaggon.mmorpg.simulation.movement.Movement;
 import com.github.srwaggon.mmorpg.simulation.movement.TeleportService;
+import com.github.srwaggon.mmorpg.simulation.movement.net.MovementPacketHandlers;
 import com.github.srwaggon.mmorpg.simulation.time.GameLoop;
 import com.github.srwaggon.mmorpg.simulation.time.PeriodicTask;
 import com.github.srwaggon.mmorpg.world.GameState;
@@ -79,6 +78,7 @@ import com.github.srwaggon.mmorpg.world.map.MapService;
 import com.github.srwaggon.mmorpg.world.map.MapTransitionSystem;
 import com.github.srwaggon.mmorpg.world.map.MapUnloader;
 import com.github.srwaggon.mmorpg.world.map.TileMapRecord;
+import com.github.srwaggon.mmorpg.world.map.net.MapEditorPacketHandlers;
 import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
 import com.github.srwaggon.mmorpg.world.map.tile.TileTemplate;
 import com.github.srwaggon.mmorpg.world.prop.PropDefinition;
@@ -95,6 +95,12 @@ import com.github.srwaggon.mmorpg.world.prop.interaction.PropYieldDropper;
 import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropContainerInitializer;
 import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropRespawnSystem;
 import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropSessionSystem;
+import com.github.srwaggon.mmorpg.world.prop.net.ClosePropSessionInputPacket;
+import com.github.srwaggon.mmorpg.world.prop.net.ClosePropSessionInputPacketHandler;
+import com.github.srwaggon.mmorpg.world.prop.net.InteractInputPacket;
+import com.github.srwaggon.mmorpg.world.prop.net.InteractionInputPacketHandler;
+import com.github.srwaggon.mmorpg.world.prop.net.TransferContainerItemInputPacket;
+import com.github.srwaggon.mmorpg.world.prop.net.TransferContainerItemInputPacketHandler;
 import com.github.srwaggon.mmorpg.world.prop.persistence.ContainerRecord;
 import com.github.srwaggon.mmorpg.world.prop.persistence.PropContainerPersistenceService;
 
@@ -109,12 +115,6 @@ import java.util.concurrent.TimeUnit;
 
 import io.javalin.Javalin;
 import io.javalin.http.staticfiles.Location;
-
-import com.github.srwaggon.mmorpg.world.prop.net.ClosePropSessionInputPacket;
-
-import com.github.srwaggon.mmorpg.world.prop.net.InteractInputPacket;
-
-import com.github.srwaggon.mmorpg.world.prop.net.TransferContainerItemInputPacket;
 
 public class Main {
 
@@ -232,16 +232,9 @@ public class Main {
     MapEditorPacketHandlers.registerAll(packetDispatcherBuilder, mapEditorService, propDefinitionEditorService, recipeDefinitionEditorService);
     MovementPacketHandlers.registerAll(packetDispatcherBuilder);
     packetDispatcherBuilder.register(InteractInputPacket.class, new InteractionInputPacketHandler(propInteractionService));
-    packetDispatcherBuilder.register(ClosePropSessionInputPacket.class, (invocation) -> propSessionService.closeAllSessions(invocation.actor()));
-    packetDispatcherBuilder.register(TransferContainerItemInputPacket.class, invocation -> propContainerService.transfer(invocation.gameState(), invocation.actor(), invocation.packet()));
-    packetDispatcherBuilder.register(CraftItemInputPacket.class, invocation ->
-        craftingService.craft(
-            invocation.gameState(),
-            invocation.actor(),
-            invocation.packet().recipeId(),
-            invocation.packet().stationPropId()
-        )
-    );
+    packetDispatcherBuilder.register(ClosePropSessionInputPacket.class, new ClosePropSessionInputPacketHandler(propSessionService));
+    packetDispatcherBuilder.register(TransferContainerItemInputPacket.class, new TransferContainerItemInputPacketHandler(propContainerService));
+    packetDispatcherBuilder.register(CraftItemInputPacket.class, new CraftItemInputPacketHandler(craftingService));
 
     PacketDispatcher packetDispatcher = packetDispatcherBuilder.build();
 

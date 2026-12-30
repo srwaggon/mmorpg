@@ -1,10 +1,8 @@
 package com.github.srwaggon.mmorpg.chat.net;
 
-import com.github.srwaggon.mmorpg.actor.Actor;
-import com.github.srwaggon.mmorpg.net.packet.PacketDispatcher;
-import com.github.srwaggon.mmorpg.command.CommandChain;
 import com.github.srwaggon.mmorpg.chat.ChatService;
-import com.github.srwaggon.mmorpg.world.GameState;
+import com.github.srwaggon.mmorpg.command.CommandChain;
+import com.github.srwaggon.mmorpg.net.packet.PacketDispatcher;
 
 public final class ChatPacketHandlers {
 
@@ -15,13 +13,6 @@ public final class ChatPacketHandlers {
       CommandChain commandChain,
       ChatService chatService
   ) {
-    builder.register(ChatInputPacket.class, invocation -> {
-      GameState gameState = invocation.gameState();
-      Actor actor = invocation.actor();
-      String rawText = invocation.packet().rawText();
-      if (!commandChain.tryDispatch(gameState, actor, rawText)) {
-        chatService.speak(gameState, actor, rawText);
-      }
-    });
+    builder.register(ChatInputPacket.class, new ChatInputPacketHandler(commandChain, chatService));
   }
 }
