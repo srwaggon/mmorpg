@@ -4,10 +4,12 @@ import {
   createInput,
   createRow,
   createSelect,
+  createTextarea,
   createToggleGroup,
   toInt,
   wrapField,
-} from "./propModalDom.js";
+} from "../ui/modalDom.js";
+
 
 function makeToggleSection(titleText, isBehavior, buildFields) {
   const {group, toggle, content, sync} = createToggleGroup(titleText);
@@ -104,9 +106,7 @@ export function createInteractionSection() {
 
 export function createSignSection() {
   return makeToggleSection("Sign Text", true, (content) => {
-    const linesInput = document.createElement("textarea");
-    linesInput.className = "prop-modal-textarea";
-    linesInput.placeholder = "One line per message...";
+    const linesInput = createTextarea("One line per message...");
     content.append(wrapField("Sign Lines", linesInput));
 
     return {

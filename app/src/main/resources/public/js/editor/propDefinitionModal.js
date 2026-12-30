@@ -1,11 +1,12 @@
 import {
   createGroup,
   createInput,
+  createModalShell,
   createRow,
   createSelect,
   toInt,
   wrapField,
-} from "./propModal/propModalDom.js";
+} from "../ui/modalDom.js";
 import {
   createCollisionSection,
   createContainerSection,
@@ -16,23 +17,10 @@ import {
   createShrineSection,
   createSignSection,
   createStationSection,
-} from "./propModal/propProfileSections.js";
-
-function ensureModalStylesheetLoaded() {
-  if (document.getElementById("prop-definition-modal-stylesheet")) {
-    return;
-  }
-  const link = document.createElement("link");
-  link.id = "prop-definition-modal-stylesheet";
-  link.rel = "stylesheet";
-  link.href = new URL("./propDefinitionModal.css", import.meta.url).href;
-  document.head.appendChild(link);
-}
+} from "./propProfileSections.js";
 
 export class PropDefinitionModal {
   constructor(spriteRegistry, editorState, {onSaveDefinition}) {
-    ensureModalStylesheetLoaded();
-
     this.sprites = spriteRegistry;
     this.editorState = editorState;
     this.onSaveDefinition = onSaveDefinition;
@@ -41,11 +29,11 @@ export class PropDefinitionModal {
   }
 
   open(existingDefinition = null) {
-    this.errorLine.textContent = "";
+    this.modal.clearError();
     const isEditing = Boolean(existingDefinition);
-    this.titleLabel.textContent = isEditing
+    this.modal.setTitle(isEditing
         ? `EDIT PROP: ${existingDefinition.id}`
-        : "CREATE NEW PROP DEFINITION";
+        : "CREATE NEW PROP DEFINITION");
 
     const def = existingDefinition ?? this.#defaultDefinition();
 
@@ -62,12 +50,12 @@ export class PropDefinitionModal {
     }
 
     this.#refreshPreview();
-    this.overlay.classList.add("is-open");
+    this.modal.open();
     (isEditing ? this.nameInput : this.idInput).focus();
   }
 
   close() {
-    this.overlay.classList.remove("is-open");
+    this.modal.close();
   }
 
   #defaultDefinition() {
@@ -90,33 +78,10 @@ export class PropDefinitionModal {
   }
 
   #buildDom() {
-    this.overlay = document.createElement("div");
-    this.overlay.className = "prop-modal-overlay";
-    this.overlay.addEventListener("mousedown", (event) => {
-      if (event.target === this.overlay) {
-        this.close();
-      }
+    this.modal = createModalShell({
+      submitLabel: "Save Prop Definition",
+      onSubmit: () => this.#submitForm(),
     });
-
-    const card = document.createElement("form");
-    card.className = "prop-modal-card";
-    card.addEventListener("submit", (event) => {
-      event.preventDefault();
-      this.#submitForm();
-    });
-
-    const header = document.createElement("div");
-    header.className = "prop-modal-header";
-    this.titleLabel = document.createElement("span");
-    const closeBtn = document.createElement("button");
-    closeBtn.type = "button";
-    closeBtn.className = "inventory-close-btn";
-    closeBtn.textContent = "×";
-    closeBtn.addEventListener("click", () => this.close());
-    header.append(this.titleLabel, closeBtn);
-
-    const body = document.createElement("div");
-    body.className = "prop-modal-body";
 
     this.sections = {
       collisionProfile: createCollisionSection(),
@@ -130,29 +95,10 @@ export class PropDefinitionModal {
       shrineProfile: createShrineSection(),
     };
 
-    body.append(
+    this.modal.body.append(
         this.#buildIdentityGroup(),
         ...Object.values(this.sections).map((s) => s.element)
     );
-
-    this.errorLine = document.createElement("div");
-    this.errorLine.className = "prop-modal-error";
-    const footer = document.createElement("div");
-    footer.className = "prop-modal-footer";
-    const cancelBtn = document.createElement("button");
-    cancelBtn.type = "button";
-    cancelBtn.className = "prop-modal-btn";
-    cancelBtn.textContent = "Cancel";
-    cancelBtn.addEventListener("click", () => this.close());
-    const saveBtn = document.createElement("button");
-    saveBtn.type = "submit";
-    saveBtn.className = "prop-modal-btn prop-modal-btn--primary";
-    saveBtn.textContent = "Save Prop Definition";
-    footer.append(cancelBtn, saveBtn);
-
-    card.append(header, body, this.errorLine, footer);
-    this.overlay.appendChild(card);
-    document.body.appendChild(this.overlay);
   }
 
   #buildIdentityGroup() {
@@ -172,7 +118,7 @@ export class PropDefinitionModal {
 
     const useBrushBtn = document.createElement("button");
     useBrushBtn.type = "button";
-    useBrushBtn.className = "prop-modal-btn";
+    useBrushBtn.className = "modal-btn";
     useBrushBtn.textContent = "Use Brush Sprite";
     useBrushBtn.addEventListener("click", () => {
       if (this.editorState.brush?.spriteId) {
@@ -213,7 +159,7 @@ export class PropDefinitionModal {
     const displayName = this.nameInput.value.trim();
     const spriteId = this.spriteInput.value.trim();
     if (!id || !displayName || !spriteId) {
-      this.errorLine.textContent = "ID, Display Name, and Sprite ID are required.";
+      this.modal.setError("ID, Display Name, and Sprite ID are required.");
       return;
     }
 
@@ -221,7 +167,7 @@ export class PropDefinitionModal {
     for (const section of sectionList) {
       const error = section.validate();
       if (error) {
-        this.errorLine.textContent = error;
+        this.modal.setError(error);
         return;
       }
     }
