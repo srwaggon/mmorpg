@@ -1,0 +1,29 @@
+{
+  "id": "campfire",
+  "displayName": "Campfire",
+  "spriteId": "campfire",
+  "renderWidth": 16,
+  "renderHeight": 16,
+  "anchor": "BOTTOM_CENTER",
+  "collisionProfile": {
+    "offsetX": -6,
+    "offsetY": -6,
+    "width": 12,
+    "height": 6,
+    "blocksWalking": true,
+    "blocksProjectiles": false
+  },
+  "triggerProfile": {
+    "mode": "PERIODIC_PULSE",
+    "targetFilter": "ALLIES_ONLY",
+    "ignoreOwner": false,
+    "radiusPixels": 48,
+    "armingDelayMs": 500,
+    "pulseIntervalMs": 2000,
+    "maxTriggers": 0,
+    "despawnWhenDepleted": false,
+    "damageAmount": 0,
+    "healAmount": 5,
+    "triggerMessage": null
+  }
+}

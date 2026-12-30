@@ -1,0 +1,21 @@
+{
+  "id": "bear_trap",
+  "displayName": "Bear Trap",
+  "spriteId": "bear_trap",
+  "renderWidth": 16,
+  "renderHeight": 16,
+  "anchor": "BOTTOM_CENTER",
+  "triggerProfile": {
+    "mode": "ON_STEP",
+    "targetFilter": "ANY_ACTOR",
+    "ignoreOwner": true,
+    "radiusPixels": 14,
+    "armingDelayMs": 1000,
+    "pulseIntervalMs": 0,
+    "maxTriggers": 1,
+    "despawnWhenDepleted": true,
+    "damageAmount": 20,
+    "healAmount": 0,
+    "triggerMessage": "SNAP! You stepped into a Bear Trap!"
+  }
+}

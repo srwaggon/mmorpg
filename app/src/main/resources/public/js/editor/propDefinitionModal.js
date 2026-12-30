@@ -17,7 +17,8 @@ import {
   createShrineSection,
   createSignSection,
   createStationSection,
-} from "./propProfileSections.js";
+  createTriggerSection
+} from "./sections/index.js";
 
 export class PropDefinitionModal {
   constructor(spriteRegistry, editorState, {onSaveDefinition}) {
@@ -93,6 +94,7 @@ export class PropDefinitionModal {
       stationProfile: createStationSection(),
       doorProfile: createDoorSection(),
       shrineProfile: createShrineSection(),
+      triggerProfile: createTriggerSection()
     };
 
     this.modal.body.append(
@@ -191,6 +193,7 @@ export class PropDefinitionModal {
       stationProfile: this.sections.stationProfile.serialize(),
       doorProfile: this.sections.doorProfile.serialize(),
       shrineProfile: this.sections.shrineProfile.serialize(),
+      triggerProfile: this.sections.triggerProfile.serialize()
     };
 
     this.onSaveDefinition?.(definition);

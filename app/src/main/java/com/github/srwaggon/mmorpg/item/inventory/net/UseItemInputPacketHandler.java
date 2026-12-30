@@ -14,6 +14,6 @@ public class UseItemInputPacketHandler implements PacketHandler<UseItemInputPack
 
   @Override
   public void handle(PacketInvocation<UseItemInputPacket> invocation) {
-    inventoryActionService.useSlot(invocation.actor(), invocation.packet().inventorySlotIndex());
+    inventoryActionService.useSlot(invocation.gameState(), invocation.actor(), invocation.packet().inventorySlotIndex(), invocation.nowMs());
   }
 }

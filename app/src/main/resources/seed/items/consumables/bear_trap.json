@@ -1,0 +1,19 @@
+{
+  "id": "bear_trap",
+  "displayName": "Bear Trap",
+  "tags": ["placeable", "trap"],
+  "type": "CONSUMABLE",
+  "spriteId": "bear_trap",
+  "maximumStackSize": 5,
+  "placePropProfile": {
+    "propDefinitionId": "bear_trap",
+    "placementDistancePixels": 28,
+    "ephemeral": true,
+    "ttlMs": 60000,
+    "maxActivePerOwner": 2,
+    "snapToTileCenter": false,
+    "requireWalkableTile": true,
+    "blockIfSolidOverlap": false
+  }
+}
+dds

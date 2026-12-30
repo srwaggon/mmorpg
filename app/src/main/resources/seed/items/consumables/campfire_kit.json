@@ -1,0 +1,18 @@
+{
+  "id": "campfire_kit",
+  "displayName": "Campfire Kit",
+  "tags": ["placeable", "camping"],
+  "type": "CONSUMABLE",
+  "spriteId": "campfire",
+  "maximumStackSize": 5,
+  "placePropProfile": {
+    "propDefinitionId": "campfire",
+    "placementDistancePixels": 28,
+    "ephemeral": true,
+    "ttlMs": 30000,
+    "maxActivePerOwner": 1,
+    "snapToTileCenter": true,
+    "requireWalkableTile": true,
+    "blockIfSolidOverlap": true
+  }
+}

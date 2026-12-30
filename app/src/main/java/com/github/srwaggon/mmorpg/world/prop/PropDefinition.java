@@ -11,6 +11,7 @@ import com.github.srwaggon.mmorpg.world.prop.profile.InteractionProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.ShrineProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.SignProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.StationProfile;
+import com.github.srwaggon.mmorpg.world.prop.profile.TriggerProfile;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -31,7 +32,8 @@ public record PropDefinition(
     @Nullable ContainerProfile containerProfile,
     @Nullable StationProfile stationProfile,
     @Nullable DoorProfile doorProfile,
-    @Nullable ShrineProfile shrineProfile
+    @Nullable ShrineProfile shrineProfile,
+    @Nullable TriggerProfile triggerProfile
 ) {
   public PropDefinition {
     Objects.requireNonNull(id, "id must not be null");

@@ -10,6 +10,7 @@ import com.github.srwaggon.mmorpg.world.prop.profile.DestructibleProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.DoorProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.HarvestableProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.ShrineProfile;
+import com.github.srwaggon.mmorpg.world.prop.profile.TriggerProfile;
 
 import org.jspecify.annotations.Nullable;
 
@@ -35,6 +36,10 @@ public class Prop {
   private @Nullable Long autoCloseAtEpochMs;
   private @Nullable Long cooldownUntilEpochMs;
 
+  private final PropLifecycle lifecycle;
+  private int remainingTriggers;
+  private long armedAtEpochMs;
+  private long nextPulseAtEpochMs;
 
   public Prop(
       String id,
@@ -44,14 +49,29 @@ public class Prop {
       float y,
       @Nullable String customText
   ) {
+    this(id, mapId, definition, x, y, customText, PropLifecycle.permanent());
+  }
+
+  public Prop(
+      String id,
+      String mapId,
+      PropDefinition definition,
+      float x,
+      float y,
+      @Nullable String customText,
+      PropLifecycle lifecycle
+  ) {
     this.id = Objects.requireNonNull(id, "id must not be null");
     this.mapId = Objects.requireNonNull(mapId, "mapId must not be null");
     this.definition = Objects.requireNonNull(definition, "definition must not be null");
     this.x = x;
     this.y = y;
     this.customText = customText;
+    this.lifecycle = lifecycle != null ? lifecycle : PropLifecycle.permanent();
     resetCapabilities();
-    containerInventory = definition.containerProfile() != null ? new Inventory(definition.containerProfile().capacity()) : null;
+    containerInventory = definition.containerProfile() != null
+        ? new Inventory(definition.containerProfile().capacity())
+        : null;
   }
 
   private void resetCapabilities() {
@@ -66,6 +86,13 @@ public class Prop {
     this.autoCloseAtEpochMs = null;
     this.cooldownUntilEpochMs = null;
 
+    TriggerProfile trigger = definition.triggerProfile();
+    this.remainingTriggers = trigger != null ? trigger.maxTriggers() : 0;
+    long baseSpawnMs = lifecycle.spawnedAtEpochMs() != null ? lifecycle.spawnedAtEpochMs() : 0L;
+    this.armedAtEpochMs = trigger != null ? baseSpawnMs + trigger.armingDelayMs() : 0L;
+    this.nextPulseAtEpochMs = trigger != null
+        ? Math.max(this.armedAtEpochMs, baseSpawnMs + trigger.pulseIntervalMs())
+        : 0L;
   }
 
   public String id() { return id; }
@@ -296,5 +323,59 @@ public class Prop {
       this.cooldownUntilEpochMs = null;
     }
   }
+
+  public Optional<String> ownerActorId() {
+    return Optional.ofNullable(lifecycle.ownerActorId());
+  }
+
+  public boolean isEphemeral() {
+    return lifecycle.ephemeral();
+  }
+
+  public boolean isExpired(long nowMs) {
+    return lifecycle.expiresAtEpochMs() != null && nowMs >= lifecycle.expiresAtEpochMs();
+  }
+
+  public boolean isArmed(long nowMs) {
+    return active && nowMs >= armedAtEpochMs;
+  }
+
+  public boolean isPulseReady(long nowMs) {
+    TriggerProfile trigger = definition.triggerProfile();
+    return trigger != null
+        && trigger.mode() == TriggerProfile.TriggerMode.PERIODIC_PULSE
+        && isArmed(nowMs)
+        && nowMs >= nextPulseAtEpochMs;
+  }
+
+  public void advancePulse(long nowMs) {
+    TriggerProfile trigger = definition.triggerProfile();
+    if (trigger != null && trigger.pulseIntervalMs() > 0) {
+      this.nextPulseAtEpochMs = nowMs + trigger.pulseIntervalMs();
+    }
+  }
+
+  /**
+   * Consumes one trigger charge if limited. Returns true if the prop should now despawn.
+   */
+  public boolean consumeTriggerCharge(long nowMs) {
+    TriggerProfile trigger = definition.triggerProfile();
+    if (trigger == null) {
+      return false;
+    }
+    if (trigger.maxTriggers() > 0) {
+      remainingTriggers = Math.max(0, remainingTriggers - 1);
+      if (remainingTriggers <= 0) {
+        this.active = false;
+        this.depleted = true;
+        return trigger.despawnWhenDepleted();
+      }
+    }
+    if (trigger.pulseIntervalMs() > 0) {
+      this.armedAtEpochMs = nowMs + trigger.pulseIntervalMs();
+    }
+    return false;
+  }
+
 
 }

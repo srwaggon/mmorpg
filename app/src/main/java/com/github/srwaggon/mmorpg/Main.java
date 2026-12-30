@@ -83,6 +83,7 @@ import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
 import com.github.srwaggon.mmorpg.world.map.tile.TileTemplate;
 import com.github.srwaggon.mmorpg.world.prop.PropDefinition;
 import com.github.srwaggon.mmorpg.world.prop.PropDefinitionEditorService;
+import com.github.srwaggon.mmorpg.world.prop.PropPlacementService;
 import com.github.srwaggon.mmorpg.world.prop.PropRegistry;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropContainerService;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropDestructibleHandler;
@@ -95,6 +96,7 @@ import com.github.srwaggon.mmorpg.world.prop.interaction.PropYieldDropper;
 import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropContainerInitializer;
 import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropRespawnSystem;
 import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropSessionSystem;
+import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropTriggerSystem;
 import com.github.srwaggon.mmorpg.world.prop.net.ClosePropSessionInputPacket;
 import com.github.srwaggon.mmorpg.world.prop.net.ClosePropSessionInputPacketHandler;
 import com.github.srwaggon.mmorpg.world.prop.net.InteractInputPacket;
@@ -138,7 +140,6 @@ public class Main {
     seedLoader.seedIfEmpty(itemRepository, ItemDefinition.class, "/seed/items");
     ItemRegistry itemRegistry = new ItemRegistry(itemRepository.findAll());
     GroundItemPickupService groundItemPickupService = new GroundItemPickupService();
-    InventoryActionService inventoryActionService = new InventoryActionService();
     EquipmentSerializer equipmentSerializer = new EquipmentSerializer();
     InventorySerializer inventorySerializer = new InventorySerializer(itemRegistry);
 
@@ -155,6 +156,7 @@ public class Main {
     JsonRepository<ContainerRecord, String> containerRepository = new JsonRepository<>(objectMapper, dataDirectory, ContainerRecord.class, ContainerRecord::propId);
     PropContainerPersistenceService propContainerPersistenceService = new PropContainerPersistenceService(containerRepository, inventorySerializer);
     PropContainerInitializer propContainerInitializer = new PropContainerInitializer(itemRegistry, propContainerPersistenceService);
+    PropPlacementService propPlacementService = new PropPlacementService(propRegistry, propContainerInitializer);
     PropDefinitionEditorService propDefinitionEditorService = new PropDefinitionEditorService(propRepository, propRegistry, propContainerInitializer);
     PropToolEvaluator toolEvaluator = new PropToolEvaluator(chatService);
     PropYieldDropper yieldDropper = new PropYieldDropper(itemRegistry);
@@ -164,6 +166,8 @@ public class Main {
     PropSessionService propSessionService = new PropSessionService(gameState);
     PropInteractionService propInteractionService = new PropInteractionService(propInteractionConstraintEvaluator, chatService, harvestHandler, propDestructibleHandler, propSessionService);
     PropContainerService propContainerService = new PropContainerService(propInteractionConstraintEvaluator, propSessionService, propContainerPersistenceService);
+
+    InventoryActionService inventoryActionService = new InventoryActionService(propPlacementService, chatService);
 
     JsonRepository<RecipeDefinition, String> recipeRepository = new JsonRepository<>(objectMapper, dataDirectory, RecipeDefinition.class, RecipeDefinition::id);
     seedLoader.seedIfEmpty(recipeRepository, RecipeDefinition.class, "/seed/recipes");
@@ -281,6 +285,7 @@ public class Main {
         .addTask(new PeriodicTask(10_000L, clock.millis(), (state, delta, nowMs) -> mapUnloader.unloadIdleMaps(state, nowMs)))
         .addTask(new GroundItemCleanupSystem())
         .addTask(new PropRespawnSystem(propContainerInitializer))
+        .addTask(new PropTriggerSystem(chatService))
         .addTask(new PropSessionSystem(propInteractionConstraintEvaluator, propSessionService))
         .addTask(new SnapshotBroadcastTask(webSocketBroadcaster, domainEventTranslator));
 

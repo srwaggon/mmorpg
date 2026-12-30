@@ -27,8 +27,10 @@ public class MapService {
     List<WarpData> warps = WarpData.extractWarps(tileMap.tiles());
 
     List<PropPlacement> propPlacements = tileMap.props().stream()
+        .filter(prop -> !prop.isEphemeral())
         .map(Prop::toPlacement)
         .toList();
+
 
     TileMapRecord tileMapRecord = new TileMapRecord(
         tileMap.id,

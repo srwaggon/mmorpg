@@ -23,7 +23,8 @@ public record ItemDefinition(
     @Nullable WeaponProfile weaponProfile,
     @Nullable ArmorProfile armorProfile,
     @Nullable BlockProfile blockProfile,
-    @Nullable AmmunitionProfile ammunitionProfile
+    @Nullable AmmunitionProfile ammunitionProfile,
+    @Nullable PlacePropProfile placePropProfile
 ) {
   public ItemDefinition {
     Objects.requireNonNull(id, "id must not be null");
