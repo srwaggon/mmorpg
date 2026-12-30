@@ -12,7 +12,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static com.github.srwaggon.mmorpg.net.Packet.ChatMessagePacket;
+import com.github.srwaggon.mmorpg.chat.net.ChatMessagePacket;
 
 public class ChatService {
   private static final int MAX_MESSAGE_LENGTH = 200;

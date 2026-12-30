@@ -3,7 +3,7 @@ package com.github.srwaggon.mmorpg.world.prop.interaction;
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.item.inventory.Inventory;
 import com.github.srwaggon.mmorpg.item.stack.ItemStack;
-import com.github.srwaggon.mmorpg.net.Packet.TransferContainerItemInputPacket;
+import com.github.srwaggon.mmorpg.world.prop.net.TransferContainerItemInputPacket;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
 import com.github.srwaggon.mmorpg.world.prop.persistence.PropContainerPersistenceService;

@@ -1,8 +1,11 @@
 package com.github.srwaggon.mmorpg.net;
 
 import com.github.srwaggon.mmorpg.actor.PlayerSessionManager;
-import com.github.srwaggon.mmorpg.net.Packet.JoinErrorPacket;
-import com.github.srwaggon.mmorpg.net.Packet.JoinInputPacket;
+import com.github.srwaggon.mmorpg.net.packet.PacketCodec;
+import com.github.srwaggon.mmorpg.net.session.JoinErrorPacket;
+import com.github.srwaggon.mmorpg.net.session.JoinHandshakeService;
+import com.github.srwaggon.mmorpg.net.session.JoinInputPacket;
+import com.github.srwaggon.mmorpg.net.session.PlayerSessionRegistry;
 
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;

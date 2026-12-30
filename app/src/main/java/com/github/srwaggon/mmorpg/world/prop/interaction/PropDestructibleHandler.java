@@ -1,8 +1,8 @@
 package com.github.srwaggon.mmorpg.world.prop.interaction;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
+import com.github.srwaggon.mmorpg.simulation.combat.DamageDealtEvent;
 import com.github.srwaggon.mmorpg.world.GameState;
-import com.github.srwaggon.mmorpg.world.WorldEvent;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
 import com.github.srwaggon.mmorpg.world.prop.profile.DestructibleProfile;
 
@@ -31,7 +31,7 @@ public class PropDestructibleHandler {
     }
 
     int appliedDamage = Math.max(1, rawDamage);
-    gameState.emit(new WorldEvent.DamageDealt(prop.mapId(), prop.id(), appliedDamage, prop.x(), prop.y() - 8f));
+    gameState.emit(new DamageDealtEvent(prop.mapId(), prop.id(), appliedDamage, prop.x(), prop.y() - 8f));
 
     boolean destroyed = prop.applyDamage(appliedDamage, profile.depletionProfile(), nowMs);
     if (destroyed) {

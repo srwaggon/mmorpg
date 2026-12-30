@@ -1,23 +1,23 @@
 package com.github.srwaggon.mmorpg.net;
 
 import com.github.srwaggon.mmorpg.item.ItemRegistry;
-import com.github.srwaggon.mmorpg.net.Packet.GameEvent;
-import com.github.srwaggon.mmorpg.net.event.AttackBlockedTranslator;
-import com.github.srwaggon.mmorpg.net.event.AttackParriedTranslator;
-import com.github.srwaggon.mmorpg.net.event.ChatDeliveredTranslator;
-import com.github.srwaggon.mmorpg.net.event.ContainerClosedTranslator;
-import com.github.srwaggon.mmorpg.net.event.ContainerUpdatedTranslator;
-import com.github.srwaggon.mmorpg.net.event.DamageDealtTranslator;
-import com.github.srwaggon.mmorpg.net.event.MapSpawnsUpdatedTranslator;
-import com.github.srwaggon.mmorpg.net.event.PlayerMapChangedTranslator;
-import com.github.srwaggon.mmorpg.net.event.PropDefinitionsUpdatedTranslator;
-import com.github.srwaggon.mmorpg.net.event.RecipesUpdatedTranslator;
-import com.github.srwaggon.mmorpg.net.event.SlashPerformedTranslator;
-import com.github.srwaggon.mmorpg.net.event.StationChangedTranslator;
-import com.github.srwaggon.mmorpg.net.event.TileUpdatedTranslator;
+import com.github.srwaggon.mmorpg.simulation.combat.net.AttackBlockedTranslator;
+import com.github.srwaggon.mmorpg.simulation.combat.net.AttackParriedTranslator;
+import com.github.srwaggon.mmorpg.chat.net.ChatDeliveredTranslator;
+import com.github.srwaggon.mmorpg.world.prop.net.ContainerClosedTranslator;
+import com.github.srwaggon.mmorpg.world.prop.net.ContainerUpdatedTranslator;
+import com.github.srwaggon.mmorpg.simulation.combat.net.DamageDealtTranslator;
+import com.github.srwaggon.mmorpg.world.map.net.MapSpawnsUpdatedTranslator;
+import com.github.srwaggon.mmorpg.world.map.net.PlayerMapChangedTranslator;
+import com.github.srwaggon.mmorpg.world.prop.net.PropDefinitionsUpdatedTranslator;
+import com.github.srwaggon.mmorpg.crafting.net.RecipesUpdatedTranslator;
+import com.github.srwaggon.mmorpg.simulation.combat.net.SlashPerformedTranslator;
+import com.github.srwaggon.mmorpg.world.prop.net.StationChangedTranslator;
+import com.github.srwaggon.mmorpg.world.map.tile.net.TileUpdatedTranslator;
+import com.github.srwaggon.mmorpg.net.packet.GameEventPacket;
 import com.github.srwaggon.mmorpg.utility.HandlerRegistry;
 import com.github.srwaggon.mmorpg.utility.TypeHandler;
-import com.github.srwaggon.mmorpg.world.WorldEvent;
+import com.github.srwaggon.mmorpg.world.GameEvent;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,7 +30,7 @@ public class DomainEventTranslator {
   public DomainEventTranslator(ItemRegistry itemRegistry) {
     HandlerRegistry.Builder<Object, List<OutboundMessage>> builder = HandlerRegistry.builder();
 
-    Stream.<TypeHandler<? extends WorldEvent, GameEvent>>of(
+    Stream.<TypeHandler<? extends GameEvent, GameEventPacket>>of(
             new SlashPerformedTranslator(),
             new AttackBlockedTranslator(),
             new DamageDealtTranslator(),
@@ -59,8 +59,8 @@ public class DomainEventTranslator {
     return registry.dispatch(domainEvent).orElse(List.of());
   }
 
-  private static <E extends WorldEvent> TypeHandler<E, List<OutboundMessage>> wrapWorldEventMapper(
-      TypeHandler<E, GameEvent> mapper
+  private static <E extends GameEvent> TypeHandler<E, List<OutboundMessage>> wrapWorldEventMapper(
+      TypeHandler<E, GameEventPacket> mapper
   ) {
     return TypeHandler.of(mapper.handledType(), event ->
         Optional.ofNullable(mapper.handle(event))

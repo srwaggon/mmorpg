@@ -5,13 +5,14 @@ import com.github.srwaggon.mmorpg.item.ground.GroundItem;
 import com.github.srwaggon.mmorpg.net.OutboundMessage.Audience;
 import com.github.srwaggon.mmorpg.net.OutboundMessage.DeliveryStage;
 import com.github.srwaggon.mmorpg.net.OutboundMessage.Payload;
-import com.github.srwaggon.mmorpg.net.Packet.ActorStatePacket;
-import com.github.srwaggon.mmorpg.net.Packet.GameEvent;
-import com.github.srwaggon.mmorpg.net.Packet.GroundItemStatePacket;
-import com.github.srwaggon.mmorpg.net.Packet.InventoryStatePacket;
-import com.github.srwaggon.mmorpg.net.Packet.ProjectileStatePacket;
-import com.github.srwaggon.mmorpg.net.Packet.PropStatePacket;
-import com.github.srwaggon.mmorpg.net.Packet.WorldStatePacket;
+import com.github.srwaggon.mmorpg.net.packet.Packet;
+import com.github.srwaggon.mmorpg.actor.net.ActorStatePacket;
+import com.github.srwaggon.mmorpg.net.packet.GameEventPacket;
+import com.github.srwaggon.mmorpg.item.ground.net.GroundItemStatePacket;
+import com.github.srwaggon.mmorpg.item.inventory.net.InventoryStatePacket;
+import com.github.srwaggon.mmorpg.simulation.combat.net.ProjectileStatePacket;
+import com.github.srwaggon.mmorpg.world.prop.net.PropStatePacket;
+import com.github.srwaggon.mmorpg.world.net.WorldStatePacket;
 import com.github.srwaggon.mmorpg.simulation.time.TickTask;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
@@ -49,7 +50,7 @@ public class SnapshotBroadcastTask implements TickTask {
 
     deliverStandalone(byStage.getOrDefault(DeliveryStage.BEFORE_SNAPSHOT, List.of()));
 
-    List<GameEvent> snapshotEvents = byStage.getOrDefault(DeliveryStage.IN_SNAPSHOT, List.of()).stream()
+    List<GameEventPacket> snapshotEvents = byStage.getOrDefault(DeliveryStage.IN_SNAPSHOT, List.of()).stream()
         .map(OutboundMessage::payload)
         .filter(Payload.SnapshotEvent.class::isInstance)
         .map(p -> ((Payload.SnapshotEvent) p).event())
@@ -85,7 +86,7 @@ public class SnapshotBroadcastTask implements TickTask {
 
   private Map<String, WorldStatePacket> buildSnapshotByMap(
       GameState gameState,
-      List<GameEvent> snapshotEvents
+      List<GameEventPacket> snapshotEvents
   ) {
     Map<String, List<ActorStatePacket>> actorsByMap = gameState.actors().stream()
         .filter(Actor::isAlive)
@@ -115,8 +116,8 @@ public class SnapshotBroadcastTask implements TickTask {
                 .toList()
         ));
 
-    Map<String, List<GameEvent>> eventsByMap = snapshotEvents.stream()
-        .collect(Collectors.groupingBy(GameEvent::mapId, Collectors.toList()));
+    Map<String, List<GameEventPacket>> eventsByMap = snapshotEvents.stream()
+        .collect(Collectors.groupingBy(GameEventPacket::mapId, Collectors.toList()));
 
     Map<String, WorldStatePacket> snapshots = new HashMap<>();
     for (String mapId : gameState.mapIds()) {

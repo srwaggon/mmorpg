@@ -1,13 +1,11 @@
 package com.github.srwaggon.mmorpg.simulation.combat;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
-import com.github.srwaggon.mmorpg.actor.controller.packet.AttackResolver;
 import com.github.srwaggon.mmorpg.item.equipment.WeaponProfile;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.SimpleSizedMovable;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.Sized;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
-import com.github.srwaggon.mmorpg.world.WorldEvent;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropDestructibleHandler;
 
@@ -58,7 +56,7 @@ public class MeleeResolver implements AttackResolver {
     DamageType damageType = attackDamageTypeResolver.effectiveDamageType(attacker);
     int damage = attackDamageResolver.effectiveAttackDamage(attacker);
 
-    gameState.emit(new WorldEvent.SlashPerformed(
+    gameState.emit(new SlashPerformedEvent(
         attacker.id,
         attacker.mapId,
         attacker.centerX(),

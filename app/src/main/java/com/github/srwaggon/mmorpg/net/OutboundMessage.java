@@ -1,5 +1,8 @@
 package com.github.srwaggon.mmorpg.net;
 
+import com.github.srwaggon.mmorpg.net.packet.GameEventPacket;
+import com.github.srwaggon.mmorpg.net.packet.Packet;
+
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -45,7 +48,7 @@ public record OutboundMessage(
       }
     }
 
-    record SnapshotEvent(Packet.GameEvent event) implements Payload {
+    record SnapshotEvent(GameEventPacket event) implements Payload {
       public SnapshotEvent {
         Objects.requireNonNull(event, "event must not be null");
       }
@@ -60,7 +63,7 @@ public record OutboundMessage(
     );
   }
 
-  public static OutboundMessage inMapSnapshot(Packet.GameEvent event) {
+  public static OutboundMessage inMapSnapshot(GameEventPacket event) {
     return new OutboundMessage(
         new Audience.MapScope(event.mapId()),
         DeliveryStage.IN_SNAPSHOT,

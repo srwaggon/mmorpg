@@ -1,5 +1,8 @@
 package com.github.srwaggon.mmorpg.net;
 
+import com.github.srwaggon.mmorpg.net.packet.Packet;
+import com.github.srwaggon.mmorpg.world.net.WorldStatePacket;
+
 import java.util.Collection;
 import java.util.Map;
 
@@ -18,5 +21,5 @@ public interface Broadcaster {
 
   void sendToAll(Packet packet);
 
-  void broadcastByMap(Map<String, Packet.WorldStatePacket> worldStatesByMap);
+  void broadcastByMap(Map<String, WorldStatePacket> worldStatesByMap);
 }

@@ -7,9 +7,10 @@ import com.github.srwaggon.mmorpg.actor.ActorSpawn;
 import com.github.srwaggon.mmorpg.persistence.Repository;
 import com.github.srwaggon.mmorpg.utility.Identities;
 import com.github.srwaggon.mmorpg.world.GameState;
+import com.github.srwaggon.mmorpg.simulation.combat.MapSpawnsUpdatedEvent;
+import com.github.srwaggon.mmorpg.world.map.tile.TileUpdatedEvent;
 import com.github.srwaggon.mmorpg.world.WarpTarget;
 import com.github.srwaggon.mmorpg.world.WorldCoordinate;
-import com.github.srwaggon.mmorpg.world.WorldEvent;
 import com.github.srwaggon.mmorpg.world.map.tile.Tile;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
 import com.github.srwaggon.mmorpg.world.prop.PropDefinition;
@@ -70,7 +71,7 @@ public class MapEditorService {
     tileMap.setTile(tileX, tileY, updatedTile);
     mapService.save(tileMap);
 
-    gameState.emit(new WorldEvent.TileUpdated(mapId, tileX, tileY, updatedTile));
+    gameState.emit(new TileUpdatedEvent(mapId, tileX, tileY, updatedTile));
     return Optional.of(updatedTile);
   }
 
@@ -91,7 +92,7 @@ public class MapEditorService {
       List<ActorSpawn> removed = tileMap.removeSpawnsAt(tileX, tileY);
       removed.forEach(spawn -> gameState.removeActor(spawn.spawnId()));
       mapService.save(tileMap);
-      gameState.emit(new WorldEvent.MapSpawnsUpdated(tileMap.id, tileMap.spawns()));
+      gameState.emit(new MapSpawnsUpdatedEvent(tileMap.id, tileMap.spawns()));
       return true;
     }
 
@@ -111,7 +112,7 @@ public class MapEditorService {
     gameState.addActor(liveActor);
 
     mapService.save(tileMap);
-    gameState.emit(new WorldEvent.MapSpawnsUpdated(tileMap.id, tileMap.spawns()));
+    gameState.emit(new MapSpawnsUpdatedEvent(tileMap.id, tileMap.spawns()));
     return true;
   }
 
@@ -170,7 +171,7 @@ public class MapEditorService {
     tileMap.setTile(tileX, tileY, updatedTile);
     mapService.save(tileMap);
 
-    gameState.emit(new WorldEvent.TileUpdated(tileMap.id, tileX, tileY, updatedTile));
+    gameState.emit(new TileUpdatedEvent(tileMap.id, tileX, tileY, updatedTile));
     return Optional.of(updatedTile);
   }
 

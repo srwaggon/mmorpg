@@ -1,8 +1,8 @@
 package com.github.srwaggon.mmorpg.actor.controller;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
-import com.github.srwaggon.mmorpg.actor.controller.packet.PacketDispatcher;
-import com.github.srwaggon.mmorpg.net.Packet;
+import com.github.srwaggon.mmorpg.net.packet.PacketDispatcher;
+import com.github.srwaggon.mmorpg.net.packet.Packet;
 import com.github.srwaggon.mmorpg.world.GameState;
 
 import java.util.Objects;

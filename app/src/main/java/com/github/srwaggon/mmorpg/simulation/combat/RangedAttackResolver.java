@@ -1,7 +1,6 @@
 package com.github.srwaggon.mmorpg.simulation.combat;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
-import com.github.srwaggon.mmorpg.actor.controller.packet.AttackResolver;
 import com.github.srwaggon.mmorpg.item.ItemDefinition;
 import com.github.srwaggon.mmorpg.item.equipment.AmmunitionProfile;
 import com.github.srwaggon.mmorpg.item.equipment.AmmunitionType;
