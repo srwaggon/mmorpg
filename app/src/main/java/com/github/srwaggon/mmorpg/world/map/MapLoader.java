@@ -9,7 +9,7 @@ import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.WorldAtlas;
 import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
 import com.github.srwaggon.mmorpg.world.prop.PropRegistry;
-import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropContainerInitializer;
+import com.github.srwaggon.mmorpg.world.prop.container.PropContainerInitializer;
 
 import java.util.Optional;
 

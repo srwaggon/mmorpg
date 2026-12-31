@@ -3,7 +3,7 @@ package com.github.srwaggon.mmorpg.world.prop;
 import com.github.srwaggon.mmorpg.persistence.Repository;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
-import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropContainerInitializer;
+import com.github.srwaggon.mmorpg.world.prop.container.PropContainerInitializer;
 import com.github.srwaggon.mmorpg.world.prop.persistence.PropContainerPersistenceService;
 
 import java.util.List;

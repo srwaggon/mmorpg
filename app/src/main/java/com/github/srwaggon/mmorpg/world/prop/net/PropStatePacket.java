@@ -3,7 +3,7 @@ package com.github.srwaggon.mmorpg.world.prop.net;
 import com.github.srwaggon.mmorpg.world.SpriteAnchor;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
 import com.github.srwaggon.mmorpg.world.prop.PropDefinition;
-import com.github.srwaggon.mmorpg.world.prop.profile.InteractionProfile;
+import com.github.srwaggon.mmorpg.world.prop.interaction.InteractionProfile;
 
 import java.util.Optional;
 

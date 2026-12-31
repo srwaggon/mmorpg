@@ -5,7 +5,17 @@ import com.github.srwaggon.mmorpg.chat.ChatService;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
-import com.github.srwaggon.mmorpg.world.prop.profile.SignProfile;
+import com.github.srwaggon.mmorpg.world.prop.container.OpenContainerInteractionBehavior;
+import com.github.srwaggon.mmorpg.world.prop.destruct.DestructibleInteractionBehavior;
+import com.github.srwaggon.mmorpg.world.prop.door.DoorInteractionBehavior;
+import com.github.srwaggon.mmorpg.world.prop.harvest.HarvestInteractionBehavior;
+import com.github.srwaggon.mmorpg.world.prop.destruct.PropDestructibleHandler;
+import com.github.srwaggon.mmorpg.world.prop.harvest.PropHarvestHandler;
+import com.github.srwaggon.mmorpg.world.prop.lock.PropLockResolver;
+import com.github.srwaggon.mmorpg.world.prop.shrine.ShrineInteractionBehavior;
+import com.github.srwaggon.mmorpg.world.prop.sign.SignInteractionBehavior;
+import com.github.srwaggon.mmorpg.world.prop.station.StationInteractionBehavior;
+
 import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
@@ -34,26 +44,11 @@ public class PropInteractionService {
     this.behaviors = List.of(
         new DoorInteractionBehavior(chatService),
         new ShrineInteractionBehavior(chatService),
-        behaviorOf(
-            prop -> prop.definition().harvestableProfile() != null,
-            (gs, actor, prop, nowMs) -> harvestHandler.harvest(gs, actor, prop, nowMs)
-        ),
-        behaviorOf(
-            prop -> prop.definition().destructibleProfile() != null,
-            (gs, actor, prop, nowMs) -> destructibleHandler.damage(gs, actor, prop, 1, nowMs)
-        ),
-        behaviorOf(
-            prop -> prop.definition().containerProfile() != null,
-            (gs, actor, prop, nowMs) -> sessionService.openContainer(actor, prop)
-        ),
-        behaviorOf(
-            prop -> prop.definition().stationProfile() != null,
-            (gs, actor, prop, nowMs) -> sessionService.activateStation(actor, prop)
-        ),
-        behaviorOf(
-            prop -> prop.definition().signProfile() != null || prop.customText().isPresent(),
-            (gs, actor, prop, nowMs) -> readSign(chatService, gs, actor, prop)
-        )
+        new HarvestInteractionBehavior(harvestHandler),
+        new DestructibleInteractionBehavior(destructibleHandler),
+        new OpenContainerInteractionBehavior(sessionService),
+        new StationInteractionBehavior(sessionService),
+        new SignInteractionBehavior(chatService)
     );
   }
 
@@ -96,40 +91,5 @@ public class PropInteractionService {
       }
     }
     return false;
-  }
-
-
-  private static boolean readSign(ChatService chatService, GameState gameState, Actor actor, Prop prop) {
-    SignProfile signProfile = prop.definition().signProfile();
-    List<String> lines = prop.customText()
-        .map(List::of)
-        .orElseGet(() -> signProfile != null ? signProfile.lines() : List.of());
-
-    for (String line : lines) {
-      chatService.sendSystemToActor(gameState, actor, "[" + prop.definition().displayName() + "] " + line);
-    }
-    return !lines.isEmpty();
-  }
-
-  private static PropInteractionBehavior behaviorOf(
-      java.util.function.Predicate<Prop> predicate,
-      QuadInteractionFunction fn
-  ) {
-    return new PropInteractionBehavior() {
-      @Override
-      public boolean supports(Prop prop) {
-        return predicate.test(prop);
-      }
-
-      @Override
-      public boolean interact(GameState gameState, Actor actor, Prop prop, long nowMs) {
-        return fn.apply(gameState, actor, prop, nowMs);
-      }
-    };
-  }
-
-  @FunctionalInterface
-  private interface QuadInteractionFunction {
-    boolean apply(GameState gameState, Actor actor, Prop prop, long nowMs);
   }
 }

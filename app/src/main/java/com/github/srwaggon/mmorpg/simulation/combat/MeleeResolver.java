@@ -7,7 +7,7 @@ import com.github.srwaggon.mmorpg.simulation.movement.collision.Sized;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
-import com.github.srwaggon.mmorpg.world.prop.interaction.PropDestructibleHandler;
+import com.github.srwaggon.mmorpg.world.prop.destruct.PropDestructibleHandler;
 
 public class MeleeResolver implements AttackResolver {
 

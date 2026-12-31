@@ -3,15 +3,15 @@ package com.github.srwaggon.mmorpg.world.prop;
 import com.github.srwaggon.mmorpg.item.inventory.Inventory;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.SimpleSizedMovable;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.Sized;
-import com.github.srwaggon.mmorpg.world.prop.profile.CollisionProfile;
-import com.github.srwaggon.mmorpg.world.prop.profile.DepletionMode;
-import com.github.srwaggon.mmorpg.world.prop.profile.DepletionProfile;
-import com.github.srwaggon.mmorpg.world.prop.profile.DestructibleProfile;
-import com.github.srwaggon.mmorpg.world.prop.profile.DoorProfile;
-import com.github.srwaggon.mmorpg.world.prop.profile.HarvestableProfile;
-import com.github.srwaggon.mmorpg.world.prop.profile.LockProfile;
-import com.github.srwaggon.mmorpg.world.prop.profile.ShrineProfile;
-import com.github.srwaggon.mmorpg.world.prop.profile.TriggerProfile;
+import com.github.srwaggon.mmorpg.world.prop.collision.CollisionProfile;
+import com.github.srwaggon.mmorpg.world.prop.deplete.DepletionMode;
+import com.github.srwaggon.mmorpg.world.prop.deplete.DepletionProfile;
+import com.github.srwaggon.mmorpg.world.prop.destruct.DestructibleProfile;
+import com.github.srwaggon.mmorpg.world.prop.door.DoorProfile;
+import com.github.srwaggon.mmorpg.world.prop.harvest.HarvestableProfile;
+import com.github.srwaggon.mmorpg.world.prop.lock.LockProfile;
+import com.github.srwaggon.mmorpg.world.prop.shrine.ShrineProfile;
+import com.github.srwaggon.mmorpg.world.trigger.TriggerProfile;
 
 import org.jspecify.annotations.Nullable;
 

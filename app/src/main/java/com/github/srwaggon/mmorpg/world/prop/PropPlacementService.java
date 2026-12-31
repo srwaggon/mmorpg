@@ -7,8 +7,8 @@ import com.github.srwaggon.mmorpg.utility.Identities;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
 import com.github.srwaggon.mmorpg.world.map.tile.Tile;
-import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropContainerInitializer;
-import com.github.srwaggon.mmorpg.world.prop.profile.CollisionProfile;
+import com.github.srwaggon.mmorpg.world.prop.container.PropContainerInitializer;
+import com.github.srwaggon.mmorpg.world.prop.collision.CollisionProfile;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;

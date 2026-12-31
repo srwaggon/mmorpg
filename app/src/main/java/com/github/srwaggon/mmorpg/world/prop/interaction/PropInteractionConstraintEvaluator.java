@@ -4,8 +4,6 @@ import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.SimpleSizedMovable;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.Sized;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
-import com.github.srwaggon.mmorpg.world.prop.profile.InteractionProfile;
-import com.github.srwaggon.mmorpg.world.prop.profile.InteractionRangeMode;
 
 public class PropInteractionConstraintEvaluator {
 

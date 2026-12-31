@@ -12,7 +12,7 @@ import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropInteractionConstraintEvaluator;
-import com.github.srwaggon.mmorpg.world.prop.profile.StationProfile;
+import com.github.srwaggon.mmorpg.world.prop.station.StationProfile;
 
 import org.jspecify.annotations.Nullable;
 

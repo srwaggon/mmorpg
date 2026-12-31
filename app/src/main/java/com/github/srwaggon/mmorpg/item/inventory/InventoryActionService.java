@@ -14,7 +14,7 @@ import com.github.srwaggon.mmorpg.world.map.TileMap;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
 import com.github.srwaggon.mmorpg.world.prop.PropPlacementService;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropInteractionConstraintEvaluator;
-import com.github.srwaggon.mmorpg.world.prop.interaction.PropLockResolver;
+import com.github.srwaggon.mmorpg.world.prop.lock.PropLockResolver;
 
 import java.util.Optional;
 

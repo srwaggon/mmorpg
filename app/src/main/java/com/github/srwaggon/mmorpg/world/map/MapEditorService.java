@@ -15,7 +15,7 @@ import com.github.srwaggon.mmorpg.world.map.tile.Tile;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
 import com.github.srwaggon.mmorpg.world.prop.PropDefinition;
 import com.github.srwaggon.mmorpg.world.prop.PropRegistry;
-import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropContainerInitializer;
+import com.github.srwaggon.mmorpg.world.prop.container.PropContainerInitializer;
 import com.github.srwaggon.mmorpg.world.prop.persistence.PropContainerPersistenceService;
 
 import org.jspecify.annotations.Nullable;

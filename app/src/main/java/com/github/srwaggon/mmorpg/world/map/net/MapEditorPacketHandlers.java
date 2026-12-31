@@ -9,6 +9,7 @@ import com.github.srwaggon.mmorpg.world.map.tile.net.SetTileSpawnInputPacket;
 import com.github.srwaggon.mmorpg.world.map.tile.net.SetTileWarpInputPacket;
 import com.github.srwaggon.mmorpg.world.prop.PropDefinitionEditorService;
 import com.github.srwaggon.mmorpg.world.prop.net.PlacePropInputPacket;
+import com.github.srwaggon.mmorpg.world.prop.net.PlacePropInputPacketHandler;
 import com.github.srwaggon.mmorpg.world.prop.net.RemovePropInputPacket;
 import com.github.srwaggon.mmorpg.world.prop.net.SavePropDefinitionInputPacket;
 

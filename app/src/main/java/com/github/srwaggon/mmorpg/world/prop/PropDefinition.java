@@ -2,17 +2,17 @@ package com.github.srwaggon.mmorpg.world.prop;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.github.srwaggon.mmorpg.world.SpriteAnchor;
-import com.github.srwaggon.mmorpg.world.prop.profile.CollisionProfile;
-import com.github.srwaggon.mmorpg.world.prop.profile.ContainerProfile;
-import com.github.srwaggon.mmorpg.world.prop.profile.DestructibleProfile;
-import com.github.srwaggon.mmorpg.world.prop.profile.DoorProfile;
-import com.github.srwaggon.mmorpg.world.prop.profile.HarvestableProfile;
-import com.github.srwaggon.mmorpg.world.prop.profile.InteractionProfile;
-import com.github.srwaggon.mmorpg.world.prop.profile.LockProfile;
-import com.github.srwaggon.mmorpg.world.prop.profile.ShrineProfile;
-import com.github.srwaggon.mmorpg.world.prop.profile.SignProfile;
-import com.github.srwaggon.mmorpg.world.prop.profile.StationProfile;
-import com.github.srwaggon.mmorpg.world.prop.profile.TriggerProfile;
+import com.github.srwaggon.mmorpg.world.prop.collision.CollisionProfile;
+import com.github.srwaggon.mmorpg.world.prop.container.ContainerProfile;
+import com.github.srwaggon.mmorpg.world.prop.destruct.DestructibleProfile;
+import com.github.srwaggon.mmorpg.world.prop.door.DoorProfile;
+import com.github.srwaggon.mmorpg.world.prop.harvest.HarvestableProfile;
+import com.github.srwaggon.mmorpg.world.prop.interaction.InteractionProfile;
+import com.github.srwaggon.mmorpg.world.prop.lock.LockProfile;
+import com.github.srwaggon.mmorpg.world.prop.shrine.ShrineProfile;
+import com.github.srwaggon.mmorpg.world.prop.sign.SignProfile;
+import com.github.srwaggon.mmorpg.world.prop.station.StationProfile;
+import com.github.srwaggon.mmorpg.world.trigger.TriggerProfile;
 
 import org.jetbrains.annotations.Nullable;
 

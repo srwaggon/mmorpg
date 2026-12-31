@@ -3,8 +3,8 @@ package com.github.srwaggon.mmorpg.world.prop.interaction;
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
-import com.github.srwaggon.mmorpg.world.prop.profile.ContainerProfile;
-import com.github.srwaggon.mmorpg.world.prop.profile.StationProfile;
+import com.github.srwaggon.mmorpg.world.prop.container.ContainerProfile;
+import com.github.srwaggon.mmorpg.world.prop.station.StationProfile;
 
 public class PropSessionService {
 

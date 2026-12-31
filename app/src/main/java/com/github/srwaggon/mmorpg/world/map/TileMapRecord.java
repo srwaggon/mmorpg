@@ -13,7 +13,7 @@ import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
 import com.github.srwaggon.mmorpg.world.prop.Prop;
 import com.github.srwaggon.mmorpg.world.prop.PropPlacement;
 import com.github.srwaggon.mmorpg.world.prop.PropRegistry;
-import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropContainerInitializer;
+import com.github.srwaggon.mmorpg.world.prop.container.PropContainerInitializer;
 
 import org.jetbrains.annotations.Nullable;
 
