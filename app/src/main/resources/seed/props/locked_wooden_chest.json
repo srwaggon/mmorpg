@@ -1,0 +1,43 @@
+{
+  "id": "locked_wooden_chest",
+  "displayName": "Locked Chest",
+  "spriteId": "chest_closed",
+  "renderWidth": 32,
+  "renderHeight": 32,
+  "anchor": "BOTTOM_CENTER",
+  "collisionProfile": {
+    "offsetX": -16,
+    "offsetY": -24,
+    "width": 32,
+    "height": 24,
+    "blocksWalking": true,
+    "blocksProjectiles": false
+  },
+  "interactionProfile": {
+    "rangeMode": "ACTOR_REACH",
+    "extraReachMargin": 0,
+    "minRange": 0,
+    "maxRange": 0,
+    "requireFacing": true,
+    "promptLabel": "Unlock / Open"
+  },
+  "containerProfile": {
+    "capacity": 10,
+    "allowDeposits": true,
+    "initialItems": [
+      {
+        "itemId": "healing_salve",
+        "minQuantity": 2,
+        "maxQuantity": 4,
+        "dropChance": 1.0
+      }
+    ]
+  },
+  "lockProfile": {
+    "requiredItemId": "iron_key",
+    "requiredTag": null,
+    "consumeKey": true,
+    "relockOnRespawn": true,
+    "lockedMessage": "The chest is bolted shut. You need an Iron Key."
+  }
+}

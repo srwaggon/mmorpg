@@ -17,15 +17,18 @@ public class PropInteractionService {
 
   private final PropInteractionConstraintEvaluator constraintEvaluator;
   private final List<PropInteractionBehavior> behaviors;
+  private final PropLockResolver lockResolver;
 
   public PropInteractionService(
       PropInteractionConstraintEvaluator constraintEvaluator,
       ChatService chatService,
       PropHarvestHandler harvestHandler,
       PropDestructibleHandler destructibleHandler,
-      PropSessionService sessionService
+      PropSessionService sessionService,
+      PropLockResolver lockResolver
   ) {
     this.constraintEvaluator = Objects.requireNonNull(constraintEvaluator);
+    this.lockResolver = lockResolver;
     Objects.requireNonNull(chatService);
 
     this.behaviors = List.of(
@@ -84,6 +87,9 @@ public class PropInteractionService {
   }
 
   private boolean executeInteraction(GameState gameState, Actor actor, Prop prop, long nowMs) {
+    if (!lockResolver.ensureUnlocked(gameState, actor, prop)) {
+      return true;
+    }
     for (PropInteractionBehavior behavior : behaviors) {
       if (behavior.supports(prop)) {
         return behavior.interact(gameState, actor, prop, nowMs);
@@ -91,6 +97,7 @@ public class PropInteractionService {
     }
     return false;
   }
+
 
   private static boolean readSign(ChatService chatService, GameState gameState, Actor actor, Prop prop) {
     SignProfile signProfile = prop.definition().signProfile();

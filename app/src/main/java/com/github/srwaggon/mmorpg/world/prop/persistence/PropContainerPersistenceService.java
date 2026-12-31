@@ -26,6 +26,9 @@ public class PropContainerPersistenceService {
   }
 
   public boolean restoreIfSaved(Prop prop) {
+    if (prop.isEphemeral()) {
+      return false;
+    }
     Optional<Inventory> containerOptional = prop.containerInventory();
     if (containerOptional.isEmpty()) {
       return false;
@@ -51,6 +54,9 @@ public class PropContainerPersistenceService {
   }
 
   public void saveProp(Prop prop) {
+    if (prop.isEphemeral()) {
+      return;
+    }
     prop.containerInventory().ifPresent(inventory -> {
       ContainerRecord record = new ContainerRecord(
           prop.id(),

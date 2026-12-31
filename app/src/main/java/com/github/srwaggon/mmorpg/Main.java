@@ -90,6 +90,7 @@ import com.github.srwaggon.mmorpg.world.prop.interaction.PropDestructibleHandler
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropHarvestHandler;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropInteractionConstraintEvaluator;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropInteractionService;
+import com.github.srwaggon.mmorpg.world.prop.interaction.PropLockResolver;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropSessionService;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropToolEvaluator;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropYieldDropper;
@@ -164,7 +165,8 @@ public class Main {
     PropInteractionConstraintEvaluator propInteractionConstraintEvaluator = new PropInteractionConstraintEvaluator();
     PropHarvestHandler harvestHandler = new PropHarvestHandler(toolEvaluator, yieldDropper);
     PropSessionService propSessionService = new PropSessionService(gameState);
-    PropInteractionService propInteractionService = new PropInteractionService(propInteractionConstraintEvaluator, chatService, harvestHandler, propDestructibleHandler, propSessionService);
+    PropLockResolver lockResolver = new PropLockResolver(chatService);
+    PropInteractionService propInteractionService = new PropInteractionService(propInteractionConstraintEvaluator, chatService, harvestHandler, propDestructibleHandler, propSessionService, lockResolver);
     PropContainerService propContainerService = new PropContainerService(propInteractionConstraintEvaluator, propSessionService, propContainerPersistenceService);
 
     InventoryActionService inventoryActionService = new InventoryActionService(propPlacementService, chatService);

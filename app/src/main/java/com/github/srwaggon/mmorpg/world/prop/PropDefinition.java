@@ -8,6 +8,7 @@ import com.github.srwaggon.mmorpg.world.prop.profile.DestructibleProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.DoorProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.HarvestableProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.InteractionProfile;
+import com.github.srwaggon.mmorpg.world.prop.profile.LockProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.ShrineProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.SignProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.StationProfile;
@@ -33,7 +34,8 @@ public record PropDefinition(
     @Nullable StationProfile stationProfile,
     @Nullable DoorProfile doorProfile,
     @Nullable ShrineProfile shrineProfile,
-    @Nullable TriggerProfile triggerProfile
+    @Nullable TriggerProfile triggerProfile,
+    @Nullable LockProfile lockProfile
 ) {
   public PropDefinition {
     Objects.requireNonNull(id, "id must not be null");

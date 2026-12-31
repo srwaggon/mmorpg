@@ -156,3 +156,52 @@ export function createTriggerSection() {
     };
   });
 }
+
+export function createLockSection() {
+  return makeToggleSection("Key Lock", false, (content) => {
+    const requiredItemId = createInput("text", "e.g. iron_key");
+    const requiredTag = createInput("text", "e.g. dungeon_key");
+    const lockedMessage = createInput("text", "Optional locked message");
+    const consumeKey = createCheckbox("Consume Key");
+    const relockOnRespawn = createCheckbox("Relock on Respawn");
+    const ownerBypassesLock = createCheckbox("Owner Bypasses Lock");
+
+    content.append(
+        createRow([
+          wrapField("Required Item ID", requiredItemId),
+          wrapField("Or Required Tag", requiredTag),
+        ]),
+        createRow([
+          wrapField("Locked Message", lockedMessage),
+        ]),
+        createRow([consumeKey.label, relockOnRespawn.label]),
+        createRow([ownerBypassesLock.label]),
+    );
+
+    return {
+      extract: (def) => def.lockProfile,
+      populate(lock) {
+        requiredItemId.value = lock?.requiredItemId ?? "";
+        requiredTag.value = lock?.requiredTag ?? "";
+        lockedMessage.value = lock?.lockedMessage ?? "";
+        consumeKey.checked = lock?.consumeKey ?? true;
+        relockOnRespawn.checked = lock?.relockOnRespawn ?? true;
+        ownerBypassesLock.checked = lock?.ownerBypassesLock ?? false;
+      },
+      validate() {
+        if (!requiredItemId.value.trim() && !requiredTag.value.trim()) {
+          return "Key Lock requires either a Required Item ID or a Required Tag.";
+        }
+        return null;
+      },
+      serialize: () => ({
+        requiredItemId: requiredItemId.value.trim() || null,
+        requiredTag: requiredTag.value.trim() || null,
+        consumeKey: consumeKey.checked,
+        relockOnRespawn: relockOnRespawn.checked,
+        lockedMessage: lockedMessage.value.trim() || null,
+        ownerBypassesLock: ownerBypassesLock.checked
+      }),
+    };
+  });
+}

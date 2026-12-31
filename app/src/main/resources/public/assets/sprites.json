@@ -11,9 +11,14 @@
     "grass":  "assets/sheets/tiles/grass.png",
     "stone":  "assets/sheets/tiles/stone.png",
     "water":  "assets/sheets/tiles/water.png",
-    "water-animated":  "assets/sheets/tiles/water-animated.png"
+    "water-animated":  "assets/sheets/tiles/water-animated.png",
+
+    "chest" : "assets/sheets/props/chest.png"
   },
   "sprites": {
+
+    "chest_closed": { "sheet" :  "chest", "x": 0, "y": 0,  "width": 16, "height": 16},
+    "chest_open":   { "sheet" :  "chest", "x": 0, "y": 16, "width": 16, "height": 16},
 
     "arrow" :       { "sheet": "arrow", "x": 0, "y": 0, "width": 16, "height": 16},
     "arrow_UP" :    { "sheet": "arrow", "x": 0, "y": 0, "width": 16, "height": 16},

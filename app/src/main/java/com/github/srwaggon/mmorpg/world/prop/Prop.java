@@ -9,6 +9,7 @@ import com.github.srwaggon.mmorpg.world.prop.profile.DepletionProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.DestructibleProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.DoorProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.HarvestableProfile;
+import com.github.srwaggon.mmorpg.world.prop.profile.LockProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.ShrineProfile;
 import com.github.srwaggon.mmorpg.world.prop.profile.TriggerProfile;
 
@@ -35,11 +36,11 @@ public class Prop {
   private boolean open = false;
   private @Nullable Long autoCloseAtEpochMs;
   private @Nullable Long cooldownUntilEpochMs;
-
   private final PropLifecycle lifecycle;
   private int remainingTriggers;
   private long armedAtEpochMs;
   private long nextPulseAtEpochMs;
+  private boolean locked = false;
 
   public Prop(
       String id,
@@ -93,16 +94,26 @@ public class Prop {
     this.nextPulseAtEpochMs = trigger != null
         ? Math.max(this.armedAtEpochMs, baseSpawnMs + trigger.pulseIntervalMs())
         : 0L;
+
+    LockProfile lock = definition.lockProfile();
+    this.locked = lock != null;
   }
 
-  public String id() { return id; }
-  public String mapId() { return mapId; }
-  public PropDefinition definition() { return definition; }
-  public float x() { return x; }
-  public float y() { return y; }
-  public Optional<String> customText() { return Optional.ofNullable(customText); }
-  public boolean isActive() { return active; }
-  public boolean isDepleted() { return depleted; }
+  public String id() {return id;}
+
+  public String mapId() {return mapId;}
+
+  public PropDefinition definition() {return definition;}
+
+  public float x() {return x;}
+
+  public float y() {return y;}
+
+  public Optional<String> customText() {return Optional.ofNullable(customText);}
+
+  public boolean isActive() {return active;}
+
+  public boolean isDepleted() {return depleted;}
 
   public void setActive(boolean active) {
     this.active = active;
@@ -217,11 +228,16 @@ public class Prop {
   }
 
   public void restore() {
+    boolean wasUnlocked = !this.locked;
     this.active = true;
     this.depleted = false;
     this.activeDepletionProfile = null;
     this.respawnAtEpochMs = null;
     resetCapabilities();
+
+    if (wasUnlocked && definition.lockProfile() != null && !definition.lockProfile().relockOnRespawn()) {
+      this.locked = false;
+    }
   }
 
   private Sized computeCollisionBounds() {
@@ -305,19 +321,6 @@ public class Prop {
     }
   }
 
-  public void tickTimedState(long nowMs) {
-    if (isReadyToRespawn(nowMs)) {
-      restore();
-    }
-    if (open && autoCloseAtEpochMs != null && nowMs >= autoCloseAtEpochMs) {
-      this.open = false;
-      this.autoCloseAtEpochMs = null;
-    }
-    if (cooldownUntilEpochMs != null && nowMs >= cooldownUntilEpochMs) {
-      this.cooldownUntilEpochMs = null;
-    }
-  }
-
   public void tickCooldowns(long nowMs) {
     if (cooldownUntilEpochMs != null && nowMs >= cooldownUntilEpochMs) {
       this.cooldownUntilEpochMs = null;
@@ -377,5 +380,18 @@ public class Prop {
     return false;
   }
 
+  public boolean isLocked() {
+    return locked && definition.lockProfile() != null;
+  }
+
+  public void unlock() {
+    this.locked = false;
+  }
+
+  public void lock() {
+    if (definition.lockProfile() != null) {
+      this.locked = true;
+    }
+  }
 
 }

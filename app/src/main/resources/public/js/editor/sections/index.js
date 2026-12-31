@@ -15,4 +15,5 @@ export {
   createDoorSection,
   createShrineSection,
   createTriggerSection,
+  createLockSection
 } from "./interactiveSections.js";

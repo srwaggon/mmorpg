@@ -10,6 +10,7 @@ public enum ItemType {
   JEWELRY,
   KEY,
   MATERIAL,
+  MISCELLANEOUS,
   TREASURE,
   TOOL,
   WEAPON,

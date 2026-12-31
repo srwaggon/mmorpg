@@ -1,0 +1,8 @@
+{
+  "id": "iron_key",
+  "displayName": "Iron Key",
+  "tags": ["key", "iron_key"],
+  "type": "KEY",
+  "spriteId": "iron_key",
+  "maximumStackSize": 10
+}

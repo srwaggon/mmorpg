@@ -14,6 +14,7 @@ import {
   createDoorSection,
   createHarvestableSection,
   createInteractionSection,
+  createLockSection,
   createShrineSection,
   createSignSection,
   createStationSection,
@@ -94,7 +95,8 @@ export class PropDefinitionModal {
       stationProfile: createStationSection(),
       doorProfile: createDoorSection(),
       shrineProfile: createShrineSection(),
-      triggerProfile: createTriggerSection()
+      triggerProfile: createTriggerSection(),
+      lockProfile: createLockSection()
     };
 
     this.modal.body.append(
@@ -193,7 +195,8 @@ export class PropDefinitionModal {
       stationProfile: this.sections.stationProfile.serialize(),
       doorProfile: this.sections.doorProfile.serialize(),
       shrineProfile: this.sections.shrineProfile.serialize(),
-      triggerProfile: this.sections.triggerProfile.serialize()
+      triggerProfile: this.sections.triggerProfile.serialize(),
+      lockProfile: this.sections.lockProfile.serialize(),
     };
 
     this.onSaveDefinition?.(definition);
