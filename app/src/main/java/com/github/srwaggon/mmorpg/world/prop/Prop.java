@@ -41,6 +41,7 @@ public class Prop {
   private long armedAtEpochMs;
   private long nextPulseAtEpochMs;
   private boolean locked = false;
+  private boolean autoRelockEnabled = false;
 
   public Prop(
       String id,
@@ -97,6 +98,7 @@ public class Prop {
 
     LockProfile lock = definition.lockProfile();
     this.locked = lock != null;
+    this.autoRelockEnabled = lock != null && lock.autoRelockOnClose();
   }
 
   public String id() {return id;}
@@ -392,6 +394,24 @@ public class Prop {
     if (definition.lockProfile() != null) {
       this.locked = true;
     }
+  }
+
+  public boolean isAutoRelockEnabled() {
+    return definition.lockProfile() != null && autoRelockEnabled;
+  }
+
+  public void setAutoRelockEnabled(boolean enabled) {
+    if (definition.lockProfile() != null) {
+      this.autoRelockEnabled = enabled;
+    }
+  }
+
+  public boolean canOwnerConfigureAutoRelock(String actorId) {
+    LockProfile lock = definition.lockProfile();
+    return lock != null
+        && lock.canOwnerSetAutoRelock()
+        && actorId != null
+        && actorId.equals(ownerActorId().orElse(null));
   }
 
 }

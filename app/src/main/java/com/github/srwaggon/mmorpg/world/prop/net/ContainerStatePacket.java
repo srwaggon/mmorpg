@@ -9,5 +9,7 @@ public record ContainerStatePacket(
     String propId,
     String displayName,
     boolean allowDeposits,
-    int capacity, List<InventorySlotStatePacket> slots
+    int capacity, List<InventorySlotStatePacket> slots,
+    boolean canConfigureAutoRelock,
+    boolean autoRelockEnabled
 ) implements Packet {}

@@ -131,6 +131,10 @@ export class GameNetwork {
     this.#send({type: "SELECT_TARGET", targetActorId});
   }
 
+  sendSetPropAutoRelock(propId, enabled) {
+    this.#send({type: "SET_PROP_AUTO_RELOCK", propId, enabled});
+  }
+
   sendSetTileProperties(tileX, tileY, tileProperties = {}) {
     const {
       spriteId = null,

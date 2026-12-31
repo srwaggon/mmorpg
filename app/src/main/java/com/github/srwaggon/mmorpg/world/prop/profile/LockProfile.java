@@ -8,7 +8,10 @@ public record LockProfile(
     boolean consumeKey,
     boolean relockOnRespawn,
     @Nullable String lockedMessage,
-    boolean ownerBypassesLock
+    boolean ownerBypassesLock,
+    boolean allowPlayerRelock,
+    boolean autoRelockOnClose,
+    boolean canOwnerSetAutoRelock
 ) {
   public LockProfile {
     boolean hasItemId = requiredItemId != null && !requiredItemId.isBlank();

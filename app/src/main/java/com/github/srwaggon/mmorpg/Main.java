@@ -104,6 +104,8 @@ import com.github.srwaggon.mmorpg.world.prop.net.DeletePropDefinitionInputPacket
 import com.github.srwaggon.mmorpg.world.prop.net.DeletePropDefinitionInputPacketHandler;
 import com.github.srwaggon.mmorpg.world.prop.net.InteractInputPacket;
 import com.github.srwaggon.mmorpg.world.prop.net.InteractionInputPacketHandler;
+import com.github.srwaggon.mmorpg.world.prop.net.SetPropAutoRelockInputPacket;
+import com.github.srwaggon.mmorpg.world.prop.net.SetPropAutoRelockInputPacketHandler;
 import com.github.srwaggon.mmorpg.world.prop.net.TransferContainerItemInputPacket;
 import com.github.srwaggon.mmorpg.world.prop.net.TransferContainerItemInputPacketHandler;
 import com.github.srwaggon.mmorpg.world.prop.persistence.ContainerRecord;
@@ -167,11 +169,11 @@ public class Main {
     PropInteractionConstraintEvaluator propInteractionConstraintEvaluator = new PropInteractionConstraintEvaluator();
     PropHarvestHandler harvestHandler = new PropHarvestHandler(toolEvaluator, yieldDropper);
     PropSessionService propSessionService = new PropSessionService(gameState);
-    PropLockResolver lockResolver = new PropLockResolver(chatService);
-    PropInteractionService propInteractionService = new PropInteractionService(propInteractionConstraintEvaluator, chatService, harvestHandler, propDestructibleHandler, propSessionService, lockResolver);
+    PropLockResolver propLockResolver = new PropLockResolver(chatService);
+    PropInteractionService propInteractionService = new PropInteractionService(propInteractionConstraintEvaluator, chatService, harvestHandler, propDestructibleHandler, propSessionService, propLockResolver);
     PropContainerService propContainerService = new PropContainerService(propInteractionConstraintEvaluator, propSessionService, propContainerPersistenceService);
 
-    InventoryActionService inventoryActionService = new InventoryActionService(propPlacementService, chatService);
+    InventoryActionService inventoryActionService = new InventoryActionService(propPlacementService, propLockResolver, propInteractionConstraintEvaluator, chatService);
 
     JsonRepository<RecipeDefinition, String> recipeRepository = new JsonRepository<>(objectMapper, dataDirectory, RecipeDefinition.class, RecipeDefinition::id);
     seedLoader.seedIfEmpty(recipeRepository, RecipeDefinition.class, "/seed/recipes");
@@ -244,6 +246,7 @@ public class Main {
     packetDispatcherBuilder.register(ClosePropSessionInputPacket.class, new ClosePropSessionInputPacketHandler(propSessionService));
     packetDispatcherBuilder.register(TransferContainerItemInputPacket.class, new TransferContainerItemInputPacketHandler(propContainerService));
     packetDispatcherBuilder.register(CraftItemInputPacket.class, new CraftItemInputPacketHandler(craftingService));
+    packetDispatcherBuilder.register(SetPropAutoRelockInputPacket.class, new SetPropAutoRelockInputPacketHandler(propSessionService));
 
     PacketDispatcher packetDispatcher = packetDispatcherBuilder.build();
 

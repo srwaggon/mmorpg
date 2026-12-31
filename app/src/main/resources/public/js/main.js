@@ -133,6 +133,7 @@ const containerDrawer = new ContainerDrawer(sprites, {
   getDraggedPlayerSlot: () => inventoryDrawer?.getDraggedSlot() ?? null,
   consumeDraggedPlayerSlot: () => inventoryDrawer?.consumeDraggedSlot() ?? null,
   onCloseSession: () => network.sendClosePropSession(),
+  onSetAutoRelock: (propId, enabled) => network.sendSetPropAutoRelock(propId, enabled),
   onTransferItem: (propId, direction, fromSlotIndex, toSlotIndex = null, quantity = null) => {
     network.sendTransferContainerItem(propId, direction, fromSlotIndex, toSlotIndex, quantity);
   },

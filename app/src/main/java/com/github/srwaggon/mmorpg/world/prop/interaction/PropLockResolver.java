@@ -87,4 +87,56 @@ public class PropLockResolver {
     }
     return -1;
   }
+
+  public boolean keyMatchesLock(ItemDefinition keyItem, LockProfile lock) {
+    boolean matchesId = lock.requiredItemId() != null && lock.requiredItemId().equals(keyItem.id());
+    boolean matchesTag = lock.requiredTag() != null && keyItem.hasTag(lock.requiredTag());
+    return matchesId || matchesTag;
+  }
+
+  /**
+   * Attempts to lock or unlock the prop directly using a specific key item stack.
+   * Returns true if the key matched this prop (whether toggled or rejected with a message).
+   */
+  public boolean tryUseKeyOnProp(
+      GameState gameState,
+      Actor actor,
+      Prop prop,
+      int keySlotIndex,
+      ItemStack keyStack
+  ) {
+    LockProfile lock = prop.definition().lockProfile();
+    if (lock == null || !keyMatchesLock(keyStack.item(), lock)) {
+      return false;
+    }
+
+    if (prop.isLocked()) {
+      if (lock.consumeKey()) {
+        if (keyStack.quantity() <= 1) {
+          actor.inventory.removeSlot(keySlotIndex);
+          actor.equipment.onInventorySlotCleared(keySlotIndex);
+        } else {
+          actor.inventory.setSlot(keySlotIndex, keyStack.withQuantity(keyStack.quantity() - 1));
+        }
+        actor.inventoryDirty = true;
+      }
+      prop.unlock();
+      chatService.sendSystemToActor(gameState, actor, "[" + prop.definition().displayName() + "] Unlocked.");
+      return true;
+    }
+
+    if (!lock.allowPlayerRelock()) {
+      chatService.sendSystemToActor(gameState, actor, "[" + prop.definition().displayName() + "] This cannot be re-locked.");
+      return true;
+    }
+    if (prop.isOpen()) {
+      chatService.sendSystemToActor(gameState, actor, "[" + prop.definition().displayName() + "] Close it before locking.");
+      return true;
+    }
+
+    prop.lock();
+    chatService.sendSystemToActor(gameState, actor, "[" + prop.definition().displayName() + "] Locked.");
+    return true;
+  }
+
 }

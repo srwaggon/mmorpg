@@ -35,6 +35,7 @@ import com.github.srwaggon.mmorpg.world.prop.net.PlacePropInputPacket;
 import com.github.srwaggon.mmorpg.world.prop.net.PropDefinitionsUpdatedPacket;
 import com.github.srwaggon.mmorpg.world.prop.net.RemovePropInputPacket;
 import com.github.srwaggon.mmorpg.world.prop.net.SavePropDefinitionInputPacket;
+import com.github.srwaggon.mmorpg.world.prop.net.SetPropAutoRelockInputPacket;
 import com.github.srwaggon.mmorpg.world.prop.net.StationStatePacket;
 import com.github.srwaggon.mmorpg.world.prop.net.TransferContainerItemInputPacket;
 
@@ -71,6 +72,7 @@ import com.github.srwaggon.mmorpg.world.prop.net.TransferContainerItemInputPacke
     @JsonSubTypes.Type(value = SavePropDefinitionInputPacket.class, name = "SAVE_PROP_DEFINITION"),
     @JsonSubTypes.Type(value = SaveRecipeDefinitionInputPacket.class, name = "SAVE_RECIPE_DEFINITION"),
     @JsonSubTypes.Type(value = SelectTargetInputPacket.class, name = "SELECT_TARGET"),
+    @JsonSubTypes.Type(value = SetPropAutoRelockInputPacket.class, name = "SET_PROP_AUTO_RELOCK"),
     @JsonSubTypes.Type(value = SetTilePropertyInputPacket.class, name = "SET_TILE_PROPERTIES"),
     @JsonSubTypes.Type(value = SetTileSpawnInputPacket.class, name = "SET_TILE_SPAWN"),
     @JsonSubTypes.Type(value = SetTileWarpInputPacket.class, name = "SET_TILE_WARP"),

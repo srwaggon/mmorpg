@@ -40,7 +40,11 @@ public class DoorInteractionBehavior implements PropInteractionBehavior {
       }
     }
 
-    return prop.toggleDoor(nowMs);
+    boolean toggled = prop.toggleDoor(nowMs);
+    if (toggled && !prop.isOpen() && prop.isAutoRelockEnabled()) {
+      prop.lock();
+    }
+    return toggled;
   }
 
   private boolean isAnyActorOverlapping(GameState gameState, String mapId, Sized bounds) {

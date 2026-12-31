@@ -165,6 +165,9 @@ export function createLockSection() {
     const consumeKey = createCheckbox("Consume Key");
     const relockOnRespawn = createCheckbox("Relock on Respawn");
     const ownerBypassesLock = createCheckbox("Owner Bypasses Lock");
+    const allowPlayerRelock = createCheckbox("Allow Player Relock");
+    const autoRelockOnClose = createCheckbox("Auto-Relock on Close");
+    const canOwnerSetAutoRelock = createCheckbox("Owner Can Toggle Auto-Relock");
 
     content.append(
         createRow([
@@ -175,7 +178,8 @@ export function createLockSection() {
           wrapField("Locked Message", lockedMessage),
         ]),
         createRow([consumeKey.label, relockOnRespawn.label]),
-        createRow([ownerBypassesLock.label]),
+        createRow([ownerBypassesLock.label, allowPlayerRelock.label]),
+        createRow([autoRelockOnClose.label, canOwnerSetAutoRelock.label]),
     );
 
     return {
@@ -187,6 +191,9 @@ export function createLockSection() {
         consumeKey.checked = lock?.consumeKey ?? true;
         relockOnRespawn.checked = lock?.relockOnRespawn ?? true;
         ownerBypassesLock.checked = lock?.ownerBypassesLock ?? false;
+        allowPlayerRelock.checked = lock?.allowPlayerRelock ?? true;
+        autoRelockOnClose.checked = lock?.autoRelockOnClose ?? false;
+        canOwnerSetAutoRelock.checked = lock?.canOwnerSetAutoRelock ?? true;
       },
       validate() {
         if (!requiredItemId.value.trim() && !requiredTag.value.trim()) {
@@ -200,7 +207,10 @@ export function createLockSection() {
         consumeKey: consumeKey.checked,
         relockOnRespawn: relockOnRespawn.checked,
         lockedMessage: lockedMessage.value.trim() || null,
-        ownerBypassesLock: ownerBypassesLock.checked
+        ownerBypassesLock: ownerBypassesLock.checked,
+        allowPlayerRelock: allowPlayerRelock.checked,
+        autoRelockOnClose: autoRelockOnClose.checked,
+        canOwnerSetAutoRelock: canOwnerSetAutoRelock.checked,
       }),
     };
   });

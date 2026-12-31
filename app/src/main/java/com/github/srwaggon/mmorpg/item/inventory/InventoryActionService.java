@@ -10,7 +10,11 @@ import com.github.srwaggon.mmorpg.item.ground.GroundItem;
 import com.github.srwaggon.mmorpg.item.stack.ItemStack;
 import com.github.srwaggon.mmorpg.utility.Identities;
 import com.github.srwaggon.mmorpg.world.GameState;
+import com.github.srwaggon.mmorpg.world.map.TileMap;
+import com.github.srwaggon.mmorpg.world.prop.Prop;
 import com.github.srwaggon.mmorpg.world.prop.PropPlacementService;
+import com.github.srwaggon.mmorpg.world.prop.interaction.PropInteractionConstraintEvaluator;
+import com.github.srwaggon.mmorpg.world.prop.interaction.PropLockResolver;
 
 import java.util.Optional;
 
@@ -18,13 +22,19 @@ public class InventoryActionService {
 
   private static final int DEFAULT_SALVE_HEAL_AMOUNT = 25;
   private final PropPlacementService propPlacementService;
+  private final PropLockResolver propLockResolver;
+  private final PropInteractionConstraintEvaluator constraintEvaluator;
   private final ChatService chatService;
 
   public InventoryActionService(
       PropPlacementService propPlacementService,
+      PropLockResolver propLockResolver,
+      PropInteractionConstraintEvaluator constraintEvaluator,
       ChatService chatService
   ) {
     this.propPlacementService = propPlacementService;
+    this.propLockResolver = propLockResolver;
+    this.constraintEvaluator = constraintEvaluator;
     this.chatService = chatService;
   }
 
@@ -62,6 +72,10 @@ public class InventoryActionService {
       return;
     }
 
+    if (tryUseAsKeyOnFacedProp(gameState, actor, slotIndex, stack)) {
+      return;
+    }
+
     PlacePropProfile placePropProfile = definition.placePropProfile();
     if (placePropProfile != null) {
       PropPlacementService.PlacementResult placementResult = propPlacementService.tryPlaceInFrontOf(
@@ -79,13 +93,39 @@ public class InventoryActionService {
       return;
     }
 
+    if (definition.hasTag("key")) {
+      return;
+    }
+
     if (definition.type() == ItemType.CONSUMABLE && actor.hitPoints < actor.hitPointsMaximum) {
       actor.hitPoints = Math.min(actor.hitPointsMaximum, actor.hitPoints + DEFAULT_SALVE_HEAL_AMOUNT);
       consumeOneFromSlot(actor, slotIndex, stack);
     }
   }
 
-  private void consumeOneFromSlot(Actor actor, int slotIndex, ItemStack stack) {
+  private boolean tryUseAsKeyOnFacedProp(GameState gameState, Actor actor, int slotIndex, ItemStack stack) {
+    if (actor.mapId == null) {
+      return false;
+    }
+    Optional<TileMap> mapOpt = gameState.getMap(actor.mapId);
+    if (mapOpt.isEmpty()) {
+      return false;
+    }
+    for (Prop prop : mapOpt.get().props()) {
+      if (prop.definition().lockProfile() == null || !prop.isActive()) {
+        continue;
+      }
+      if (!constraintEvaluator.canInteract(actor, prop)) {
+        continue;
+      }
+      if (propLockResolver.tryUseKeyOnProp(gameState, actor, prop, slotIndex, stack)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  public void consumeOneFromSlot(Actor actor, int slotIndex, ItemStack stack) {
     if (stack.quantity() <= 1) {
       actor.inventory.removeSlot(slotIndex);
       actor.equipment.onInventorySlotCleared(slotIndex);
@@ -94,7 +134,6 @@ public class InventoryActionService {
     }
     actor.inventoryDirty = true;
   }
-
 
   public void moveSlot(Actor actor, int fromSlotIndex, int toSlotIndex, Integer quantity) {
     if (actor == null || !actor.isAlive()) {

@@ -53,7 +53,20 @@ public class PropSessionService {
     String closedPropId = actor.openContainerPropId;
     actor.openContainerPropId = null;
     gameState.emit(new PropSessionEvent.ContainerClosed(actor.id, closedPropId));
+
+    if (actor.mapId != null) {
+      gameState.getMap(actor.mapId)
+          .flatMap(tileMap -> tileMap.findPropById(closedPropId))
+          .ifPresent(prop -> {
+            boolean anyOtherViewerOpen = gameState.actorsOnMap(actor.mapId).stream()
+                .anyMatch(other -> closedPropId.equals(other.openContainerPropId));
+            if (!anyOtherViewerOpen && prop.isAutoRelockEnabled()) {
+              prop.lock();
+            }
+          });
+    }
   }
+
 
   public void clearStation(Actor actor) {
     if (actor.activeStationPropId == null) {

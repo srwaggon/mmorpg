@@ -13,8 +13,9 @@ export class ContainerDrawer {
   constructor(spriteRegistry, {
     getDraggedPlayerSlot,
     consumeDraggedPlayerSlot,
-    onTransferItem,
     onCloseSession,
+    onSetAutoRelock,
+    onTransferItem,
     tooltip
   }) {
     ensureContainerStylesheetLoaded();
@@ -22,8 +23,9 @@ export class ContainerDrawer {
     this.sprites = spriteRegistry;
     this.getDraggedPlayerSlot = getDraggedPlayerSlot;
     this.consumeDraggedPlayerSlot = consumeDraggedPlayerSlot;
-    this.onTransferItem = onTransferItem;
     this.onCloseSession = onCloseSession;
+    this.onSetAutoRelock = onSetAutoRelock;
+    this.onTransferItem = onTransferItem;
     this.tooltip = tooltip;
 
     this.propId = null;
@@ -51,6 +53,8 @@ export class ContainerDrawer {
     this.displayName = containerPacket.displayName || "Container";
     this.allowDeposits = Boolean(containerPacket.allowDeposits);
     this.capacity = containerPacket.capacity ?? 0;
+    this.ownerControls.hidden = !containerPacket.canConfigureAutoRelock;
+    this.autoRelockCheckbox.checked = Boolean(containerPacket.autoRelockEnabled);
 
     this.slotsByIndex.clear();
     for (const slotItem of containerPacket.slots ?? []) {
@@ -133,9 +137,29 @@ export class ContainerDrawer {
     hint.className = "inventory-hint";
     hint.textContent = "RMB: Take | Drag: Move • Esc: Close";
 
-    this.container.append(header, this.grid, hint);
+    this.#buildOwnerControls();
+
+    this.container.append(header, this.ownerControls, this.grid, hint);
     const mountTarget = document.getElementById("rightDock") ?? document.body;
     mountTarget.appendChild(this.container);
+  }
+
+  #buildOwnerControls() {
+    this.ownerControls = document.createElement("label");
+    this.ownerControls.className = "container-owner-controls";
+    this.ownerControls.hidden = true;
+
+    this.autoRelockCheckbox = document.createElement("input");
+    this.autoRelockCheckbox.type = "checkbox";
+    this.autoRelockCheckbox.addEventListener("change", () => {
+      if (this.propId) {
+        this.onSetAutoRelock?.(this.propId, this.autoRelockCheckbox.checked);
+      }
+    });
+
+    const autoRelockLabel = document.createElement("span");
+    autoRelockLabel.textContent = "Auto-Relock on Close";
+    this.ownerControls.append(this.autoRelockCheckbox, autoRelockLabel);
   }
 
   #bindEscapeKey() {
