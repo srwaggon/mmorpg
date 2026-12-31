@@ -50,17 +50,7 @@ public class PropLockResolver {
     }
 
     ItemStack keyStack = actor.inventory.itemAt(matchingSlot).orElseThrow();
-    if (lock.consumeKey()) {
-      if (keyStack.quantity() <= 1) {
-        actor.inventory.removeSlot(matchingSlot);
-        actor.equipment.onInventorySlotCleared(matchingSlot);
-      } else {
-        actor.inventory.setSlot(matchingSlot, keyStack.withQuantity(keyStack.quantity() - 1));
-      }
-      actor.inventoryDirty = true;
-    }
-
-    prop.unlock();
+    unlock(actor, prop, lock, matchingSlot, keyStack);
     String suffix = lock.consumeKey()
         ? "Unlocked using " + keyStack.item().displayName() + " (consumed)."
         : "Unlocked using " + keyStack.item().displayName() + ".";
@@ -111,16 +101,7 @@ public class PropLockResolver {
     }
 
     if (prop.isLocked()) {
-      if (lock.consumeKey()) {
-        if (keyStack.quantity() <= 1) {
-          actor.inventory.removeSlot(keySlotIndex);
-          actor.equipment.onInventorySlotCleared(keySlotIndex);
-        } else {
-          actor.inventory.setSlot(keySlotIndex, keyStack.withQuantity(keyStack.quantity() - 1));
-        }
-        actor.inventoryDirty = true;
-      }
-      prop.unlock();
+      unlock(actor, prop, lock, keySlotIndex, keyStack);
       chatService.sendSystemToActor(gameState, actor, "[" + prop.definition().displayName() + "] Unlocked.");
       return true;
     }
@@ -137,6 +118,23 @@ public class PropLockResolver {
     prop.lock();
     chatService.sendSystemToActor(gameState, actor, "[" + prop.definition().displayName() + "] Locked.");
     return true;
+  }
+
+  private void unlock(Actor actor, Prop prop, LockProfile lock, int matchingSlot, ItemStack keyStack) {
+    if (lock.consumeKey()) {
+      consumeOneFromSlot(actor, matchingSlot, keyStack);
+    }
+    prop.unlock();
+  }
+
+  private void consumeOneFromSlot(Actor actor, int slotIndex, ItemStack stack) {
+    if (stack.quantity() <= 1) {
+      actor.inventory.removeSlot(slotIndex);
+      actor.equipment.onInventorySlotCleared(slotIndex);
+    } else {
+      actor.inventory.setSlot(slotIndex, stack.withQuantity(stack.quantity() - 1));
+    }
+    actor.inventoryDirty = true;
   }
 
 }
