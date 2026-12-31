@@ -3,8 +3,14 @@ package com.github.srwaggon.mmorpg.simulation.combat;
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.SizedMovable;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
+import com.github.srwaggon.mmorpg.world.entity.Expiring;
+import com.github.srwaggon.mmorpg.world.entity.Identifiable;
+import com.github.srwaggon.mmorpg.world.entity.Owned;
+import com.github.srwaggon.mmorpg.world.entity.WorldEntity;
 
-public class Projectile implements SizedMovable {
+import java.util.Optional;
+
+public class Projectile implements Identifiable<String>, WorldEntity, SizedMovable, Expiring, Owned {
   public final String id;
   public final String ownerId;
   public final FactionMembership ownerFactions;
@@ -62,8 +68,18 @@ public class Projectile implements SizedMovable {
   }
 
   @Override
+  public String id() {
+    return id;
+  }
+
+  @Override
   public String mapId() {
     return mapId;
+  }
+
+  @Override
+  public boolean isOnMap(String mapId) {
+    return WorldEntity.super.isOnMap(mapId);
   }
 
   @Override
@@ -91,5 +107,15 @@ public class Projectile implements SizedMovable {
     this.mapId = mapId;
     this.x = x;
     this.y = y;
+  }
+
+  @Override
+  public boolean isExpired(long nowMs) {
+    return nowMs >= expiresAtMs;
+  }
+
+  @Override
+  public Optional<String> ownerId() {
+    return Optional.empty();
   }
 }

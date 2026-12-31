@@ -1,7 +1,6 @@
 package com.github.srwaggon.mmorpg.actor;
 
 import com.github.srwaggon.mmorpg.actor.controller.ActorController;
-import com.github.srwaggon.mmorpg.world.SpriteAnchor;
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
 import com.github.srwaggon.mmorpg.item.ItemDefinition;
 import com.github.srwaggon.mmorpg.item.equipment.BlockProfile;
@@ -17,6 +16,9 @@ import com.github.srwaggon.mmorpg.simulation.movement.MovementStyle;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.SizedMovable;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
+import com.github.srwaggon.mmorpg.world.SpriteAnchor;
+import com.github.srwaggon.mmorpg.world.entity.Identifiable;
+import com.github.srwaggon.mmorpg.world.entity.WorldEntity;
 
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -24,7 +26,7 @@ import org.jspecify.annotations.NonNull;
 import java.util.Map;
 import java.util.Optional;
 
-public class Actor implements SizedMovable {
+public class Actor implements Identifiable<String>, WorldEntity, SizedMovable {
 
   public static final float DEFAULT_MELEE_RANGE = 16f;
   private static final float DEFAULT_SIZE = 24f;
@@ -99,6 +101,11 @@ public class Actor implements SizedMovable {
 
   public Actor() {}
 
+  @Override
+  public String id() {
+    return id;
+  }
+
   public Actor unstuck() {
     return respawn();
   }
@@ -114,6 +121,11 @@ public class Actor implements SizedMovable {
   @Override
   public String mapId() {
     return mapId;
+  }
+
+  @Override
+  public boolean isOnMap(String mapId) {
+    return WorldEntity.super.isOnMap(mapId);
   }
 
   @Override

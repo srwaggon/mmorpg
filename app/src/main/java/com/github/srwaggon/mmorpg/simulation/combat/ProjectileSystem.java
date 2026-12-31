@@ -30,7 +30,7 @@ public class ProjectileSystem {
     List<String> expiredOrConsumedIds = new ArrayList<>();
 
     for (Projectile projectile : gameState.projectiles()) {
-      if (nowMs >= projectile.expiresAtMs) {
+      if (projectile.isExpired(nowMs)) {
         expiredOrConsumedIds.add(projectile.id);
         continue;
       }
@@ -68,7 +68,11 @@ public class ProjectileSystem {
       Optional<Actor> struckTarget = findStruckTarget(gameState, projectile);
       if (struckTarget.isPresent()) {
         Actor target = struckTarget.get();
-        Actor attacker = gameState.findActor(projectile.ownerId).orElse(null);
+        Optional<String> ownerId = projectile.ownerId();
+        if (ownerId.isEmpty()) {
+          return false;
+        }
+        Actor attacker = gameState.findActor(ownerId.get()).orElse(null);
         if (attacker != null) {
           attacker.setTargetActorId(target.id);
         }

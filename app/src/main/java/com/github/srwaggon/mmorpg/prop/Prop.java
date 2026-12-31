@@ -1,8 +1,6 @@
 package com.github.srwaggon.mmorpg.prop;
 
 import com.github.srwaggon.mmorpg.item.inventory.Inventory;
-import com.github.srwaggon.mmorpg.simulation.movement.collision.SimpleSizedMovable;
-import com.github.srwaggon.mmorpg.world.entity.Sized;
 import com.github.srwaggon.mmorpg.prop.collision.CollisionProfile;
 import com.github.srwaggon.mmorpg.prop.deplete.DepletionMode;
 import com.github.srwaggon.mmorpg.prop.deplete.DepletionProfile;
@@ -12,13 +10,18 @@ import com.github.srwaggon.mmorpg.prop.harvest.HarvestableProfile;
 import com.github.srwaggon.mmorpg.prop.lock.LockProfile;
 import com.github.srwaggon.mmorpg.prop.shrine.ShrineProfile;
 import com.github.srwaggon.mmorpg.prop.trigger.TriggerProfile;
+import com.github.srwaggon.mmorpg.simulation.movement.collision.SimpleSizedMovable;
+import com.github.srwaggon.mmorpg.world.entity.Identifiable;
+import com.github.srwaggon.mmorpg.world.entity.Positioned;
+import com.github.srwaggon.mmorpg.world.entity.Sized;
+import com.github.srwaggon.mmorpg.world.entity.WorldEntity;
 
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
 import java.util.Optional;
 
-public class Prop {
+public class Prop implements Identifiable<String>, WorldEntity, Positioned {
 
   private final String id;
   private final String mapId;
@@ -104,6 +107,11 @@ public class Prop {
   public String id() {return id;}
 
   public String mapId() {return mapId;}
+
+  @Override
+  public boolean isOnMap(String mapId) {
+    return WorldEntity.super.isOnMap(mapId);
+  }
 
   public PropDefinition definition() {return definition;}
 
