@@ -42,20 +42,13 @@ public class MapUnloader {
       return;
     }
 
-    gameState.actorsOnMap(mapId).forEach(actor -> gameState.removeActor(actor.getId()));
-
     gameState.getMap(mapId).ifPresent(tileMap ->
         lifecycleListeners.forEach(listener -> listener.onMapUnloading(tileMap))
     );
     gameState.removeMap(mapId);
-
-    gameState.projectiles().stream()
-        .filter(projectile -> projectile.isOnMap(mapId))
-        .forEach(projectile -> gameState.removeProjectile(projectile.id));
-
-    gameState.groundItemsOnMap(mapId)
-        .forEach(groundItem -> gameState.removeGroundItem(groundItem.id()));
+    gameState.purgeMapEntities(mapId);
   }
+
 
   private boolean hasPlayersOnMap(GameState gameState, String mapId) {
     return gameState.actorsOnMap(mapId).stream().anyMatch(Actor::isPlayerActor);

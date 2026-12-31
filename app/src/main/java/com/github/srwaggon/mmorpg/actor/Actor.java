@@ -352,10 +352,6 @@ public class Actor implements Identifiable<String>, WorldEntity, SizedMovable {
     return true;
   }
 
-  public String getId() {
-    return id;
-  }
-
   public String getName() {
     return name;
   }

@@ -90,6 +90,12 @@ public class GameState {
     });
   }
 
+  public void purgeMapEntities(String mapId) {
+    actors.values().removeIf(actor -> actor.isOnMap(mapId));
+    projectiles.values().removeIf(projectile -> projectile.isOnMap(mapId));
+    groundItems.values().removeIf(groundItem -> groundItem.isOnMap(mapId));
+  }
+
   public Collection<Actor> actors() {
     return actors.values();
   }
@@ -128,6 +134,10 @@ public class GameState {
     return projectiles.values();
   }
 
+  public Collection<Projectile> projectilesOnMap(String mapId) {
+    return projectiles.values().stream().filter(projectile -> projectile.isOnMap(mapId)).toList();
+  }
+
   public void addGroundItem(GroundItem groundItem) {
     groundItems.put(groundItem.id(), groundItem);
   }
@@ -150,5 +160,7 @@ public class GameState {
         .toList();
   }
 
-
+  public void removeExpiredGroundItems(long nowMs) {
+    groundItems.values().removeIf(item -> item.isExpired(nowMs));
+  }
 }
