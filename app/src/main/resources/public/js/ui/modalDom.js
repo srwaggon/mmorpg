@@ -95,6 +95,7 @@ export function createModalShell({
     overlay,
     titleLabel,
     body,
+    footer,
     open: () => overlay.classList.add("is-open"),
     close,
     setTitle: (text) => {

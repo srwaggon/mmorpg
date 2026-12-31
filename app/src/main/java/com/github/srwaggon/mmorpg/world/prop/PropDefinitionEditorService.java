@@ -4,7 +4,9 @@ import com.github.srwaggon.mmorpg.persistence.Repository;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
 import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropContainerInitializer;
+import com.github.srwaggon.mmorpg.world.prop.persistence.PropContainerPersistenceService;
 
+import java.util.List;
 import java.util.Objects;
 
 public class PropDefinitionEditorService {
@@ -12,15 +14,18 @@ public class PropDefinitionEditorService {
   private final Repository<PropDefinition, String> propRepository;
   private final PropRegistry propRegistry;
   private final PropContainerInitializer propContainerInitializer;
+  private PropContainerPersistenceService propContainerPersistenceService;
 
   public PropDefinitionEditorService(
       Repository<PropDefinition, String> propRepository,
       PropRegistry propRegistry,
-      PropContainerInitializer propContainerInitializer
+      PropContainerInitializer propContainerInitializer,
+      PropContainerPersistenceService propContainerPersistenceService
   ) {
     this.propRepository = Objects.requireNonNull(propRepository);
     this.propRegistry = Objects.requireNonNull(propRegistry);
     this.propContainerInitializer = Objects.requireNonNull(propContainerInitializer);
+    this.propContainerPersistenceService = propContainerPersistenceService;
   }
 
   public void saveDefinition(GameState gameState, PropDefinition definition) {
@@ -42,4 +47,29 @@ public class PropDefinitionEditorService {
 
     gameState.emit(new PropDefinitionsUpdatedEvent(propRegistry.allDefinitions()));
   }
+
+  public void deleteDefinition(GameState gameState, String definitionId) {
+    if (definitionId == null || definitionId.isBlank()) {
+      return;
+    }
+    String cleanId = definitionId.trim();
+    propRepository.findById(cleanId).ifPresent(propRepository::delete);
+    if (!propRegistry.remove(cleanId)) {
+      return;
+    }
+
+    for (TileMap tileMap : gameState.maps()) {
+      List<String> matchingPropIds = tileMap.props().stream()
+          .filter(prop -> prop.definition().id().equals(cleanId))
+          .map(Prop::id)
+          .toList();
+      for (String propId : matchingPropIds) {
+        tileMap.removePropById(propId);
+        propContainerPersistenceService.deleteSavedState(propId);
+      }
+    }
+
+    gameState.emit(new PropDefinitionsUpdatedEvent(propRegistry.allDefinitions()));
+  }
+
 }

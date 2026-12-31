@@ -1,11 +1,19 @@
 import {TOOL_MODES} from "./tileBrush.js";
 
 export class PropConfigPanel {
-  constructor(spriteRegistry, editorState, {onCreateDefinition, onEditDefinition} = {}) {
+  constructor(
+      spriteRegistry,
+      editorState,
+      {
+        onCreateDefinition,
+        onEditDefinition,
+        onCloneDefinition
+      } = {}) {
     this.sprites = spriteRegistry;
     this.state = editorState;
     this.onCreateDefinition = onCreateDefinition;
     this.onEditDefinition = onEditDefinition;
+    this.onCloneDefinition = onCloneDefinition;
     this.previewSpriteId = null;
 
     this.root = document.createElement("div");
@@ -47,7 +55,18 @@ export class PropConfigPanel {
       }
     });
 
-    actions.append(newBtn, this.editBtn);
+    this.cloneBtn = document.createElement("button");
+    this.cloneBtn.type = "button";
+    this.cloneBtn.className = "sprite-palette-link-btn";
+    this.cloneBtn.textContent = "Clone";
+    this.cloneBtn.addEventListener("click", () => {
+      const selected = this.#getSelectedDefinition();
+      if (selected) {
+        this.onCloneDefinition?.(selected);
+      }
+    });
+
+    actions.append(newBtn, this.editBtn, this.cloneBtn);
     header.append(title, actions);
 
     const selectRow = document.createElement("div");
@@ -113,7 +132,10 @@ export class PropConfigPanel {
   #syncFromState(state) {
     this.root.hidden = state.toolMode !== TOOL_MODES.PROP;
 
-    const definitions = state.propDefinitions ?? [];
+    const definitions = [...(state.propDefinitions ?? [])].sort((a, b) =>
+        (a.displayName ?? a.id).localeCompare(b.displayName ?? b.id)
+    );
+
     this.definitionSelect.innerHTML = "";
     for (const def of definitions) {
       const option = document.createElement("option");
@@ -129,6 +151,7 @@ export class PropConfigPanel {
 
     const selectedDef = this.#getSelectedDefinition();
     this.editBtn.disabled = !selectedDef;
+    this.cloneBtn.disabled = !selectedDef;
     this.previewSpriteId = selectedDef?.spriteId ?? null;
     if (this.previewSpriteId) {
       this.sprites.renderThumbnail(this.previewCanvas, this.previewSpriteId, {

@@ -22,10 +22,17 @@ import {
 } from "./sections/index.js";
 
 export class PropDefinitionModal {
-  constructor(spriteRegistry, editorState, {onSaveDefinition}) {
+  constructor(
+      spriteRegistry,
+      editorState,
+      {
+        onSaveDefinition,
+        onDeleteDefinition,
+      }) {
     this.sprites = spriteRegistry;
     this.editorState = editorState;
     this.onSaveDefinition = onSaveDefinition;
+    this.onDeleteDefinition = onDeleteDefinition;
 
     this.#buildDom();
   }
@@ -33,6 +40,8 @@ export class PropDefinitionModal {
   open(existingDefinition = null) {
     this.modal.clearError();
     const isEditing = Boolean(existingDefinition);
+    this.editingDefinitionId = isEditing ? existingDefinition.id : null;
+    this.deleteBtn.hidden = !isEditing;
     this.modal.setTitle(isEditing
         ? `EDIT PROP: ${existingDefinition.id}`
         : "CREATE NEW PROP DEFINITION");
@@ -54,6 +63,24 @@ export class PropDefinitionModal {
     this.#refreshPreview();
     this.modal.open();
     (isEditing ? this.nameInput : this.idInput).focus();
+  }
+
+  openClone(templateDefinition) {
+    if (!templateDefinition) {
+      this.open();
+      return;
+    }
+    this.open({
+      ...templateDefinition,
+      id: `${templateDefinition.id}_copy`,
+      displayName: `${templateDefinition.displayName} (Copy)`,
+    });
+    this.editingDefinitionId = null;
+    this.idInput.disabled = false;
+    this.deleteBtn.hidden = true;
+    this.modal.setTitle(`CLONE PROP: ${templateDefinition.id}`);
+    this.idInput.focus();
+    this.idInput.select();
   }
 
   close() {
@@ -99,10 +126,33 @@ export class PropDefinitionModal {
       lockProfile: createLockSection()
     };
 
+    this.#buildModalFooter();
+
     this.modal.body.append(
         this.#buildIdentityGroup(),
         ...Object.values(this.sections).map((s) => s.element)
     );
+  }
+
+  #buildModalFooter() {
+    this.deleteBtn = document.createElement("button");
+    this.deleteBtn.type = "button";
+    this.deleteBtn.className = "modal-btn";
+    this.deleteBtn.style.marginRight = "auto";
+    this.deleteBtn.style.color = "#f87171";
+    this.deleteBtn.style.borderColor = "rgba(248, 113, 113, 0.5)";
+    this.deleteBtn.textContent = "Delete";
+    this.deleteBtn.addEventListener("click", () => {
+      if (!this.editingDefinitionId) {
+        return;
+      }
+      if (window.confirm(
+          `Delete prop definition "${this.editingDefinitionId}" and remove all instances from maps?`)) {
+        this.onDeleteDefinition?.(this.editingDefinitionId);
+        this.close();
+      }
+    });
+    this.modal.footer.prepend(this.deleteBtn);
   }
 
   #buildIdentityGroup() {

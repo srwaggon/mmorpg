@@ -79,6 +79,10 @@ export class GameNetwork {
     this.#send({type: "CRAFT_ITEM", recipeId, stationPropId});
   }
 
+  sendDeletePropDefinition(definitionId) {
+    this.#send({type: "DELETE_PROP_DEFINITION", definitionId});
+  }
+
   sendDropItem(inventorySlotIndex, quantity = 1) {
     this.#send({type: "DROP_ITEM", inventorySlotIndex, quantity});
   }

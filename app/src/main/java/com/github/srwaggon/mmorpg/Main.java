@@ -100,6 +100,8 @@ import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropSessionSystem;
 import com.github.srwaggon.mmorpg.world.prop.lifecycle.PropTriggerSystem;
 import com.github.srwaggon.mmorpg.world.prop.net.ClosePropSessionInputPacket;
 import com.github.srwaggon.mmorpg.world.prop.net.ClosePropSessionInputPacketHandler;
+import com.github.srwaggon.mmorpg.world.prop.net.DeletePropDefinitionInputPacket;
+import com.github.srwaggon.mmorpg.world.prop.net.DeletePropDefinitionInputPacketHandler;
 import com.github.srwaggon.mmorpg.world.prop.net.InteractInputPacket;
 import com.github.srwaggon.mmorpg.world.prop.net.InteractionInputPacketHandler;
 import com.github.srwaggon.mmorpg.world.prop.net.TransferContainerItemInputPacket;
@@ -158,7 +160,7 @@ public class Main {
     PropContainerPersistenceService propContainerPersistenceService = new PropContainerPersistenceService(containerRepository, inventorySerializer);
     PropContainerInitializer propContainerInitializer = new PropContainerInitializer(itemRegistry, propContainerPersistenceService);
     PropPlacementService propPlacementService = new PropPlacementService(propRegistry, propContainerInitializer);
-    PropDefinitionEditorService propDefinitionEditorService = new PropDefinitionEditorService(propRepository, propRegistry, propContainerInitializer);
+    PropDefinitionEditorService propDefinitionEditorService = new PropDefinitionEditorService(propRepository, propRegistry, propContainerInitializer, propContainerPersistenceService);
     PropToolEvaluator toolEvaluator = new PropToolEvaluator(chatService);
     PropYieldDropper yieldDropper = new PropYieldDropper(itemRegistry);
     PropDestructibleHandler propDestructibleHandler = new PropDestructibleHandler(toolEvaluator, yieldDropper);
@@ -237,6 +239,7 @@ public class Main {
     InventoryPacketHandlers.registerAll(packetDispatcherBuilder, groundItemPickupService, inventoryActionService);
     MapEditorPacketHandlers.registerAll(packetDispatcherBuilder, mapEditorService, propDefinitionEditorService, recipeDefinitionEditorService);
     MovementPacketHandlers.registerAll(packetDispatcherBuilder);
+    packetDispatcherBuilder.register(DeletePropDefinitionInputPacket.class, new DeletePropDefinitionInputPacketHandler(propDefinitionEditorService));
     packetDispatcherBuilder.register(InteractInputPacket.class, new InteractionInputPacketHandler(propInteractionService));
     packetDispatcherBuilder.register(ClosePropSessionInputPacket.class, new ClosePropSessionInputPacketHandler(propSessionService));
     packetDispatcherBuilder.register(TransferContainerItemInputPacket.class, new TransferContainerItemInputPacketHandler(propContainerService));

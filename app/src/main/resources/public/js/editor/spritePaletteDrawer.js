@@ -31,7 +31,8 @@ export class SpritePaletteDrawer {
       presetStorage,
       {
         onCreatePropDefinition,
-        onEditPropDefinition
+        onEditPropDefinition,
+        onClonePropDefinition
       } = {}
   ) {
     ensureStylesheetLoaded();
@@ -53,7 +54,7 @@ export class SpritePaletteDrawer {
     this.spawnConfigPanel = new SpawnConfigPanel(spriteRegistry, editorState);
     this.tileBrushPanel = new TileBrushPanel(spriteRegistry, editorState, presetStorage);
     this.spriteGridPanel = new SpriteGridPanel(spriteRegistry, editorState);
-    this.propConfigPanel = new PropConfigPanel(spriteRegistry, editorState, {onCreateDefinition: onCreatePropDefinition, onEditDefinition: onEditPropDefinition});
+    this.propConfigPanel = new PropConfigPanel(spriteRegistry, editorState, {onCreateDefinition: onCreatePropDefinition, onEditDefinition: onEditPropDefinition, onCloneDefinition: onClonePropDefinition});
 
     this.container.append(
         header,

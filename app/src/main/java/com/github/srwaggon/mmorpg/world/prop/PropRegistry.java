@@ -34,4 +34,12 @@ public class PropRegistry {
   public List<PropDefinition> allDefinitions() {
     return List.copyOf(definitionsById.values());
   }
+
+  public boolean remove(String definitionId) {
+    if (definitionId == null || definitionId.isBlank()) {
+      return false;
+    }
+    return definitionsById.remove(definitionId.trim()) != null;
+  }
+
 }

@@ -111,6 +111,7 @@ const editor = new MapEditor(canvas, editorState, {
 
 const propDefinitionModal = new PropDefinitionModal(sprites, editorState, {
   onSaveDefinition: (definition) => network.sendSavePropDefinition(definition),
+  onDeleteDefinition: (definitionId) => network.sendDeletePropDefinition(definitionId),
 });
 
 const paletteDrawer = new SpritePaletteDrawer(
@@ -119,7 +120,8 @@ const paletteDrawer = new SpritePaletteDrawer(
     presetStorage,
     {
       onCreatePropDefinition: () => propDefinitionModal.open(),
-      onEditPropDefinition: (def) => propDefinitionModal.open(def)
+      onEditPropDefinition: (def) => propDefinitionModal.open(def),
+      onClonePropDefinition: (def) => propDefinitionModal.openClone(def),
     }
 );
 
