@@ -12,7 +12,7 @@ import com.github.srwaggon.mmorpg.world.prop.lock.LockProfile;
 import com.github.srwaggon.mmorpg.world.prop.shrine.ShrineProfile;
 import com.github.srwaggon.mmorpg.world.prop.sign.SignProfile;
 import com.github.srwaggon.mmorpg.world.prop.station.StationProfile;
-import com.github.srwaggon.mmorpg.world.trigger.TriggerProfile;
+import com.github.srwaggon.mmorpg.world.prop.trigger.TriggerProfile;
 
 import org.jetbrains.annotations.Nullable;
 

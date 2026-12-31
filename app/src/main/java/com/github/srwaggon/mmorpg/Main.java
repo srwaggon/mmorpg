@@ -97,7 +97,7 @@ import com.github.srwaggon.mmorpg.world.prop.harvest.PropYieldDropper;
 import com.github.srwaggon.mmorpg.world.prop.container.PropContainerInitializer;
 import com.github.srwaggon.mmorpg.world.prop.PropRespawnSystem;
 import com.github.srwaggon.mmorpg.world.prop.interaction.PropSessionSystem;
-import com.github.srwaggon.mmorpg.world.trigger.PropTriggerSystem;
+import com.github.srwaggon.mmorpg.world.prop.trigger.PropTriggerSystem;
 import com.github.srwaggon.mmorpg.world.prop.interaction.net.ClosePropSessionInputPacket;
 import com.github.srwaggon.mmorpg.world.prop.interaction.net.ClosePropSessionInputPacketHandler;
 import com.github.srwaggon.mmorpg.world.prop.net.DeletePropDefinitionInputPacket;

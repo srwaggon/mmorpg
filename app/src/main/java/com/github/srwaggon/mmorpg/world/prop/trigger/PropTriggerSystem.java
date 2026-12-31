@@ -1,4 +1,4 @@
-package com.github.srwaggon.mmorpg.world.trigger;
+package com.github.srwaggon.mmorpg.world.prop.trigger;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.chat.ChatService;

@@ -1,4 +1,4 @@
-package com.github.srwaggon.mmorpg.world.trigger;
+package com.github.srwaggon.mmorpg.world.prop.trigger;
 
 import org.jspecify.annotations.Nullable;
 

@@ -11,7 +11,7 @@ import com.github.srwaggon.mmorpg.world.prop.door.DoorProfile;
 import com.github.srwaggon.mmorpg.world.prop.harvest.HarvestableProfile;
 import com.github.srwaggon.mmorpg.world.prop.lock.LockProfile;
 import com.github.srwaggon.mmorpg.world.prop.shrine.ShrineProfile;
-import com.github.srwaggon.mmorpg.world.trigger.TriggerProfile;
+import com.github.srwaggon.mmorpg.world.prop.trigger.TriggerProfile;
 
 import org.jspecify.annotations.Nullable;
 
