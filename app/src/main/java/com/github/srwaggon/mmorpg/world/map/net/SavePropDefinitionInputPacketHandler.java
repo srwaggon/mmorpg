@@ -3,8 +3,8 @@ package com.github.srwaggon.mmorpg.world.map.net;
 import com.github.srwaggon.mmorpg.net.packet.PacketHandler;
 import com.github.srwaggon.mmorpg.net.packet.PacketInvocation;
 import com.github.srwaggon.mmorpg.world.map.MapEditorService;
-import com.github.srwaggon.mmorpg.world.prop.PropDefinitionEditorService;
-import com.github.srwaggon.mmorpg.world.prop.net.SavePropDefinitionInputPacket;
+import com.github.srwaggon.mmorpg.prop.PropDefinitionEditorService;
+import com.github.srwaggon.mmorpg.prop.net.SavePropDefinitionInputPacket;
 
 public record SavePropDefinitionInputPacketHandler(
     MapEditorService mapEditorService,

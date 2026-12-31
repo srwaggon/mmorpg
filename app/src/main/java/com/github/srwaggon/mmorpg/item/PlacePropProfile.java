@@ -1,6 +1,6 @@
 package com.github.srwaggon.mmorpg.item;
 
-import com.github.srwaggon.mmorpg.world.prop.PropPlacementService.PlacementRequest;
+import com.github.srwaggon.mmorpg.prop.PropPlacementService.PlacementRequest;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;

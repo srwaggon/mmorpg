@@ -2,11 +2,11 @@ package com.github.srwaggon.mmorpg.world.map;
 
 import com.github.srwaggon.mmorpg.persistence.Repository;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
-import com.github.srwaggon.mmorpg.world.WarpData;
 import com.github.srwaggon.mmorpg.world.map.tile.TileGridCodec;
 import com.github.srwaggon.mmorpg.world.map.tile.TileGridCodec.EncodedTileGrid;
-import com.github.srwaggon.mmorpg.world.prop.Prop;
-import com.github.srwaggon.mmorpg.world.prop.PropPlacement;
+import com.github.srwaggon.mmorpg.prop.Prop;
+import com.github.srwaggon.mmorpg.prop.PropPlacement;
+import com.github.srwaggon.mmorpg.world.map.tile.warp.WarpData;
 
 import java.util.List;
 import java.util.Map;

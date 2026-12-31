@@ -2,8 +2,8 @@ package com.github.srwaggon.mmorpg.world.map;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.simulation.combat.Projectile;
-import com.github.srwaggon.mmorpg.simulation.movement.Movable;
-import com.github.srwaggon.mmorpg.simulation.movement.collision.Sized;
+import com.github.srwaggon.mmorpg.world.entity.Movable;
+import com.github.srwaggon.mmorpg.world.entity.Sized;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.SizedMovable;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;

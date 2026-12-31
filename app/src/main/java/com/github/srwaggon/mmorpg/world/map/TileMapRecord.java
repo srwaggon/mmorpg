@@ -3,17 +3,17 @@ package com.github.srwaggon.mmorpg.world.map;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.github.srwaggon.mmorpg.actor.ActorSpawn;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
-import com.github.srwaggon.mmorpg.world.WarpData;
-import com.github.srwaggon.mmorpg.world.WarpTarget;
 import com.github.srwaggon.mmorpg.world.WorldCoordinate;
 import com.github.srwaggon.mmorpg.world.map.tile.Tile;
 import com.github.srwaggon.mmorpg.world.map.tile.TileGridCodec;
 import com.github.srwaggon.mmorpg.world.map.tile.TileGridCodec.TileDefinition;
 import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
-import com.github.srwaggon.mmorpg.world.prop.Prop;
-import com.github.srwaggon.mmorpg.world.prop.PropPlacement;
-import com.github.srwaggon.mmorpg.world.prop.PropRegistry;
-import com.github.srwaggon.mmorpg.world.prop.container.PropContainerInitializer;
+import com.github.srwaggon.mmorpg.prop.Prop;
+import com.github.srwaggon.mmorpg.prop.PropPlacement;
+import com.github.srwaggon.mmorpg.prop.PropRegistry;
+import com.github.srwaggon.mmorpg.prop.container.PropContainerInitializer;
+import com.github.srwaggon.mmorpg.world.map.tile.warp.WarpData;
+import com.github.srwaggon.mmorpg.world.map.tile.warp.WarpTarget;
 
 import org.jetbrains.annotations.Nullable;
 

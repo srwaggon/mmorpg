@@ -9,14 +9,14 @@ import com.github.srwaggon.mmorpg.utility.Identities;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.simulation.combat.MapSpawnsUpdatedEvent;
 import com.github.srwaggon.mmorpg.world.map.tile.TileUpdatedEvent;
-import com.github.srwaggon.mmorpg.world.WarpTarget;
 import com.github.srwaggon.mmorpg.world.WorldCoordinate;
 import com.github.srwaggon.mmorpg.world.map.tile.Tile;
-import com.github.srwaggon.mmorpg.world.prop.Prop;
-import com.github.srwaggon.mmorpg.world.prop.PropDefinition;
-import com.github.srwaggon.mmorpg.world.prop.PropRegistry;
-import com.github.srwaggon.mmorpg.world.prop.container.PropContainerInitializer;
-import com.github.srwaggon.mmorpg.world.prop.persistence.PropContainerPersistenceService;
+import com.github.srwaggon.mmorpg.prop.Prop;
+import com.github.srwaggon.mmorpg.prop.PropDefinition;
+import com.github.srwaggon.mmorpg.prop.PropRegistry;
+import com.github.srwaggon.mmorpg.prop.container.PropContainerInitializer;
+import com.github.srwaggon.mmorpg.prop.persistence.PropContainerPersistenceService;
+import com.github.srwaggon.mmorpg.world.map.tile.warp.WarpTarget;
 
 import org.jspecify.annotations.Nullable;
 

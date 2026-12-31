@@ -11,7 +11,7 @@ import com.github.srwaggon.mmorpg.world.map.net.MapDataPacket;
 import com.github.srwaggon.mmorpg.crafting.net.RecipeSummaryPacket;
 import com.github.srwaggon.mmorpg.persistence.JsonRepository;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
-import com.github.srwaggon.mmorpg.world.prop.PropRegistry;
+import com.github.srwaggon.mmorpg.prop.PropRegistry;
 
 import java.util.List;
 import java.util.Objects;

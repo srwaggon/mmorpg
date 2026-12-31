@@ -4,7 +4,7 @@ import com.github.srwaggon.mmorpg.actor.net.ActorRecordSummaryPacket;
 import com.github.srwaggon.mmorpg.crafting.net.RecipeSummaryPacket;
 import com.github.srwaggon.mmorpg.item.net.ItemSummaryPacket;
 import com.github.srwaggon.mmorpg.net.packet.Packet;
-import com.github.srwaggon.mmorpg.world.prop.PropDefinition;
+import com.github.srwaggon.mmorpg.prop.PropDefinition;
 
 import java.util.List;
 

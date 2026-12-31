@@ -11,12 +11,12 @@ import com.github.srwaggon.mmorpg.net.packet.GameEventPacket;
 import com.github.srwaggon.mmorpg.item.ground.net.GroundItemStatePacket;
 import com.github.srwaggon.mmorpg.item.inventory.net.InventoryStatePacket;
 import com.github.srwaggon.mmorpg.simulation.combat.net.ProjectileStatePacket;
-import com.github.srwaggon.mmorpg.world.prop.net.PropStatePacket;
+import com.github.srwaggon.mmorpg.prop.net.PropStatePacket;
 import com.github.srwaggon.mmorpg.world.net.WorldStatePacket;
 import com.github.srwaggon.mmorpg.simulation.time.TickTask;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
-import com.github.srwaggon.mmorpg.world.prop.Prop;
+import com.github.srwaggon.mmorpg.prop.Prop;
 
 import java.util.EnumMap;
 import java.util.HashMap;

@@ -3,11 +3,11 @@ package com.github.srwaggon.mmorpg.simulation.combat;
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.item.equipment.WeaponProfile;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.SimpleSizedMovable;
-import com.github.srwaggon.mmorpg.simulation.movement.collision.Sized;
+import com.github.srwaggon.mmorpg.world.entity.Sized;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
-import com.github.srwaggon.mmorpg.world.prop.Prop;
-import com.github.srwaggon.mmorpg.world.prop.destruct.PropDestructibleHandler;
+import com.github.srwaggon.mmorpg.prop.Prop;
+import com.github.srwaggon.mmorpg.prop.destruct.PropDestructibleHandler;
 
 public class MeleeResolver implements AttackResolver {
 

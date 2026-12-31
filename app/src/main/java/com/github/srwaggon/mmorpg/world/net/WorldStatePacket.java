@@ -5,7 +5,7 @@ import com.github.srwaggon.mmorpg.net.packet.Packet;
 import com.github.srwaggon.mmorpg.net.packet.GameEventPacket;
 import com.github.srwaggon.mmorpg.actor.net.ActorStatePacket;
 import com.github.srwaggon.mmorpg.simulation.combat.net.ProjectileStatePacket;
-import com.github.srwaggon.mmorpg.world.prop.net.PropStatePacket;
+import com.github.srwaggon.mmorpg.prop.net.PropStatePacket;
 
 import java.util.List;
 

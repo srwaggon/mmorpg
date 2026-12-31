@@ -1,6 +1,6 @@
 package com.github.srwaggon.mmorpg.world.map.tile;
 
-import com.github.srwaggon.mmorpg.world.WarpTarget;
+import com.github.srwaggon.mmorpg.world.map.tile.warp.WarpTarget;
 
 import jakarta.annotation.Nullable;
 

@@ -3,7 +3,7 @@ package com.github.srwaggon.mmorpg.world.map.net;
 import com.github.srwaggon.mmorpg.net.packet.PacketHandler;
 import com.github.srwaggon.mmorpg.net.packet.PacketInvocation;
 import com.github.srwaggon.mmorpg.world.map.MapEditorService;
-import com.github.srwaggon.mmorpg.world.prop.net.RemovePropInputPacket;
+import com.github.srwaggon.mmorpg.prop.net.RemovePropInputPacket;
 
 public record RemovePropInputPacketHandler(
     MapEditorService mapEditorService

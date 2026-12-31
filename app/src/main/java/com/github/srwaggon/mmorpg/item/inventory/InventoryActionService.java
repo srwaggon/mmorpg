@@ -11,10 +11,10 @@ import com.github.srwaggon.mmorpg.item.stack.ItemStack;
 import com.github.srwaggon.mmorpg.utility.Identities;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
-import com.github.srwaggon.mmorpg.world.prop.Prop;
-import com.github.srwaggon.mmorpg.world.prop.PropPlacementService;
-import com.github.srwaggon.mmorpg.world.prop.interaction.PropInteractionConstraintEvaluator;
-import com.github.srwaggon.mmorpg.world.prop.lock.PropLockResolver;
+import com.github.srwaggon.mmorpg.prop.Prop;
+import com.github.srwaggon.mmorpg.prop.PropPlacementService;
+import com.github.srwaggon.mmorpg.prop.interaction.PropInteractionConstraintEvaluator;
+import com.github.srwaggon.mmorpg.prop.lock.PropLockResolver;
 
 import java.util.Optional;
 

@@ -26,18 +26,18 @@ import com.github.srwaggon.mmorpg.world.map.tile.net.SetTilePropertyInputPacket;
 import com.github.srwaggon.mmorpg.world.map.tile.net.SetTileSpawnInputPacket;
 import com.github.srwaggon.mmorpg.world.map.tile.net.SetTileWarpInputPacket;
 import com.github.srwaggon.mmorpg.world.net.WorldStatePacket;
-import com.github.srwaggon.mmorpg.world.prop.interaction.net.ClosePropSessionInputPacket;
-import com.github.srwaggon.mmorpg.world.prop.container.net.ContainerClosedPacket;
-import com.github.srwaggon.mmorpg.world.prop.container.net.ContainerStatePacket;
-import com.github.srwaggon.mmorpg.world.prop.net.DeletePropDefinitionInputPacket;
-import com.github.srwaggon.mmorpg.world.prop.interaction.net.InteractInputPacket;
-import com.github.srwaggon.mmorpg.world.prop.net.PlacePropInputPacket;
-import com.github.srwaggon.mmorpg.world.prop.net.PropDefinitionsUpdatedPacket;
-import com.github.srwaggon.mmorpg.world.prop.net.RemovePropInputPacket;
-import com.github.srwaggon.mmorpg.world.prop.net.SavePropDefinitionInputPacket;
-import com.github.srwaggon.mmorpg.world.prop.net.SetPropAutoRelockInputPacket;
-import com.github.srwaggon.mmorpg.world.prop.station.net.StationStatePacket;
-import com.github.srwaggon.mmorpg.world.prop.container.net.TransferContainerItemInputPacket;
+import com.github.srwaggon.mmorpg.prop.interaction.net.ClosePropSessionInputPacket;
+import com.github.srwaggon.mmorpg.prop.container.net.ContainerClosedPacket;
+import com.github.srwaggon.mmorpg.prop.container.net.ContainerStatePacket;
+import com.github.srwaggon.mmorpg.prop.net.DeletePropDefinitionInputPacket;
+import com.github.srwaggon.mmorpg.prop.interaction.net.InteractInputPacket;
+import com.github.srwaggon.mmorpg.prop.net.PlacePropInputPacket;
+import com.github.srwaggon.mmorpg.prop.net.PropDefinitionsUpdatedPacket;
+import com.github.srwaggon.mmorpg.prop.net.RemovePropInputPacket;
+import com.github.srwaggon.mmorpg.prop.net.SavePropDefinitionInputPacket;
+import com.github.srwaggon.mmorpg.prop.net.SetPropAutoRelockInputPacket;
+import com.github.srwaggon.mmorpg.prop.station.net.StationStatePacket;
+import com.github.srwaggon.mmorpg.prop.container.net.TransferContainerItemInputPacket;
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 @JsonSubTypes({
