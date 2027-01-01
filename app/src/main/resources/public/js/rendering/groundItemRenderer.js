@@ -89,7 +89,7 @@ export class GroundItemRenderer {
   #drawPickupLabel(centerX, topY, displayName, quantity) {
     const {context} = this;
     const keyLabel = this.keybindStore?.getPrimaryLabel("pickup_item");
-    const prefix = keyLabel ? `[${keylabel}] ` : "";
+    const prefix = keyLabel ? `[${keyLabel}] ` : "";
     const label = quantity > 1
         ? `${prefix}${displayName} (${quantity})`
         : `${prefix}${displayName}`;
