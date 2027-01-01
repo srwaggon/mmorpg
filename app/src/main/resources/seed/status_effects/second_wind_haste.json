@@ -1,0 +1,18 @@
+{
+  "id": "second_wind_haste",
+  "displayName": "Second Wind",
+  "iconSpriteId": "status_haste",
+  "stackPolicy": "REFRESH_DURATION",
+  "maxStacks": 1,
+  "tickIntervalMs": 0,
+  "periodicEffects": [],
+  "statModifier": {
+    "moveSpeedMultiplier": 1.25,
+    "attackCooldownMultiplier": 0.85,
+    "deflectionBonuses": {
+      "PHYSICAL": 3
+    },
+    "resistanceBonuses": {},
+    "reductionBonuses": {}
+  }
+}

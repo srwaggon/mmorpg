@@ -22,13 +22,16 @@ public class EffectApplier {
 
   private final CombatHit combatHit;
   private final PropPlacementService propPlacementService;
+  private final StatusEffectRegistry statusEffectRegistry;
 
   public EffectApplier(
       CombatHit combatHit,
-      PropPlacementService propPlacementService
+      PropPlacementService propPlacementService,
+      StatusEffectRegistry statusEffectRegistry
   ) {
     this.combatHit = Objects.requireNonNull(combatHit);
     this.propPlacementService = Objects.requireNonNull(propPlacementService);
+    this.statusEffectRegistry = Objects.requireNonNull(statusEffectRegistry);
   }
 
   public void applyAll(
@@ -190,12 +193,21 @@ public class EffectApplier {
       Effect.ApplyStatus applyStatus,
       long nowMs
   ) {
-    if (applyStatus.status() == null || applyStatus.durationMs() <= 0L) {
+    if (applyStatus.durationMs() <= 0L) {
       return;
     }
+
+    StatusEffectDefinition resolved = applyStatus.status();
+    if (resolved == null && applyStatus.statusEffectId() != null) {
+      resolved = statusEffectRegistry.findById(applyStatus.statusEffectId()).orElse(null);
+    }
+    if (resolved == null) {
+      return;
+    }
+
     String sourceActorId = source != null ? source.id : null;
     target.activeEffects().apply(
-        applyStatus.status(),
+        resolved,
         sourceActorId,
         nowMs,
         applyStatus.durationMs()

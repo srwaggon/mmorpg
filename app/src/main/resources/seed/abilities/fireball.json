@@ -31,6 +31,7 @@
     {
       "type": "APPLY_STATUS",
       "durationMs": 4000,
+      "statusEffectId": "burning",
       "status": {
         "id": "burning",
         "displayName": "Burning",

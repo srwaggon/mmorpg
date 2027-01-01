@@ -21,7 +21,20 @@ public sealed interface Effect permits
     Effect.KnockbackImpulse,
     Effect.SpawnProp {
 
-  record ApplyStatus(StatusEffectDefinition status, long durationMs) implements Effect {}
+  record ApplyStatus(
+      @Nullable String statusEffectId,
+      @Nullable StatusEffectDefinition status,
+      long durationMs
+  ) implements Effect {
+    public ApplyStatus(StatusEffectDefinition status, long durationMs) {
+      this(status != null ? status.id() : null, status, durationMs);
+    }
+
+    public ApplyStatus(String statusEffectId, long durationMs) {
+      this(statusEffectId, null, durationMs);
+    }
+  }
+
 
   record InstantDamage(
       int amount,

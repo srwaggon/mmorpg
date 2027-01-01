@@ -1,0 +1,23 @@
+{
+  "id": "burning",
+  "displayName": "Burning",
+  "iconSpriteId": "status_burning",
+  "stackPolicy": "REFRESH_DURATION",
+  "maxStacks": 1,
+  "tickIntervalMs": 1000,
+  "periodicEffects": [
+    {
+      "type": "INSTANT_DAMAGE",
+      "amount": 3,
+      "damageType": "FIRE",
+      "bypassMitigation": false
+    }
+  ],
+  "statModifier": {
+    "moveSpeedMultiplier": 1.0,
+    "attackCooldownMultiplier": 1.0,
+    "deflectionBonuses": {},
+    "resistanceBonuses": {},
+    "reductionBonuses": {}
+  }
+}

@@ -19,6 +19,7 @@ import com.github.srwaggon.mmorpg.chat.ChatChannel;
 import com.github.srwaggon.mmorpg.chat.ChatService;
 import com.github.srwaggon.mmorpg.chat.net.ChatPacketHandlers;
 import com.github.srwaggon.mmorpg.command.ApplyEffectCommand;
+import com.github.srwaggon.mmorpg.command.ApplyStatusCommand;
 import com.github.srwaggon.mmorpg.command.CastAbilityCommand;
 import com.github.srwaggon.mmorpg.command.ChatCommand;
 import com.github.srwaggon.mmorpg.command.CommandChain;
@@ -28,6 +29,7 @@ import com.github.srwaggon.mmorpg.command.ListAbilitiesCommand;
 import com.github.srwaggon.mmorpg.command.ListActorsCommand;
 import com.github.srwaggon.mmorpg.command.ListItemsCommand;
 import com.github.srwaggon.mmorpg.command.ListPropsCommand;
+import com.github.srwaggon.mmorpg.command.ListStatusEffectsCommand;
 import com.github.srwaggon.mmorpg.command.SpawnItemCommand;
 import com.github.srwaggon.mmorpg.command.SpawnPropCommand;
 import com.github.srwaggon.mmorpg.command.SummonCommand;
@@ -41,6 +43,8 @@ import com.github.srwaggon.mmorpg.crafting.RecipeRegistry;
 import com.github.srwaggon.mmorpg.crafting.net.CraftItemInputPacket;
 import com.github.srwaggon.mmorpg.crafting.net.CraftItemInputPacketHandler;
 import com.github.srwaggon.mmorpg.effect.EffectApplier;
+import com.github.srwaggon.mmorpg.effect.StatusEffectDefinition;
+import com.github.srwaggon.mmorpg.effect.StatusEffectRegistry;
 import com.github.srwaggon.mmorpg.effect.StatusEffectTickSystem;
 import com.github.srwaggon.mmorpg.faction.Faction;
 import com.github.srwaggon.mmorpg.faction.FactionRegistry;
@@ -187,12 +191,15 @@ public class Main {
 
     InventoryActionService inventoryActionService = new InventoryActionService(propPlacementService, propLockResolver, propInteractionConstraintEvaluator, chatService);
 
-
     JsonRepository<RecipeDefinition, String> recipeRepository = new JsonRepository<>(objectMapper, dataDirectory, RecipeDefinition.class, RecipeDefinition::id);
     seedLoader.seedIfEmpty(recipeRepository, RecipeDefinition.class, "/seed/recipes");
     RecipeRegistry recipeRegistry = new RecipeRegistry(recipeRepository.findAll());
     RecipeDefinitionEditorService recipeDefinitionEditorService = new RecipeDefinitionEditorService(recipeRepository, recipeRegistry, itemRegistry, chatService);
     CraftingService craftingService = new CraftingService(recipeRegistry, itemRegistry, propInteractionConstraintEvaluator, chatService, clock);
+
+    JsonRepository<StatusEffectDefinition, String> statusEffectRepository = new JsonRepository<>(objectMapper, dataDirectory, StatusEffectDefinition.class, StatusEffectDefinition::id);
+    seedLoader.seedIfEmpty(statusEffectRepository, StatusEffectDefinition.class, "/seed/status_effects");
+    StatusEffectRegistry statusEffectRegistry = new StatusEffectRegistry(statusEffectRepository.findAll());
 
     LootDropSpawner lootDropSpawner = new LootDropSpawner(itemRegistry);
     AttackCooldownResolver attackCooldownResolver = new AttackCooldownResolver();
@@ -205,7 +212,7 @@ public class Main {
     CombatHit combatHit = new CombatHit(attackCooldownResolver, damageMitigationResolver, combatDefeatResolver);
     MeleeResolver meleeResolver = new MeleeResolver(targetingPolicy, attackCooldownResolver, attackDamageTypeResolver, attackDamageResolver, attackRangeResolver, propDestructibleHandler, combatHit);
     RangedAttackResolver rangedAttackResolver = new RangedAttackResolver(attackCooldownResolver, attackDamageResolver, attackDamageTypeResolver, attackRangeResolver);
-    EffectApplier effectApplier = new EffectApplier(combatHit, propPlacementService);
+    EffectApplier effectApplier = new EffectApplier(combatHit, propPlacementService, statusEffectRegistry);
     ProjectileSystem projectileSystem = new ProjectileSystem(targetingPolicy, combatHit, effectApplier);
 
     JsonRepository<AbilityDefinition, String> abilityRepository = new JsonRepository<>(objectMapper, dataDirectory, AbilityDefinition.class, AbilityDefinition::id);
@@ -239,6 +246,7 @@ public class Main {
     List<ChatCommand> registeredCommands = new ArrayList<>();
     registeredCommands.addAll(List.of(
         new ApplyEffectCommand(effectApplier, chatService, clock),
+        new ApplyStatusCommand(statusEffectRegistry, effectApplier, chatService, clock),
         new CastAbilityCommand(abilityRegistry, abilityCastService, chatService, clock),
         new GiveItemCommand(itemRegistry, chatService, clock),
         new HelpCommand(() -> registeredCommands, chatService),
@@ -246,6 +254,7 @@ public class Main {
         new ListActorsCommand(actorRepository, chatService),
         new ListItemsCommand(itemRegistry, chatService),
         new ListPropsCommand(propRegistry, chatService),
+        new ListStatusEffectsCommand(statusEffectRegistry, chatService),
         new SpawnItemCommand(itemRegistry, chatService, clock),
         new SpawnPropCommand(propRegistry, propPlacementService, chatService, clock),
         new SummonCommand(teleportService, chatService),

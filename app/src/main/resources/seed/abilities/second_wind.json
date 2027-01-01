@@ -16,6 +16,7 @@
     {
       "type": "APPLY_STATUS",
       "durationMs": 5000,
+      "statusEffectId": "second_wind_haste",
       "status": {
         "id": "second_wind_haste",
         "displayName": "Second Wind",

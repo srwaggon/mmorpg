@@ -1,0 +1,23 @@
+{
+  "id": "poisoned",
+  "displayName": "Poisoned",
+  "iconSpriteId": "status_poison",
+  "stackPolicy": "STACK_INTENSITY",
+  "maxStacks": 3,
+  "tickIntervalMs": 1000,
+  "periodicEffects": [
+    {
+      "type": "INSTANT_DAMAGE",
+      "amount": 2,
+      "damageType": "POISON",
+      "bypassMitigation": false
+    }
+  ],
+  "statModifier": {
+    "moveSpeedMultiplier": 0.85,
+    "attackCooldownMultiplier": 1.0,
+    "deflectionBonuses": {},
+    "resistanceBonuses": {},
+    "reductionBonuses": {}
+  }
+}
