@@ -62,7 +62,15 @@ public class AbilityCastService {
       return false;
     }
 
-    CardinalDirection resolvedDirection = direction != null ? direction : caster.facing;
+    Actor selectedTarget = caster.targetActorId != null
+        ? gameState.findActor(caster.targetActorId).filter(Actor::isAlive).orElse(null)
+        : null;
+
+    CardinalDirection resolvedDirection = direction != null
+        ? direction
+        : (selectedTarget != null ? caster.directionToward(selectedTarget) : caster.facing);
+
+
     caster.facing = resolvedDirection;
     caster.abilityCooldowns().startCooldown(ability.id(), ability.cooldownMs(), nowMs);
 
@@ -82,10 +90,13 @@ public class AbilityCastService {
       }
 
       case AbilityDefinition.DeliveryMode.TargetedPoint point -> {
-        Positioned impactPoint = resolveClampedPoint(caster, targetX, targetY, point.maxRangePixels());
+        Float effectiveX = targetX != null ? targetX : (selectedTarget != null ? selectedTarget.centerX() : null);
+        Float effectiveY = targetY != null ? targetY : (selectedTarget != null ? selectedTarget.centerY() : null);
+        Positioned impactPoint = resolveClampedPoint(caster, effectiveX, effectiveY, point.maxRangePixels());
         List<EffectReceiver> targets = findRadiusTargets(gameState, caster, impactPoint, point.radiusPixels(), point.includeCaster(), ability.targetFilter());
         applyAbilityEffects(gameState, caster, impactPoint, null, targets, ability, nowMs);
       }
+
       case AbilityDefinition.DeliveryMode.SpawnProjectile projectileSpec ->
           spawnAbilityProjectile(gameState, caster, resolvedDirection, projectileSpec, ability, nowMs);
     }

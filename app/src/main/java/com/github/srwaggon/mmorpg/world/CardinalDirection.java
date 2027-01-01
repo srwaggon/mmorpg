@@ -1,5 +1,7 @@
 package com.github.srwaggon.mmorpg.world;
 
+import org.jspecify.annotations.NonNull;
+
 public enum CardinalDirection {
   RIGHT(0F, 1, 0),
   DOWN((float) (Math.PI / 2.0), 0, 1),
@@ -14,6 +16,13 @@ public enum CardinalDirection {
     this.angleRadians = angleRadians;
     this.stepX = stepX;
     this.stepY = stepY;
+  }
+
+  public static @NonNull CardinalDirection directionToward(float dx, float dy) {
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      return dx >= 0 ? RIGHT : LEFT;
+    }
+    return dy >= 0 ? DOWN : UP;
   }
 
   public CardinalDirection opposite() {

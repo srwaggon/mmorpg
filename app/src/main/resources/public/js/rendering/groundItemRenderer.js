@@ -2,8 +2,9 @@ const ITEM_DRAW_SIZE = 20;
 const PICKUP_HINT_RADIUS_PX = 48;
 
 export class GroundItemRenderer {
-  constructor(context, spriteRegistry) {
+  constructor(context, keybindStore = null, spriteRegistry) {
     this.context = context;
+    this.keybindStore = keybindStore;
     this.sprites = spriteRegistry;
   }
 
@@ -87,7 +88,11 @@ export class GroundItemRenderer {
 
   #drawPickupLabel(centerX, topY, displayName, quantity) {
     const {context} = this;
-    const label = quantity > 1 ? `[F] ${displayName} (${quantity})` : `[F] ${displayName}`;
+    const keyLabel = this.keybindStore?.getPrimaryLabel("pickup_item");
+    const prefix = keyLabel ? `[${keylabel}] ` : "";
+    const label = quantity > 1
+        ? `${prefix}${displayName} (${quantity})`
+        : `${prefix}${displayName}`;
     context.save();
     context.font = "11px monospace";
     context.textAlign = "center";

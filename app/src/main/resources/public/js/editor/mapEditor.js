@@ -26,7 +26,6 @@ export class MapEditor {
       [TOOL_MODES.PROP]: new PropTool(editorState, {worldState, onPlaceProp, onRemoveProp}),
     };
 
-    this.#bindKeyboardShortcuts(isJoined);
     this.#bindCanvasPointerEvents(canvas, isJoined, screenToWorld);
   }
 
@@ -62,22 +61,6 @@ export class MapEditor {
 
   get #activeTool() {
     return this.toolsByMode[this.state.toolMode] ?? null;
-  }
-
-  #bindKeyboardShortcuts(isJoined) {
-    window.addEventListener("keydown", (keyboardEvent) => {
-      if (!isJoined() || isTypingInFormField(keyboardEvent)) {
-        return;
-      }
-
-      if (keyboardEvent.code === "KeyE") {
-        this.#activeTool?.onPointerUp?.();
-        this.state.toggleEnabled();
-        if (this.state.enabled) {
-          this.state.seedDefaultWarpLocation(this.worldState.currentMap);
-        }
-      }
-    });
   }
 
   #bindCanvasPointerEvents(canvas, isJoined, screenToWorld) {
@@ -172,5 +155,13 @@ export class MapEditor {
       tileCoordinate,
       sampledTile,
     };
+  }
+
+  toggle() {
+    this.#activeTool?.onPointerUp?.();
+    this.state.toggleEnabled();
+    if (this.state.enabled) {
+      this.state.seedDefaultWarpLocation(this.worldState.currentMap);
+    }
   }
 }

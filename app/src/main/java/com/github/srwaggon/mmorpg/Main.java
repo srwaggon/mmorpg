@@ -291,7 +291,8 @@ public class Main {
         actorRepository,
         propRegistry,
         itemRegistry,
-        recipeRegistry
+        recipeRegistry,
+        abilityRegistry
       );
     GameWebSocketHandler gameWebSocketHandler = new GameWebSocketHandler(
         playerSessionManager,

@@ -1,5 +1,3 @@
-import {isTypingInFormField} from "../core/domUtils.js";
-
 const EQUIPMENT_SLOT_DEFS = [
   {slot: "HEAD", label: "Head"},
   {slot: "CHEST", label: "Chest"},
@@ -24,10 +22,11 @@ export class InventoryDrawer {
   constructor(spriteRegistry, {
     getDraggedContainerSlot = () => null,
     consumeDraggedContainerSlot = () => null,
-    isJoined,
+    keybindStore = null,
     onDropSlot,
     onMoveSlot,
-    onReceiveFromContainer = () => {},
+    onReceiveFromContainer = () => {
+    },
     onUnequipSlot,
     onUseOrEquipSlot,
     tooltip,
@@ -37,7 +36,7 @@ export class InventoryDrawer {
     this.getDraggedContainerSlot = getDraggedContainerSlot;
     this.consumeDraggedContainerSlot = consumeDraggedContainerSlot;
     this.sprites = spriteRegistry;
-    this.isJoined = isJoined;
+    this.keybindStore = keybindStore;
     this.onDropSlot = onDropSlot;
     this.onUnequipSlot = onUnequipSlot;
     this.onMoveSlot = onMoveSlot;
@@ -53,10 +52,9 @@ export class InventoryDrawer {
     this.animatedThumbs = [];
 
     this.#buildDom();
-    this.#bindHotkey();
+    this.keybindStore?.subscribe(() => this.render())
     this.render();
   }
-
 
   toggle() {
     this.enabled = !this.enabled;
@@ -102,6 +100,8 @@ export class InventoryDrawer {
 
   render() {
     this.#hideTooltip();
+    const keyLabel = this.keybindStore?.getPrimaryLabel("toggle_inventory");
+    this.titleLabel.textContent = keyLabel ? `INVENTORY & GEAR [${keyLabel}]` : "INVENTORY & GEAR";
     this.animatedThumbs = [];
     this.#renderEquipmentSlots();
     this.#renderBagSlots();
@@ -115,7 +115,9 @@ export class InventoryDrawer {
     header.className = "inventory-header";
 
     const title = document.createElement("span");
-    title.textContent = "INVENTORY & GEAR [B]";
+    this.titleLabel = title;
+    const keyLabel = this.keybindStore?.getPrimaryLabel("toggle_inventory");
+    this.titleLabel.textContent = keyLabel ? `INVENTORY & GEAR [${keyLabel}]` : "INVENTORY & GEAR";
 
     const closeButton = document.createElement("button");
     closeButton.type = "button";
@@ -154,17 +156,6 @@ export class InventoryDrawer {
 
     const mountTarget = document.getElementById("rightDock") ?? document.body;
     mountTarget.appendChild(this.container);
-  }
-
-  #bindHotkey() {
-    window.addEventListener("keydown", (keyboardEvent) => {
-      if (isTypingInFormField(keyboardEvent) || !this.isJoined()) {
-        return;
-      }
-      if (keyboardEvent.code === "KeyB") {
-        this.toggle();
-      }
-    });
   }
 
   #renderEquipmentSlots() {
@@ -217,7 +208,8 @@ export class InventoryDrawer {
 
     if (bagSlotIndex !== null) {
       cell.addEventListener("dragover", (event) => {
-        const draggingWithinBag = this.draggedSlotIndex !== null && this.draggedSlotIndex !== bagSlotIndex;
+        const draggingWithinBag = this.draggedSlotIndex !== null && this.draggedSlotIndex
+            !== bagSlotIndex;
         const draggingFromContainer = this.getDraggedContainerSlot?.() !== null;
         if (draggingWithinBag || draggingFromContainer) {
           event.preventDefault();
@@ -257,7 +249,6 @@ export class InventoryDrawer {
         this.onMoveSlot?.(fromSlotIndex, bagSlotIndex, splitQuantity);
       });
     }
-
 
     if (!item) {
       if (placeholderText) {

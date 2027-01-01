@@ -1,3 +1,4 @@
+import {ActionController} from "./core/actionController.js";
 import {Camera} from "./core/camera.js";
 import {CanvasRenderer} from "./rendering/canvasRenderer.js";
 import {ChatController} from "./chat/chat.js";
@@ -8,6 +9,7 @@ import {GameNetwork} from "./core/network.js";
 import {InputController} from "./core/input.js";
 import {InventoryDrawer} from "./inventory/inventoryDrawer.js";
 import {ItemTooltip} from "./inventory/itemTooltip.js";
+import {KeybindStore} from "./core/keybindStore.js";
 import {MapEditor} from "./editor/mapEditor.js";
 import {PresetStorage} from "./editor/presetStorage.js";
 import {PropDefinitionModal} from "./editor/propDefinitionModal.js";
@@ -16,10 +18,9 @@ import {SpritePaletteDrawer} from "./editor/spritePaletteDrawer.js";
 import {SpriteRegistry} from "./rendering/spriteRegistry.js";
 import {WorldState} from "./core/worldState.js";
 
-const worldState = new WorldState();
-
 const STORAGE_KEY_PLAYER_NAME = "mini_mmorpg_player_name";
 
+const worldState = new WorldState();
 const canvas = document.getElementById("canvas");
 const loginOverlay = document.getElementById("loginOverlay");
 const loginForm = document.getElementById("loginForm");
@@ -29,10 +30,14 @@ const loginError = document.getElementById("loginError");
 const sprites = new SpriteRegistry();
 await sprites.loadManifest();
 
-const renderer = new CanvasRenderer(canvas, sprites);
+const keybindStore = new KeybindStore();
+const renderer = new CanvasRenderer(canvas, keybindStore, sprites);
 const camera = new Camera(canvas.width, canvas.height);
+const tooltip = new ItemTooltip();
+
 const chat = new ChatController({
-  isJoined: () => worldState.isJoined, onSendChat: (rawText) => network.sendChat(rawText)
+  isJoined: () => worldState.isJoined,
+  onSendChat: (rawText) => network.sendChat(rawText),
 });
 
 const savedName = localStorage.getItem(STORAGE_KEY_PLAYER_NAME);
@@ -53,6 +58,24 @@ const craftingDrawer = new CraftingDrawer(sprites, {
   onCloseSession: () => network.sendClosePropSession(),
 });
 
+let inventoryDrawer;
+let inputController;
+
+const actionController = new ActionController(sprites, {
+  keybindStore,
+  worldState,
+  network: {
+    sendCastAbility: (id, dir, x, y) => network.sendCastAbility(id, dir, x, y),
+    sendUseItem: (slotIndex) => network.sendUseItem(slotIndex),
+    sendEquipItem: (slotIndex) => network.sendEquipItem(slotIndex),
+  },
+  getFacingDirection: () => inputController?.facingDirection ?? "DOWN",
+  getDraggedInventorySlot: () => inventoryDrawer?.getDraggedSlot() ?? null,
+  onToggleEditor: () => editor.toggle(),
+  onToggleInventory: () => inventoryDrawer?.toggle(),
+  tooltip,
+});
+
 const network = new GameNetwork({
   onChatMessage: (message) => {
     chat.appendMessage(message);
@@ -68,6 +91,7 @@ const network = new GameNetwork({
   onInventoryState: (inventoryPacket) => {
     inventoryDrawer.setState(inventoryPacket);
     craftingDrawer.syncInventory(inventoryPacket);
+    actionController.syncInventory(inventoryPacket);
   },
   onJoinError: (message) => {
     loginError.textContent = message.reason;
@@ -76,14 +100,13 @@ const network = new GameNetwork({
   onPropDefinitionsUpdated: (msg) => editorState.setPropDefinitions(msg.propDefinitions),
   onRecipesUpdated: (msg) => craftingDrawer.setRecipes(msg.recipes),
   onState: (stateMessage) => worldState.ingestState(stateMessage, performance.now()),
-  onStationState: (stationPacket) => {
-    craftingDrawer.openStation(stationPacket);
-  },
+  onStationState: (stationPacket) => craftingDrawer.openStation(stationPacket),
   onWelcome: (welcomeMessage) => {
     craftingDrawer.setRecipes(welcomeMessage.recipes);
     editorState.setActorTemplates(welcomeMessage.actorTemplates);
     editorState.setPropDefinitions(welcomeMessage.propDefinitions);
     recipeDefinitionModal.setItemCatalog(welcomeMessage.itemCatalog);
+    actionController.onWelcome(welcomeMessage);
     worldState.setPlayerActorId(welcomeMessage.id);
     loginError.textContent = "";
     loginOverlay.style.display = "none";
@@ -114,20 +137,11 @@ const propDefinitionModal = new PropDefinitionModal(sprites, editorState, {
   onDeleteDefinition: (definitionId) => network.sendDeletePropDefinition(definitionId),
 });
 
-const paletteDrawer = new SpritePaletteDrawer(
-    sprites,
-    editorState,
-    presetStorage,
-    {
-      onCreatePropDefinition: () => propDefinitionModal.open(),
-      onEditPropDefinition: (def) => propDefinitionModal.open(def),
-      onClonePropDefinition: (def) => propDefinitionModal.openClone(def),
-    }
-);
-
-const tooltip = new ItemTooltip();
-
-let inventoryDrawer;
+const paletteDrawer = new SpritePaletteDrawer(sprites, editorState, presetStorage, {
+  onCreatePropDefinition: () => propDefinitionModal.open(),
+  onEditPropDefinition: (def) => propDefinitionModal.open(def),
+  onClonePropDefinition: (def) => propDefinitionModal.openClone(def),
+});
 
 const containerDrawer = new ContainerDrawer(sprites, {
   getDraggedPlayerSlot: () => inventoryDrawer?.getDraggedSlot() ?? null,
@@ -141,9 +155,9 @@ const containerDrawer = new ContainerDrawer(sprites, {
 });
 
 inventoryDrawer = new InventoryDrawer(sprites, {
+  keybindStore,
   getDraggedContainerSlot: () => containerDrawer.isDraggingItem() ? {slotIndex: 0} : null,
   consumeDraggedContainerSlot: () => containerDrawer.consumeDraggedSlot(),
-  isJoined: () => worldState.isJoined && !chat.isTyping,
   onDropSlot: (inventorySlotIndex, quantity) => {
     if (containerDrawer.canAcceptDeposits()) {
       network.sendTransferContainerItem(containerDrawer.propId, "PLAYER_TO_CONTAINER",
@@ -170,7 +184,7 @@ inventoryDrawer = new InventoryDrawer(sprites, {
       network.sendUseItem(inventorySlotIndex);
     }
   },
-  tooltip
+  tooltip,
 });
 
 canvas.addEventListener("dragover", (event) => {
@@ -195,10 +209,15 @@ canvas.addEventListener("drop", (event) => {
   network.sendDropItem(dragged.slotIndex, dropQuantity);
 });
 
-new InputController(canvas, {
+inputController = new InputController(canvas, {
   worldState,
+  keybindStore,
   isEnabled: () => worldState.isJoined && !chat.isTyping,
   isEditorActive: () => editor.enabled,
+  hasPendingTargetedCast: () => actionController.hasPendingTargetedCast(),
+  onConfirmTargetedCast: (worldX, worldY) => actionController.confirmTargetedCast(worldX, worldY),
+  onCancelTargetedCast: () => actionController.cancelTargetedCast(),
+  onActionTriggered: (actionId) => actionController.handleActionTriggered(actionId),
   onAttack: (direction) => network.sendAttack(direction),
   onBlock: (isBlocking) => network.sendBlock(isBlocking),
   onInteract: (targetPropId) => network.sendInteract(targetPropId),
@@ -215,7 +234,6 @@ loginForm.addEventListener("submit", (submitEvent) => {
   if (!chosenName) {
     return;
   }
-
   loginError.textContent = "";
   localStorage.setItem(STORAGE_KEY_PLAYER_NAME, chosenName);
   network.sendJoin(chosenName);
@@ -230,7 +248,7 @@ function renderFrame(nowMs) {
   containerDrawer.renderAnimations(nowMs);
   inventoryDrawer.renderAnimations(nowMs);
   paletteDrawer.renderAnimations(nowMs);
-
+  actionController.renderAnimations(nowMs);
   renderer.render({
     actors,
     camera,
@@ -244,9 +262,8 @@ function renderFrame(nowMs) {
     playerActorId: worldState.playerActorId,
     speechBubbles: worldState.speechBubbles,
     targetActorId,
-    hoveredPropId: worldState.hoveredPropId
+    hoveredPropId: worldState.hoveredPropId,
   });
-
   requestAnimationFrame(renderFrame);
 }
 

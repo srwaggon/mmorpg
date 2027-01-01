@@ -67,6 +67,10 @@ export class GameNetwork {
     this.#send({type: "BLOCK", isBlocking: Boolean(isBlocking)});
   }
 
+  sendCastAbility(abilityId, direction = null, targetX = null, targetY = null) {
+    this.#send({type: "CAST_ABILITY", abilityId, direction, targetX, targetY});
+  }
+
   sendChat(rawText) {
     this.#send({type: "CHAT", rawText});
   }

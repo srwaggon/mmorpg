@@ -1,6 +1,7 @@
 package com.github.srwaggon.mmorpg.world.entity;
 
 import com.github.srwaggon.mmorpg.utility.Distance;
+import com.github.srwaggon.mmorpg.world.CardinalDirection;
 
 import java.util.Objects;
 
@@ -34,6 +35,12 @@ public interface Sized extends Positioned {
         centerY(),
         sized.centerX(),
         sized.centerY());
+  }
+
+  default CardinalDirection directionToward(Sized to) {
+    float dx = to.centerX() - centerX();
+    float dy = to.centerY() - centerY();
+    return CardinalDirection.directionToward(dx, dy);
   }
 
 }

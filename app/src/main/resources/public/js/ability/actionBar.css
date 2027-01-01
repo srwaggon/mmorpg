@@ -1,0 +1,273 @@
+.action-bar {
+    display: none;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 6px 10px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 6px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    user-select: none;
+}
+
+.action-bar.is-visible {
+    display: flex;
+}
+
+.action-slot {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 5px;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.action-slot:hover {
+    border-color: #38bdf8;
+    background: rgba(51, 65, 85, 0.95);
+}
+
+.action-slot.is-armed {
+    border-color: #facc15;
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.4);
+}
+
+.action-slot.is-drag-over {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.25);
+}
+
+.action-slot-thumb {
+    width: 28px;
+    height: 28px;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.action-slot-key {
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    font-size: 9px;
+    font-weight: bold;
+    color: #cbd5e1;
+    text-shadow: 0 1px 2px #020617;
+    pointer-events: none;
+}
+
+.action-slot-qty {
+    position: absolute;
+    right: 3px;
+    bottom: 1px;
+    font-size: 10px;
+    font-weight: bold;
+    color: #fef08a;
+    text-shadow: 0 1px 2px #020617;
+    pointer-events: none;
+}
+
+.action-slot-cooldown {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(2, 6, 23, 0.72);
+    color: #f8fafc;
+    font-size: 11px;
+    font-weight: bold;
+    pointer-events: none;
+}
+
+.action-slot-cooldown.is-active {
+    display: flex;
+}
+
+.action-bar-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-left: 6px;
+}
+
+.action-bar-btn {
+    padding: 3px 7px;
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 4px;
+    color: #cbd5e1;
+    font-family: monospace;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.action-bar-btn:hover {
+    border-color: #38bdf8;
+    color: #38bdf8;
+}
+
+/* Abilities Drawer */
+.ability-drawer {
+    order: 2;
+    width: 268px;
+    max-height: calc(100vh - 24px);
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 6px;
+    color: #f8fafc;
+    font-family: monospace;
+    font-size: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    user-select: none;
+}
+
+.ability-drawer.is-open {
+    display: flex;
+}
+
+.ability-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+}
+
+.ability-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 5px;
+    cursor: grab;
+}
+
+.ability-card:hover {
+    border-color: #38bdf8;
+    background: rgba(51, 65, 85, 0.95);
+}
+
+.ability-card.is-passive {
+    cursor: default;
+    border-style: dashed;
+}
+
+.ability-card-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ability-card-title {
+    font-weight: bold;
+    color: #f8fafc;
+}
+
+.ability-card-meta {
+    font-size: 10px;
+    color: #94a3b8;
+}
+
+/* Input-Wide Keybind Modal */
+.keybind-overlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(2, 6, 23, 0.78);
+    z-index: 60;
+}
+
+.keybind-overlay.is-open {
+    display: flex;
+}
+
+.keybind-modal {
+    width: 480px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 36px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    background: #0f172a;
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    border-radius: 8px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    font-family: monospace;
+    font-size: 12px;
+    color: #f8fafc;
+}
+
+.keybind-rows {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.keybind-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    background: rgba(30, 41, 59, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 4px;
+}
+
+.keybind-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+
+.keybind-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    border-radius: 3px;
+    font-size: 11px;
+    color: #e2e8f0;
+}
+
+.keybind-chip.is-conflict {
+    border-color: #facc15;
+    color: #facc15;
+}
+
+.keybind-chip-remove {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    padding: 0;
+    font-family: monospace;
+}
+
+.keybind-chip-remove:hover {
+    color: #f87171;
+}

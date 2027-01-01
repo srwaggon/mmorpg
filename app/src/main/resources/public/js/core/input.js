@@ -17,8 +17,13 @@ const noop = () => {};
 
 export class InputController {
   constructor(canvas, {
+    keybindStore,
     isEnabled,
     isEditorActive,
+    hasPendingTargetedCast = () => false,
+    onConfirmTargetedCast = noop,
+    onCancelTargetedCast = noop,
+    onActionTriggered = noop,
     onAttack,
     onBlock = noop,
     onInteract = noop,
@@ -35,6 +40,7 @@ export class InputController {
     this.facingDirection = "DOWN";
     this.isBlocking = false;
     this.worldState = worldState;
+    this.keybindStore = keybindStore;
 
     const releaseBlock = () => {
       if (!this.isBlocking) {
@@ -61,25 +67,35 @@ export class InputController {
         return;
       }
 
-      if (keyboardEvent.code === "KeyF") {
-        onInteract(null);
-        onPickupItem(null);
+      if (keyboardEvent.code === "Escape" && hasPendingTargetedCast()) {
+        onCancelTargetedCast();
         return;
       }
 
-      if (keyboardEvent.code === "KeyI") {
-        this.worldState.toggleInterpolation();
-        return;
-      }
-
-      if (keyboardEvent.code === "KeyH") {
-        onToggleHitboxes();
-        return;
-      }
-
-      if (keyboardEvent.code === "Space") {
-        onAttack(this.facingDirection);
-        return;
+      const actions = this.keybindStore.getActionsForCode(keyboardEvent.code);
+      if (!keyboardEvent.repeat) {
+        for (const actionId of actions) {
+          switch (actionId) {
+            case "interact":
+              onInteract(null);
+              break;
+            case "pickup_item":
+              onPickupItem(null);
+              break;
+            case "toggle_interpolation":
+              this.worldState.toggleInterpolation();
+              break;
+            case "toggle_hitboxes":
+              onToggleHitboxes();
+              break;
+            case "attack":
+              onAttack(this.facingDirection);
+              break;
+            default:
+              onActionTriggered(actionId);
+              break;
+          }
+        }
       }
 
       this.keys[keyboardEvent.code] = true;
@@ -101,6 +117,10 @@ export class InputController {
       }
 
       if (mouseEvent.button === 2) {
+        if (hasPendingTargetedCast()) {
+          onCancelTargetedCast();
+          return;
+        }
         if (!this.isBlocking) {
           this.isBlocking = true;
           onBlock(true);
@@ -109,6 +129,11 @@ export class InputController {
       }
 
       const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
+
+      if (hasPendingTargetedCast()) {
+        onConfirmTargetedCast(worldX, worldY);
+        return;
+      }
 
       const clickedProp = this.worldState.findPropAt(worldX, worldY);
       if (clickedProp) {
@@ -155,6 +180,10 @@ export class InputController {
         canvas.style.cursor = "default";
         return;
       }
+      if (hasPendingTargetedCast()) {
+        canvas.style.cursor = "crosshair";
+        return;
+      }
       const {worldX, worldY} = screenToWorld(mouseEvent.offsetX, mouseEvent.offsetY);
       const hoveredProp = this.worldState.findPropAt(worldX, worldY);
       this.worldState.setHoveredPropId(hoveredProp?.id ?? null);
@@ -170,16 +199,16 @@ export class InputController {
   #emitMovement(onMove) {
     let dx = 0;
     let dy = 0;
-    if (this.keys["KeyA"] || this.keys["ArrowLeft"]) {
+    if (this.keybindStore.isAnyKeyPressed("move_left", this.keys)) {
       dx -= 1;
     }
-    if (this.keys["KeyD"] || this.keys["ArrowRight"]) {
+    if (this.keybindStore.isAnyKeyPressed("move_right", this.keys)) {
       dx += 1;
     }
-    if (this.keys["KeyW"] || this.keys["ArrowUp"]) {
+    if (this.keybindStore.isAnyKeyPressed("move_up", this.keys)) {
       dy -= 1;
     }
-    if (this.keys["KeyS"] || this.keys["ArrowDown"]) {
+    if (this.keybindStore.isAnyKeyPressed("move_down", this.keys)) {
       dy += 1;
     }
 

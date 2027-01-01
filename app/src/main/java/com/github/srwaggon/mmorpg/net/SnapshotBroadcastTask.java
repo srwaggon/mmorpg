@@ -56,7 +56,7 @@ public class SnapshotBroadcastTask implements TickTask {
         .map(p -> ((Payload.SnapshotEvent) p).event())
         .toList();
 
-    broadcaster.broadcastByMap(buildSnapshotByMap(gameState, snapshotEvents));
+    broadcaster.broadcastByMap(buildSnapshotByMap(gameState, snapshotEvents, nowMs));
 
     deliverStandalone(byStage.getOrDefault(DeliveryStage.AFTER_SNAPSHOT, List.of()));
     flushDirtyInventories(gameState);
@@ -86,13 +86,14 @@ public class SnapshotBroadcastTask implements TickTask {
 
   private Map<String, WorldStatePacket> buildSnapshotByMap(
       GameState gameState,
-      List<GameEventPacket> snapshotEvents
+      List<GameEventPacket> snapshotEvents,
+      long nowMs
   ) {
     Map<String, List<ActorStatePacket>> actorsByMap = gameState.actors().stream()
         .filter(Actor::isAlive)
         .collect(Collectors.groupingBy(
             actor -> actor.mapId,
-            Collectors.mapping(ActorStatePacket::from, Collectors.toList())
+            Collectors.mapping(actor -> ActorStatePacket.from(actor, nowMs), Collectors.toList())
         ));
 
     Map<String, List<ProjectileStatePacket>> projectilesByMap = gameState.projectiles().stream()

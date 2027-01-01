@@ -149,14 +149,6 @@ public class Actor implements Identifiable<String>, WorldEntity, SizedMovable, E
     return height;
   }
 
-  public float centerX() {
-    return x + (width / 2f);
-  }
-
-  public float centerY() {
-    return y + (height / 2f);
-  }
-
   public boolean isAlive() {
     return hitPoints > 0;
   }

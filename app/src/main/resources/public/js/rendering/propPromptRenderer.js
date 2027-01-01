@@ -1,6 +1,7 @@
 export class PropPromptRenderer {
-  constructor(context) {
+  constructor(context, keybindStore = null) {
     this.context = context;
+    this.keybindStore = keybindStore;
   }
 
   render(props, playerActor, hoveredPropId, isEditorEnabled) {
@@ -51,7 +52,9 @@ export class PropPromptRenderer {
   #buildPromptText(prop, inRange) {
     const action = prop.promptLabel || "Interact";
     const name = prop.displayName ? ` ${prop.displayName}` : "";
-    return inRange ? `[F] ${action}${name}` : `${action}${name}`;
+    const keyLabel = this.keybindStore?.getPrimaryLabel("interact");
+    const prefix = keyLabel ? `[${keyLabel}] ` : "";
+    return inRange ? `${prefix}${action}${name}` : `${action}${name}`;
   }
 
   #drawHighlight(prop, inRange) {

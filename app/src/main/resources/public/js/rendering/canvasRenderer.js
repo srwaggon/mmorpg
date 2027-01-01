@@ -2,13 +2,14 @@ import {ActorRenderer} from "./actorRenderer.js";
 import {EditorHudRenderer} from "./editorHudRenderer.js";
 import {EffectsRenderer} from "./effectsRenderer.js";
 import {GroundItemRenderer} from "./groundItemRenderer.js";
+import {PropPromptRenderer} from "./propPromptRenderer.js";
 import {PropRenderer} from "./propRenderer.js";
 import {SpeechBubbleRenderer} from "./speechBubbleRenderer.js";
+import {StatusEffectHud} from "./statusEffectHud.js";
 import {TileMapRenderer} from "./tileMapRenderer.js";
-import {PropPromptRenderer} from "./propPromptRenderer.js";
 
 export class CanvasRenderer {
-  constructor(canvas, spriteRegistry) {
+  constructor(canvas, keybindStore, spriteRegistry) {
     this.canvas = canvas;
     this.context = canvas.getContext("2d");
     this.context.imageSmoothingEnabled = false;
@@ -17,10 +18,11 @@ export class CanvasRenderer {
     this.actorRenderer = new ActorRenderer(this.context, spriteRegistry);
     this.editorHudRenderer = new EditorHudRenderer(this.context, spriteRegistry);
     this.effectsRenderer = new EffectsRenderer(this.context, spriteRegistry);
-    this.groundItemRenderer = new GroundItemRenderer(this.context, spriteRegistry);
+    this.groundItemRenderer = new GroundItemRenderer(this.context, keybindStore, spriteRegistry);
     this.propRenderer = new PropRenderer(this.context, spriteRegistry);
-    this.propPromptRenderer = new PropPromptRenderer(this.context);
+    this.propPromptRenderer = new PropPromptRenderer(this.context, keybindStore);
     this.speechBubbleRenderer = new SpeechBubbleRenderer(this.context);
+    this.statusEffectHud = new StatusEffectHud(this.context, spriteRegistry);
     this.tileMapRenderer = new TileMapRenderer(this.context, spriteRegistry);
   }
 
@@ -68,6 +70,10 @@ export class CanvasRenderer {
     this.editorHudRenderer.renderScreenOverlay(
         editor, currentMap, playerActor, canvas.width, canvas.height
     );
+
+    const targetActor = targetActorId ? actors.find(actor => actor.id === targetActorId) ?? null : null;
+    this.statusEffectHud.render(playerActor, targetActor, canvas.width, nowMs);
+
   }
 
   #renderDepthSortedEntities(
