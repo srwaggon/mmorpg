@@ -1,0 +1,59 @@
+{
+  "id": "fireball",
+  "displayName": "Fireball",
+  "description": "Hurls a blazing orb that deals fire damage, knocks back, and ignites the target.",
+  "iconSpriteId": "icon_fireball",
+  "cooldownMs": 2500,
+  "delivery": {
+    "type": "SPAWN_PROJECTILE",
+    "spriteId": "projectile_fireball",
+    "speed": 260.0,
+    "rangePixels": 240.0,
+    "width": 12.0,
+    "height": 12.0,
+    "renderWidth": 16.0,
+    "renderHeight": 16.0,
+    "triggerEffectsOnWallHit": false,
+    "triggerEffectsOnExpire": false
+  },
+  "targetFilter": "HOSTILES",
+  "effects": [
+    {
+      "type": "INSTANT_DAMAGE",
+      "amount": 12,
+      "damageType": "FIRE",
+      "bypassMitigation": false
+    },
+    {
+      "type": "KNOCKBACK",
+      "distancePixels": 18.0
+    },
+    {
+      "type": "APPLY_STATUS",
+      "durationMs": 4000,
+      "status": {
+        "id": "burning",
+        "displayName": "Burning",
+        "iconSpriteId": "status_burning",
+        "stackPolicy": "REFRESH_DURATION",
+        "maxStacks": 1,
+        "tickIntervalMs": 1000,
+        "periodicEffects": [
+          {
+            "type": "INSTANT_DAMAGE",
+            "amount": 3,
+            "damageType": "FIRE",
+            "bypassMitigation": false
+          }
+        ],
+        "statModifier": {
+          "moveSpeedMultiplier": 1.0,
+          "attackCooldownMultiplier": 1.0,
+          "deflectionBonuses": {},
+          "resistanceBonuses": {},
+          "reductionBonuses": {}
+        }
+      }
+    }
+  ]
+}

@@ -2,6 +2,7 @@ package com.github.srwaggon.mmorpg.net.packet;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.github.srwaggon.mmorpg.ability.net.CastAbilityInputPacket;
 import com.github.srwaggon.mmorpg.chat.net.ChatInputPacket;
 import com.github.srwaggon.mmorpg.chat.net.ChatMessagePacket;
 import com.github.srwaggon.mmorpg.crafting.net.CraftItemInputPacket;
@@ -17,6 +18,18 @@ import com.github.srwaggon.mmorpg.item.net.UseItemInputPacket;
 import com.github.srwaggon.mmorpg.net.session.JoinErrorPacket;
 import com.github.srwaggon.mmorpg.net.session.JoinInputPacket;
 import com.github.srwaggon.mmorpg.net.session.WelcomePacket;
+import com.github.srwaggon.mmorpg.prop.container.net.ContainerClosedPacket;
+import com.github.srwaggon.mmorpg.prop.container.net.ContainerStatePacket;
+import com.github.srwaggon.mmorpg.prop.container.net.TransferContainerItemInputPacket;
+import com.github.srwaggon.mmorpg.prop.interaction.net.ClosePropSessionInputPacket;
+import com.github.srwaggon.mmorpg.prop.interaction.net.InteractInputPacket;
+import com.github.srwaggon.mmorpg.prop.net.DeletePropDefinitionInputPacket;
+import com.github.srwaggon.mmorpg.prop.net.PlacePropInputPacket;
+import com.github.srwaggon.mmorpg.prop.net.PropDefinitionsUpdatedPacket;
+import com.github.srwaggon.mmorpg.prop.net.RemovePropInputPacket;
+import com.github.srwaggon.mmorpg.prop.net.SavePropDefinitionInputPacket;
+import com.github.srwaggon.mmorpg.prop.net.SetPropAutoRelockInputPacket;
+import com.github.srwaggon.mmorpg.prop.station.net.StationStatePacket;
 import com.github.srwaggon.mmorpg.simulation.combat.net.AttackInputPacket;
 import com.github.srwaggon.mmorpg.simulation.combat.net.BlockInputPacket;
 import com.github.srwaggon.mmorpg.simulation.combat.net.SelectTargetInputPacket;
@@ -26,18 +39,6 @@ import com.github.srwaggon.mmorpg.world.map.tile.net.SetTilePropertyInputPacket;
 import com.github.srwaggon.mmorpg.world.map.tile.net.SetTileSpawnInputPacket;
 import com.github.srwaggon.mmorpg.world.map.tile.net.SetTileWarpInputPacket;
 import com.github.srwaggon.mmorpg.world.net.WorldStatePacket;
-import com.github.srwaggon.mmorpg.prop.interaction.net.ClosePropSessionInputPacket;
-import com.github.srwaggon.mmorpg.prop.container.net.ContainerClosedPacket;
-import com.github.srwaggon.mmorpg.prop.container.net.ContainerStatePacket;
-import com.github.srwaggon.mmorpg.prop.net.DeletePropDefinitionInputPacket;
-import com.github.srwaggon.mmorpg.prop.interaction.net.InteractInputPacket;
-import com.github.srwaggon.mmorpg.prop.net.PlacePropInputPacket;
-import com.github.srwaggon.mmorpg.prop.net.PropDefinitionsUpdatedPacket;
-import com.github.srwaggon.mmorpg.prop.net.RemovePropInputPacket;
-import com.github.srwaggon.mmorpg.prop.net.SavePropDefinitionInputPacket;
-import com.github.srwaggon.mmorpg.prop.net.SetPropAutoRelockInputPacket;
-import com.github.srwaggon.mmorpg.prop.station.net.StationStatePacket;
-import com.github.srwaggon.mmorpg.prop.container.net.TransferContainerItemInputPacket;
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 @JsonSubTypes({
@@ -56,6 +57,7 @@ import com.github.srwaggon.mmorpg.prop.container.net.TransferContainerItemInputP
     // Client --> Server
     @JsonSubTypes.Type(value = AttackInputPacket.class, name = "ATTACK"),
     @JsonSubTypes.Type(value = BlockInputPacket.class, name = "BLOCK"),
+    @JsonSubTypes.Type(value = CastAbilityInputPacket.class, name = "CAST_ABILITY"),
     @JsonSubTypes.Type(value = ChatInputPacket.class, name = "CHAT"),
     @JsonSubTypes.Type(value = ClosePropSessionInputPacket.class, name = "CLOSE_PROP_SESSION"),
     @JsonSubTypes.Type(value = CraftItemInputPacket.class, name = "CRAFT_ITEM"),

@@ -1,6 +1,7 @@
 package com.github.srwaggon.mmorpg.simulation.combat;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
+import com.github.srwaggon.mmorpg.effect.EffectApplier;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.Collision;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
@@ -17,13 +18,16 @@ public class ProjectileSystem {
 
   private final TargetingPolicy targetingPolicy;
   private final CombatHit combatHit;
+  private final EffectApplier effectApplier;
 
   public ProjectileSystem(
       TargetingPolicy targetingPolicy,
-      CombatHit combatHit
+      CombatHit combatHit,
+      EffectApplier effectApplier
   ) {
     this.targetingPolicy = targetingPolicy;
     this.combatHit = combatHit;
+    this.effectApplier = effectApplier;
   }
 
   public void update(GameState gameState, float deltaSeconds, long nowMs) {
@@ -31,6 +35,9 @@ public class ProjectileSystem {
 
     for (Projectile projectile : gameState.projectiles()) {
       if (projectile.isExpired(nowMs)) {
+        if (projectile.triggerEffectsOnExpire) {
+          triggerLocationEffects(gameState, projectile, nowMs);
+        }
         expiredOrConsumedIds.add(projectile.id);
         continue;
       }
@@ -42,6 +49,7 @@ public class ProjectileSystem {
 
     expiredOrConsumedIds.forEach(gameState::removeProjectile);
   }
+
 
   private boolean advanceAndCheckImpact(
       GameState gameState,
@@ -62,24 +70,29 @@ public class ProjectileSystem {
       projectile.y += stepY;
 
       if (hitWallOrMapEdge(gameState, projectile)) {
+        if (projectile.triggerEffectsOnWallHit) {
+          triggerLocationEffects(gameState, projectile, nowMs);
+        }
         return true;
       }
 
       Optional<Actor> struckTarget = findStruckTarget(gameState, projectile);
       if (struckTarget.isPresent()) {
         Actor target = struckTarget.get();
-        Optional<String> ownerId = projectile.ownerId();
-        if (ownerId.isEmpty()) {
-          return false;
-        }
-        Actor attacker = gameState.findActor(ownerId.get()).orElse(null);
+        Actor attacker = gameState.findActor(projectile.ownerId).orElse(null);
         if (attacker != null) {
           attacker.setTargetActorId(target.id);
         }
-        DamageType damageType = projectile.damageType;
-        combatHit.apply(gameState, attacker, target, projectile.facing, projectile.damage, damageType, nowMs);
+        if (projectile.damage > 0) {
+          combatHit.apply(gameState, attacker, target, projectile.facing, projectile.damage, projectile.damageType, nowMs);
+        }
+        if (!projectile.onHitEffects.isEmpty()) {
+          effectApplier.applyAtLocation(gameState, attacker, projectile, projectile.onHitEffects, nowMs);
+          effectApplier.applyAll(gameState, attacker, projectile, projectile.facing, target, projectile.onHitEffects, nowMs);
+        }
         return true;
       }
+
     }
 
     return false;
@@ -120,4 +133,13 @@ public class ProjectileSystem {
         ))
         .findFirst();
   }
+
+  private void triggerLocationEffects(GameState gameState, Projectile projectile, long nowMs) {
+    if (projectile.onHitEffects.isEmpty()) {
+      return;
+    }
+    Actor owner = gameState.findActor(projectile.ownerId).orElse(null);
+    effectApplier.applyAtLocation(gameState, owner, projectile, projectile.onHitEffects, nowMs);
+  }
+
 }

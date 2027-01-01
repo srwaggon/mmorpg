@@ -55,7 +55,10 @@ public class DamageMitigationResolver {
       boolean isParry
   ) {
     // Future hooks: active blocking/parry stance, heavy armor deflection bonuses, active buffs
-    int passive = target.baseDeflectionFor(damageType) + target.getEquipment().totalDeflection(damageType);
+    int passive =
+        target.baseDeflectionFor(damageType)
+            + target.getEquipment().totalDeflection(damageType)
+            + target.activeEffects().bonusDeflection(damageType);
     int active = activeBlock.map(block -> activeDeflection(block, damageType, isParry)).orElse(0);
     return passive + active;
   }
@@ -71,7 +74,10 @@ public class DamageMitigationResolver {
       Optional<BlockProfile> activeBlock
   ) {
     // Future hooks: skill levels (light/heavy armor, poise), raw attributes, active buffs/debuffs
-    int passive = target.baseResistanceFor(damageType) + target.getEquipment().totalResistance(damageType);
+    int passive =
+        target.baseResistanceFor(damageType)
+            + target.getEquipment().totalResistance(damageType)
+            + target.activeEffects().bonusResistance(damageType);
     int active = activeBlock.map(block -> block.resistanceFor(damageType)).orElse(0);
     return passive + active;
   }
@@ -82,7 +88,10 @@ public class DamageMitigationResolver {
       Optional<BlockProfile> activeBlock
   ) {
     // Future hooks: rare mastery milestones, stoneskin/ward consumables, active buffs
-    int passive = target.baseReductionFor(damageType) + target.getEquipment().totalReduction(damageType);
+    int passive =
+        target.baseReductionFor(damageType)
+            + target.getEquipment().totalReduction(damageType)
+            + target.activeEffects().bonusReduction(damageType);
     int active = activeBlock.map(block -> block.reductionFor(damageType)).orElse(0);
     return passive + active;
   }

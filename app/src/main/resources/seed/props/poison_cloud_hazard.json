@@ -1,0 +1,49 @@
+{
+  "id": "poison_cloud_hazard",
+  "displayName": "Poison Cloud",
+  "spriteId": "prop_poison_cloud",
+  "renderWidth": 48,
+  "renderHeight": 48,
+  "anchor": "CENTER",
+  "triggerProfile": {
+    "mode": "PERIODIC_PULSE",
+    "targetFilter": "HOSTILES_ONLY",
+    "ignoreOwner": true,
+    "radiusPixels": 36.0,
+    "armingDelayMs": 250,
+    "pulseIntervalMs": 1000,
+    "maxTriggers": 0,
+    "despawnWhenDepleted": false,
+    "damageAmount": 0,
+    "healAmount": 0,
+    "effects": [
+      {
+        "type": "APPLY_STATUS",
+        "durationMs": 3000,
+        "status": {
+          "id": "poisoned",
+          "displayName": "Poisoned",
+          "iconSpriteId": "status_poison",
+          "stackPolicy": "STACK_INTENSITY",
+          "maxStacks": 3,
+          "tickIntervalMs": 1000,
+          "periodicEffects": [
+            {
+              "type": "INSTANT_DAMAGE",
+              "amount": 2,
+              "damageType": "POISON",
+              "bypassMitigation": false
+            }
+          ],
+          "statModifier": {
+            "moveSpeedMultiplier": 0.85,
+            "attackCooldownMultiplier": 1.0,
+            "deflectionBonuses": {},
+            "resistanceBonuses": {},
+            "reductionBonuses": {}
+          }
+        }
+      }
+    ]
+  }
+}

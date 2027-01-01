@@ -1,5 +1,6 @@
 package com.github.srwaggon.mmorpg.prop;
 
+import com.github.srwaggon.mmorpg.effect.ActiveEffectContainer;
 import com.github.srwaggon.mmorpg.item.inventory.Inventory;
 import com.github.srwaggon.mmorpg.prop.collision.CollisionProfile;
 import com.github.srwaggon.mmorpg.prop.deplete.DepletionMode;
@@ -11,6 +12,7 @@ import com.github.srwaggon.mmorpg.prop.lock.LockProfile;
 import com.github.srwaggon.mmorpg.prop.shrine.ShrineProfile;
 import com.github.srwaggon.mmorpg.prop.trigger.TriggerProfile;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.SimpleSizedMovable;
+import com.github.srwaggon.mmorpg.world.entity.EffectReceiver;
 import com.github.srwaggon.mmorpg.world.entity.Identifiable;
 import com.github.srwaggon.mmorpg.world.entity.Positioned;
 import com.github.srwaggon.mmorpg.world.entity.Sized;
@@ -21,7 +23,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.Objects;
 import java.util.Optional;
 
-public class Prop implements Identifiable<String>, WorldEntity, Positioned {
+public class Prop implements Identifiable<String>, WorldEntity, Positioned, EffectReceiver {
 
   private final String id;
   private final String mapId;
@@ -45,6 +47,7 @@ public class Prop implements Identifiable<String>, WorldEntity, Positioned {
   private long nextPulseAtEpochMs;
   private boolean locked = false;
   private boolean autoRelockEnabled = false;
+  private ActiveEffectContainer activeEffectContainer = new ActiveEffectContainer();
 
   public Prop(
       String id,
@@ -107,11 +110,6 @@ public class Prop implements Identifiable<String>, WorldEntity, Positioned {
   public String id() {return id;}
 
   public String mapId() {return mapId;}
-
-  @Override
-  public boolean isOnMap(String mapId) {
-    return WorldEntity.super.isOnMap(mapId);
-  }
 
   public PropDefinition definition() {return definition;}
 
@@ -420,6 +418,16 @@ public class Prop implements Identifiable<String>, WorldEntity, Positioned {
         && lock.canOwnerSetAutoRelock()
         && actorId != null
         && actorId.equals(ownerActorId().orElse(null));
+  }
+
+  @Override
+  public boolean canReceiveEffects() {
+    return active && definition.destructibleProfile() != null;
+  }
+
+  @Override
+  public ActiveEffectContainer activeEffects() {
+    return activeEffectContainer;
   }
 
 }

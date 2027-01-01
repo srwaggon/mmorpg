@@ -1,5 +1,6 @@
 package com.github.srwaggon.mmorpg.simulation.combat;
 
+import com.github.srwaggon.mmorpg.effect.Effect;
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
 import com.github.srwaggon.mmorpg.simulation.movement.collision.SizedMovable;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
@@ -8,6 +9,7 @@ import com.github.srwaggon.mmorpg.world.entity.Identifiable;
 import com.github.srwaggon.mmorpg.world.entity.Owned;
 import com.github.srwaggon.mmorpg.world.entity.WorldEntity;
 
+import java.util.List;
 import java.util.Optional;
 
 public class Projectile implements Identifiable<String>, WorldEntity, SizedMovable, Expiring, Owned {
@@ -25,12 +27,15 @@ public class Projectile implements Identifiable<String>, WorldEntity, SizedMovab
   public final int damage;
   public final DamageType damageType;
   public final long expiresAtMs;
-
   public String mapId;
   public float x;
   public float y;
+  public final List<Effect> onHitEffects;
+  public final boolean triggerEffectsOnWallHit;
+  public final boolean triggerEffectsOnExpire;
 
-  public Projectile(String id,
+  public Projectile(
+      String id,
       String ownerId,
       FactionMembership ownerFactions,
       String mapId,
@@ -48,6 +53,36 @@ public class Projectile implements Identifiable<String>, WorldEntity, SizedMovab
       DamageType damageType,
       long expiresAtMs
   ) {
+    this(
+        id, ownerId, ownerFactions, mapId, spriteId, facing,
+        renderWidth, renderHeight, x, y, width, height,
+        velocityX, velocityY, damage, damageType, expiresAtMs,
+        List.of(), false, false
+    );
+  }
+
+  public Projectile(
+      String id,
+      String ownerId,
+      FactionMembership ownerFactions,
+      String mapId,
+      String spriteId,
+      CardinalDirection facing,
+      float renderWidth,
+      float renderHeight,
+      float x,
+      float y,
+      float width,
+      float height,
+      float velocityX,
+      float velocityY,
+      int damage,
+      DamageType damageType,
+      long expiresAtMs,
+      List<Effect> onHitEffects,
+      boolean triggerEffectsOnWallHit,
+      boolean triggerEffectsOnExpire
+  ) {
     this.id = id;
     this.ownerId = ownerId;
     this.ownerFactions = ownerFactions;
@@ -63,9 +98,13 @@ public class Projectile implements Identifiable<String>, WorldEntity, SizedMovab
     this.velocityX = velocityX;
     this.velocityY = velocityY;
     this.damage = damage;
-    this.expiresAtMs = expiresAtMs;
     this.damageType = damageType;
+    this.expiresAtMs = expiresAtMs;
+    this.onHitEffects = onHitEffects == null ? List.of() : List.copyOf(onHitEffects);
+    this.triggerEffectsOnWallHit = triggerEffectsOnWallHit;
+    this.triggerEffectsOnExpire = triggerEffectsOnExpire;
   }
+
 
   @Override
   public String id() {
@@ -75,11 +114,6 @@ public class Projectile implements Identifiable<String>, WorldEntity, SizedMovab
   @Override
   public String mapId() {
     return mapId;
-  }
-
-  @Override
-  public boolean isOnMap(String mapId) {
-    return WorldEntity.super.isOnMap(mapId);
   }
 
   @Override

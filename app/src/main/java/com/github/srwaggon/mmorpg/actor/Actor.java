@@ -1,6 +1,8 @@
 package com.github.srwaggon.mmorpg.actor;
 
+import com.github.srwaggon.mmorpg.ability.AbilityCooldownTracker;
 import com.github.srwaggon.mmorpg.actor.controller.ActorController;
+import com.github.srwaggon.mmorpg.effect.ActiveEffectContainer;
 import com.github.srwaggon.mmorpg.faction.FactionMembership;
 import com.github.srwaggon.mmorpg.item.ItemDefinition;
 import com.github.srwaggon.mmorpg.item.equipment.BlockProfile;
@@ -17,6 +19,7 @@ import com.github.srwaggon.mmorpg.simulation.movement.collision.SizedMovable;
 import com.github.srwaggon.mmorpg.world.CardinalDirection;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.SpriteAnchor;
+import com.github.srwaggon.mmorpg.world.entity.EffectReceiver;
 import com.github.srwaggon.mmorpg.world.entity.Identifiable;
 import com.github.srwaggon.mmorpg.world.entity.WorldEntity;
 
@@ -26,7 +29,7 @@ import org.jspecify.annotations.NonNull;
 import java.util.Map;
 import java.util.Optional;
 
-public class Actor implements Identifiable<String>, WorldEntity, SizedMovable {
+public class Actor implements Identifiable<String>, WorldEntity, SizedMovable, EffectReceiver {
 
   public static final float DEFAULT_MELEE_RANGE = 16f;
   private static final float DEFAULT_SIZE = 24f;
@@ -99,6 +102,9 @@ public class Actor implements Identifiable<String>, WorldEntity, SizedMovable {
   public float renderHeight = DEFAULT_SIZE;
   public SpriteAnchor spriteAnchor = SpriteAnchor.BOTTOM_CENTER;
 
+  private final ActiveEffectContainer activeEffects = new ActiveEffectContainer();
+  private final AbilityCooldownTracker abilityCooldowns = new AbilityCooldownTracker();
+
   public Actor() {}
 
   @Override
@@ -121,11 +127,6 @@ public class Actor implements Identifiable<String>, WorldEntity, SizedMovable {
   @Override
   public String mapId() {
     return mapId;
-  }
-
-  @Override
-  public boolean isOnMap(String mapId) {
-    return WorldEntity.super.isOnMap(mapId);
   }
 
   @Override
@@ -165,17 +166,9 @@ public class Actor implements Identifiable<String>, WorldEntity, SizedMovable {
   }
 
   public void defeat(long respawnTimeMs) {
+    resetState();
+
     this.hitPoints = 0;
-    this.velocityX = 0;
-    this.velocityY = 0;
-
-    this.openContainerPropId = null;
-    this.activeStationPropId = null;
-
-    this.stopBlocking();
-    this.blockCooldownUntilMs = 0L;
-    clearTarget();
-
     this.respawnAtMs = respawnTimeMs + respawnDelayMs;
   }
 
@@ -188,19 +181,26 @@ public class Actor implements Identifiable<String>, WorldEntity, SizedMovable {
     this.mapId = spawnMapId;
     this.x = spawnX;
     this.y = spawnY;
+    this.facing = CardinalDirection.DOWN;
+
+    resetState();
+
+    this.hitPoints = this.hitPointsMaximum;
+    this.respawnAtMs = 0L;
+  }
+
+  private void resetState() {
     this.velocityX = 0;
     this.velocityY = 0;
-    this.facing = CardinalDirection.DOWN;
 
     this.openContainerPropId = null;
     this.activeStationPropId = null;
 
-    this.hitPoints = this.hitPointsMaximum;
-    this.stopBlocking();
+    stopBlocking();
     this.blockCooldownUntilMs = 0L;
     clearTarget();
-
-    this.respawnAtMs = 0L;
+    this.activeEffects.clear();
+    this.abilityCooldowns.clear();
   }
 
   public Actor withId(String id) {
@@ -587,12 +587,9 @@ public class Actor implements Identifiable<String>, WorldEntity, SizedMovable {
   }
 
   public float effectiveMoveSpeedMultiplier() {
-    if (!isBlocking()) {
-      return 1.0f;
-    }
-    return equipment.equippedBlockProfile()
+    return (!isBlocking() ? 1.0f : equipment.equippedBlockProfile()
         .map(BlockProfile::moveSpeedMultiplier)
-        .orElse(1.0f);
+        .orElse(1.0f)) * activeEffects.moveSpeedMultiplier();
   }
 
   public void applyParryHaste(float baseCooldownMs, long nowMs) {
@@ -699,4 +696,17 @@ public class Actor implements Identifiable<String>, WorldEntity, SizedMovable {
         .map(ItemDefinition::spriteId);
   }
 
+  @Override
+  public boolean canReceiveEffects() {
+    return isAlive();
+  }
+
+  @Override
+  public ActiveEffectContainer activeEffects() {
+    return activeEffects;
+  }
+
+  public AbilityCooldownTracker abilityCooldowns() {
+    return abilityCooldowns;
+  }
 }

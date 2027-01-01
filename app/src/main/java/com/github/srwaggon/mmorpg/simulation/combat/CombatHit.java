@@ -32,21 +32,41 @@ public class CombatHit {
       DamageType damageType,
       long nowMs
   ) {
-    if (!target.isAlive()) {
+    apply(gameState, attacker, target, direction, rawDamage, damageType, false, true, nowMs);
+  }
+
+  public void apply(
+      GameState gameState,
+      @Nullable Actor attacker,
+      Actor target,
+      @Nullable CardinalDirection direction,
+      int rawDamage,
+      DamageType damageType,
+      boolean bypassMitigation,
+      boolean applyKnockback,
+      long nowMs
+  ) {
+    if (!target.isAlive() || rawDamage <= 0) {
       return;
     }
-    DamageMitigationResolver.MitigationOutcome outcome =
-        damageMitigationResolver.mitigate(target, direction, rawDamage, damageType, nowMs);
 
-    if (outcome.parried()) {
-      float baseCooldownMs = attackCooldownResolver.effectiveAttackCooldownMs(target);
-      target.applyParryHaste(baseCooldownMs, nowMs);
-      gameState.emit(new AttackParriedEvent(target.mapId, target.id, target.centerX(), target.y));
-    } else if (outcome.blocked()) {
-      gameState.emit(new AttackBlockedEvent(target.mapId, target.id, target.centerX(), target.y));
+    int finalDamage;
+    if (bypassMitigation) {
+      finalDamage = rawDamage;
+    } else {
+      DamageMitigationResolver.MitigationOutcome outcome =
+          damageMitigationResolver.mitigate(target, direction, rawDamage, damageType, nowMs);
+
+      if (outcome.parried()) {
+        float baseCooldownMs = attackCooldownResolver.effectiveAttackCooldownMs(target);
+        target.applyParryHaste(baseCooldownMs, nowMs);
+        gameState.emit(new AttackParriedEvent(target.mapId, target.id, target.centerX(), target.y));
+      } else if (outcome.blocked()) {
+        gameState.emit(new AttackBlockedEvent(target.mapId, target.id, target.centerX(), target.y));
+      }
+      finalDamage = outcome.finalDamage();
     }
 
-    int finalDamage = outcome.finalDamage();
     target.hitPoints = Math.max(0, target.hitPoints - finalDamage);
     gameState.emit(new DamageDealtEvent(target.mapId, target.id, finalDamage, target.centerX(), target.y));
 
@@ -54,7 +74,9 @@ public class CombatHit {
       target.threatTable.recordThreat(attacker.id, Math.max(1, finalDamage));
     }
 
-    Knockback.apply(target, direction, gameState);
+    if (applyKnockback && direction != null) {
+      Knockback.apply(target, direction, gameState);
+    }
 
     if (!target.isAlive()) {
       combatDefeatResolver.resolve(gameState, target, nowMs);

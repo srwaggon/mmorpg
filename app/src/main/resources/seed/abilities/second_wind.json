@@ -1,0 +1,39 @@
+{
+  "id": "second_wind",
+  "displayName": "Second Wind",
+  "description": "Restores health and grants a brief burst of speed and physical resilience.",
+  "iconSpriteId": "icon_second_wind",
+  "cooldownMs": 10000,
+  "delivery": {
+    "type": "SELF"
+  },
+  "targetFilter": "SELF",
+  "effects": [
+    {
+      "type": "INSTANT_HEAL",
+      "amount": 15
+    },
+    {
+      "type": "APPLY_STATUS",
+      "durationMs": 5000,
+      "status": {
+        "id": "second_wind_haste",
+        "displayName": "Second Wind",
+        "iconSpriteId": "status_haste",
+        "stackPolicy": "REFRESH_DURATION",
+        "maxStacks": 1,
+        "tickIntervalMs": 0,
+        "periodicEffects": [],
+        "statModifier": {
+          "moveSpeedMultiplier": 1.25,
+          "attackCooldownMultiplier": 0.85,
+          "deflectionBonuses": {
+            "PHYSICAL": 3
+          },
+          "resistanceBonuses": {},
+          "reductionBonuses": {}
+        }
+      }
+    }
+  ]
+}

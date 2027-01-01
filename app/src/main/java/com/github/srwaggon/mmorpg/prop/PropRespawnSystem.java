@@ -40,8 +40,8 @@ public class PropRespawnSystem implements TickTask {
             prop.restore();
             containerInitializer.populateInitialItems(prop);
           }
-          expiredIds.forEach(tileMap::removePropById);
         }
+        expiredIds.forEach(tileMap::removePropById);
       });
     }
   }

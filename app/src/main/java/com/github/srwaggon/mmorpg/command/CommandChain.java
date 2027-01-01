@@ -11,7 +11,7 @@ public class CommandChain {
   private final List<ChatCommand> commands;
   private final ChatService chatService;
 
-  public CommandChain(List<ChatCommand> commands, ChatService chatService) {
+  public CommandChain(ChatService chatService, List<ChatCommand> commands) {
     this.commands = List.copyOf(commands);
     this.chatService = chatService;
   }
@@ -24,6 +24,8 @@ public class CommandChain {
     if (!trimmed.startsWith("/") || chatService.isChannelCommand(trimmed)) {
       return false;
     }
+
+    chatService.sendSystemToActor(gameState, sender, "> " + trimmed);
 
     String[] tokens = trimmed.substring(1).split("\\s+");
     String commandName = tokens[0].toLowerCase();

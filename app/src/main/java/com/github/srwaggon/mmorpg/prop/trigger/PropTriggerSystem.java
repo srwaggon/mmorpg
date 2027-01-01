@@ -2,10 +2,12 @@ package com.github.srwaggon.mmorpg.prop.trigger;
 
 import com.github.srwaggon.mmorpg.actor.Actor;
 import com.github.srwaggon.mmorpg.chat.ChatService;
+import com.github.srwaggon.mmorpg.effect.EffectApplier;
+import com.github.srwaggon.mmorpg.prop.Prop;
+import com.github.srwaggon.mmorpg.simulation.combat.TargetingPolicy;
 import com.github.srwaggon.mmorpg.simulation.time.TickTask;
 import com.github.srwaggon.mmorpg.world.GameState;
 import com.github.srwaggon.mmorpg.world.map.TileMap;
-import com.github.srwaggon.mmorpg.prop.Prop;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,9 +16,17 @@ import java.util.Objects;
 public class PropTriggerSystem implements TickTask {
 
   private final ChatService chatService;
+  private final EffectApplier effectApplier;
+  private final TargetingPolicy targetingPolicy;
 
-  public PropTriggerSystem(ChatService chatService) {
+  public PropTriggerSystem(
+      ChatService chatService,
+      EffectApplier effectApplier,
+      TargetingPolicy targetingPolicy
+  ) {
     this.chatService = Objects.requireNonNull(chatService);
+    this.effectApplier = Objects.requireNonNull(effectApplier);
+    this.targetingPolicy = Objects.requireNonNull(targetingPolicy);
   }
 
   @Override
@@ -43,21 +53,20 @@ public class PropTriggerSystem implements TickTask {
       }
 
       List<Actor> targets = livingActors.stream()
-          .filter(actor -> matchesFilter(prop, trigger, actor))
+          .filter(actor -> matchesFilter(gameState, prop, trigger, actor))
           .filter(actor -> isWithinTriggerRadius(prop, trigger, actor))
           .toList();
 
       if (trigger.mode() == TriggerProfile.TriggerMode.PERIODIC_PULSE) {
         prop.advancePulse(nowMs);
         if (!targets.isEmpty()) {
-          applyEffects(gameState, prop, trigger, targets);
+          applyEffects(gameState, prop, trigger, targets, nowMs);
           if (prop.consumeTriggerCharge(nowMs)) {
             propIdsToRemove.add(prop.id());
           }
         }
       } else if (!targets.isEmpty()) {
-        // ON_STEP triggers on the first matching actor stepping onto it
-        applyEffects(gameState, prop, trigger, List.of(targets.getFirst()));
+        applyEffects(gameState, prop, trigger, List.of(targets.getFirst()), nowMs);
         if (prop.consumeTriggerCharge(nowMs)) {
           propIdsToRemove.add(prop.id());
         }
@@ -69,18 +78,22 @@ public class PropTriggerSystem implements TickTask {
     }
   }
 
-  private boolean matchesFilter(Prop prop, TriggerProfile trigger, Actor candidate) {
+  private boolean matchesFilter(GameState gameState, Prop prop, TriggerProfile trigger, Actor candidate) {
     String ownerId = prop.ownerActorId().orElse(null);
     boolean isOwner = ownerId != null && ownerId.equals(candidate.id);
     if (trigger.ignoreOwner() && isOwner) {
       return false;
     }
 
-    Actor owner = ownerId != null ? null : null; // Future party/faction lookup hook
+    Actor owner = ownerId != null ? gameState.findActor(ownerId).orElse(null) : null;
     return switch (trigger.targetFilter()) {
       case ANY_ACTOR -> true;
-      case ALLIES_ONLY -> candidate.isPlayerActor();
-      case HOSTILES_ONLY -> !candidate.isPlayerActor() && !isOwner;
+      case ALLIES_ONLY -> owner != null
+          ? !targetingPolicy.isAllowedToHurt(owner, candidate)
+          : candidate.isPlayerActor();
+      case HOSTILES_ONLY -> owner != null
+          ? targetingPolicy.isAllowedToHurt(owner, candidate)
+          : !candidate.isPlayerActor() && !isOwner;
     };
   }
 
@@ -91,14 +104,28 @@ public class PropTriggerSystem implements TickTask {
     return (dx * dx + dy * dy) <= (radius * radius);
   }
 
-  private void applyEffects(GameState gameState, Prop prop, TriggerProfile trigger, List<Actor> targets) {
+  private void applyEffects(
+      GameState gameState,
+      Prop prop,
+      TriggerProfile trigger,
+      List<Actor> targets,
+      long nowMs
+  ) {
+    Actor owner = prop.ownerActorId()
+        .flatMap(gameState::findActor)
+        .orElse(null);
+
     for (Actor target : targets) {
-      if (trigger.damageAmount() > 0) {
-        target.hitPoints = Math.max(0, target.hitPoints - trigger.damageAmount());
-      }
-      if (trigger.healAmount() > 0 && target.hitPoints < target.hitPointsMaximum) {
-        target.hitPoints = Math.min(target.hitPointsMaximum, target.hitPoints + trigger.healAmount());
-      }
+      effectApplier.applyAll(
+          gameState,
+          owner,
+          prop,
+          null,
+          target,
+          trigger.resolvedEffects(),
+          nowMs
+      );
+
       if (trigger.triggerMessage() != null && !trigger.triggerMessage().isBlank() && target.isPlayerActor()) {
         chatService.sendSystemToActor(
             gameState,

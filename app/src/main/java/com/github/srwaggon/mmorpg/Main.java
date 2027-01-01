@@ -2,6 +2,10 @@ package com.github.srwaggon.mmorpg;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.github.srwaggon.mmorpg.ability.AbilityCastService;
+import com.github.srwaggon.mmorpg.ability.AbilityDefinition;
+import com.github.srwaggon.mmorpg.ability.AbilityRegistry;
+import com.github.srwaggon.mmorpg.ability.net.AbilityPacketHandlers;
 import com.github.srwaggon.mmorpg.actor.ActorFactory;
 import com.github.srwaggon.mmorpg.actor.ActorRecord;
 import com.github.srwaggon.mmorpg.actor.ActorSerializer;
@@ -14,12 +18,18 @@ import com.github.srwaggon.mmorpg.asset.SpriteManifestService;
 import com.github.srwaggon.mmorpg.chat.ChatChannel;
 import com.github.srwaggon.mmorpg.chat.ChatService;
 import com.github.srwaggon.mmorpg.chat.net.ChatPacketHandlers;
+import com.github.srwaggon.mmorpg.command.ApplyEffectCommand;
+import com.github.srwaggon.mmorpg.command.CastAbilityCommand;
 import com.github.srwaggon.mmorpg.command.ChatCommand;
 import com.github.srwaggon.mmorpg.command.CommandChain;
 import com.github.srwaggon.mmorpg.command.GiveItemCommand;
 import com.github.srwaggon.mmorpg.command.HelpCommand;
+import com.github.srwaggon.mmorpg.command.ListAbilitiesCommand;
+import com.github.srwaggon.mmorpg.command.ListActorsCommand;
 import com.github.srwaggon.mmorpg.command.ListItemsCommand;
+import com.github.srwaggon.mmorpg.command.ListPropsCommand;
 import com.github.srwaggon.mmorpg.command.SpawnItemCommand;
+import com.github.srwaggon.mmorpg.command.SpawnPropCommand;
 import com.github.srwaggon.mmorpg.command.SummonCommand;
 import com.github.srwaggon.mmorpg.command.TeleportCoordinateCommand;
 import com.github.srwaggon.mmorpg.command.TeleportMapCommand;
@@ -30,6 +40,8 @@ import com.github.srwaggon.mmorpg.crafting.RecipeDefinitionEditorService;
 import com.github.srwaggon.mmorpg.crafting.RecipeRegistry;
 import com.github.srwaggon.mmorpg.crafting.net.CraftItemInputPacket;
 import com.github.srwaggon.mmorpg.crafting.net.CraftItemInputPacketHandler;
+import com.github.srwaggon.mmorpg.effect.EffectApplier;
+import com.github.srwaggon.mmorpg.effect.StatusEffectTickSystem;
 import com.github.srwaggon.mmorpg.faction.Faction;
 import com.github.srwaggon.mmorpg.faction.FactionRegistry;
 import com.github.srwaggon.mmorpg.item.ItemDefinition;
@@ -51,6 +63,35 @@ import com.github.srwaggon.mmorpg.net.session.JoinHandshakeService;
 import com.github.srwaggon.mmorpg.net.session.PlayerSessionRegistry;
 import com.github.srwaggon.mmorpg.persistence.ClasspathSeedLoader;
 import com.github.srwaggon.mmorpg.persistence.JsonRepository;
+import com.github.srwaggon.mmorpg.prop.PropDefinition;
+import com.github.srwaggon.mmorpg.prop.PropDefinitionEditorService;
+import com.github.srwaggon.mmorpg.prop.PropPlacementService;
+import com.github.srwaggon.mmorpg.prop.PropRegistry;
+import com.github.srwaggon.mmorpg.prop.PropRespawnSystem;
+import com.github.srwaggon.mmorpg.prop.container.PropContainerInitializer;
+import com.github.srwaggon.mmorpg.prop.container.PropContainerService;
+import com.github.srwaggon.mmorpg.prop.container.net.TransferContainerItemInputPacket;
+import com.github.srwaggon.mmorpg.prop.container.net.TransferContainerItemInputPacketHandler;
+import com.github.srwaggon.mmorpg.prop.destruct.PropDestructibleHandler;
+import com.github.srwaggon.mmorpg.prop.harvest.PropHarvestHandler;
+import com.github.srwaggon.mmorpg.prop.harvest.PropToolEvaluator;
+import com.github.srwaggon.mmorpg.prop.harvest.PropYieldDropper;
+import com.github.srwaggon.mmorpg.prop.interaction.PropInteractionConstraintEvaluator;
+import com.github.srwaggon.mmorpg.prop.interaction.PropInteractionService;
+import com.github.srwaggon.mmorpg.prop.interaction.PropSessionService;
+import com.github.srwaggon.mmorpg.prop.interaction.PropSessionSystem;
+import com.github.srwaggon.mmorpg.prop.interaction.net.ClosePropSessionInputPacket;
+import com.github.srwaggon.mmorpg.prop.interaction.net.ClosePropSessionInputPacketHandler;
+import com.github.srwaggon.mmorpg.prop.interaction.net.InteractInputPacket;
+import com.github.srwaggon.mmorpg.prop.interaction.net.InteractionInputPacketHandler;
+import com.github.srwaggon.mmorpg.prop.lock.PropLockResolver;
+import com.github.srwaggon.mmorpg.prop.net.DeletePropDefinitionInputPacket;
+import com.github.srwaggon.mmorpg.prop.net.DeletePropDefinitionInputPacketHandler;
+import com.github.srwaggon.mmorpg.prop.net.SetPropAutoRelockInputPacket;
+import com.github.srwaggon.mmorpg.prop.net.SetPropAutoRelockInputPacketHandler;
+import com.github.srwaggon.mmorpg.prop.persistence.ContainerRecord;
+import com.github.srwaggon.mmorpg.prop.persistence.PropContainerPersistenceService;
+import com.github.srwaggon.mmorpg.prop.trigger.PropTriggerSystem;
 import com.github.srwaggon.mmorpg.simulation.combat.AttackCooldownResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.AttackDamageResolver;
 import com.github.srwaggon.mmorpg.simulation.combat.AttackDamageTypeResolver;
@@ -69,7 +110,6 @@ import com.github.srwaggon.mmorpg.simulation.movement.net.MovementPacketHandlers
 import com.github.srwaggon.mmorpg.simulation.time.GameLoop;
 import com.github.srwaggon.mmorpg.simulation.time.PeriodicTask;
 import com.github.srwaggon.mmorpg.world.GameState;
-import com.github.srwaggon.mmorpg.world.map.tile.warp.WarpTileSystem;
 import com.github.srwaggon.mmorpg.world.WorldAtlas;
 import com.github.srwaggon.mmorpg.world.map.MapEditorService;
 import com.github.srwaggon.mmorpg.world.map.MapGenerator;
@@ -81,35 +121,7 @@ import com.github.srwaggon.mmorpg.world.map.TileMapRecord;
 import com.github.srwaggon.mmorpg.world.map.net.MapEditorPacketHandlers;
 import com.github.srwaggon.mmorpg.world.map.tile.TilePalette;
 import com.github.srwaggon.mmorpg.world.map.tile.TileTemplate;
-import com.github.srwaggon.mmorpg.prop.PropDefinition;
-import com.github.srwaggon.mmorpg.prop.PropDefinitionEditorService;
-import com.github.srwaggon.mmorpg.prop.PropPlacementService;
-import com.github.srwaggon.mmorpg.prop.PropRegistry;
-import com.github.srwaggon.mmorpg.prop.container.PropContainerService;
-import com.github.srwaggon.mmorpg.prop.destruct.PropDestructibleHandler;
-import com.github.srwaggon.mmorpg.prop.harvest.PropHarvestHandler;
-import com.github.srwaggon.mmorpg.prop.interaction.PropInteractionConstraintEvaluator;
-import com.github.srwaggon.mmorpg.prop.interaction.PropInteractionService;
-import com.github.srwaggon.mmorpg.prop.lock.PropLockResolver;
-import com.github.srwaggon.mmorpg.prop.interaction.PropSessionService;
-import com.github.srwaggon.mmorpg.prop.harvest.PropToolEvaluator;
-import com.github.srwaggon.mmorpg.prop.harvest.PropYieldDropper;
-import com.github.srwaggon.mmorpg.prop.container.PropContainerInitializer;
-import com.github.srwaggon.mmorpg.prop.PropRespawnSystem;
-import com.github.srwaggon.mmorpg.prop.interaction.PropSessionSystem;
-import com.github.srwaggon.mmorpg.prop.trigger.PropTriggerSystem;
-import com.github.srwaggon.mmorpg.prop.interaction.net.ClosePropSessionInputPacket;
-import com.github.srwaggon.mmorpg.prop.interaction.net.ClosePropSessionInputPacketHandler;
-import com.github.srwaggon.mmorpg.prop.net.DeletePropDefinitionInputPacket;
-import com.github.srwaggon.mmorpg.prop.net.DeletePropDefinitionInputPacketHandler;
-import com.github.srwaggon.mmorpg.prop.interaction.net.InteractInputPacket;
-import com.github.srwaggon.mmorpg.prop.interaction.net.InteractionInputPacketHandler;
-import com.github.srwaggon.mmorpg.prop.net.SetPropAutoRelockInputPacket;
-import com.github.srwaggon.mmorpg.prop.net.SetPropAutoRelockInputPacketHandler;
-import com.github.srwaggon.mmorpg.prop.container.net.TransferContainerItemInputPacket;
-import com.github.srwaggon.mmorpg.prop.container.net.TransferContainerItemInputPacketHandler;
-import com.github.srwaggon.mmorpg.prop.persistence.ContainerRecord;
-import com.github.srwaggon.mmorpg.prop.persistence.PropContainerPersistenceService;
+import com.github.srwaggon.mmorpg.world.map.tile.warp.WarpTileSystem;
 
 import java.nio.file.Path;
 import java.time.Clock;
@@ -175,6 +187,7 @@ public class Main {
 
     InventoryActionService inventoryActionService = new InventoryActionService(propPlacementService, propLockResolver, propInteractionConstraintEvaluator, chatService);
 
+
     JsonRepository<RecipeDefinition, String> recipeRepository = new JsonRepository<>(objectMapper, dataDirectory, RecipeDefinition.class, RecipeDefinition::id);
     seedLoader.seedIfEmpty(recipeRepository, RecipeDefinition.class, "/seed/recipes");
     RecipeRegistry recipeRegistry = new RecipeRegistry(recipeRepository.findAll());
@@ -192,7 +205,13 @@ public class Main {
     CombatHit combatHit = new CombatHit(attackCooldownResolver, damageMitigationResolver, combatDefeatResolver);
     MeleeResolver meleeResolver = new MeleeResolver(targetingPolicy, attackCooldownResolver, attackDamageTypeResolver, attackDamageResolver, attackRangeResolver, propDestructibleHandler, combatHit);
     RangedAttackResolver rangedAttackResolver = new RangedAttackResolver(attackCooldownResolver, attackDamageResolver, attackDamageTypeResolver, attackRangeResolver);
-    ProjectileSystem projectileSystem = new ProjectileSystem(targetingPolicy, combatHit);
+    EffectApplier effectApplier = new EffectApplier(combatHit, propPlacementService);
+    ProjectileSystem projectileSystem = new ProjectileSystem(targetingPolicy, combatHit, effectApplier);
+
+    JsonRepository<AbilityDefinition, String> abilityRepository = new JsonRepository<>(objectMapper, dataDirectory, AbilityDefinition.class, AbilityDefinition::id);
+    seedLoader.seedIfEmpty(abilityRepository, AbilityDefinition.class, "/seed/abilities");
+    AbilityRegistry abilityRegistry = new AbilityRegistry(abilityRepository.findAll());
+    AbilityCastService abilityCastService = new AbilityCastService(abilityRegistry, effectApplier, targetingPolicy);
 
     JsonRepository<ActorRecord, String> actorRepository = new JsonRepository<>(objectMapper, dataDirectory, ActorRecord.class, ActorRecord::id);
     seedLoader.seedIfEmpty(actorRepository, ActorRecord.class, "/seed/actors");
@@ -219,21 +238,27 @@ public class Main {
 
     List<ChatCommand> registeredCommands = new ArrayList<>();
     registeredCommands.addAll(List.of(
-        new HelpCommand(() -> registeredCommands, chatService),
-        new ListItemsCommand(itemRegistry, chatService),
-        new SummonCommand(teleportService, chatService),
-        new TeleportMapCommand(teleportService, chatService),
-        new TeleportCoordinateCommand(teleportService, chatService),
-        new TeleportSpawnCommand(teleportService, chatService),
+        new ApplyEffectCommand(effectApplier, chatService, clock),
+        new CastAbilityCommand(abilityRegistry, abilityCastService, chatService, clock),
         new GiveItemCommand(itemRegistry, chatService, clock),
-        new SpawnItemCommand(itemRegistry, chatService, clock)
+        new HelpCommand(() -> registeredCommands, chatService),
+        new ListAbilitiesCommand(abilityRegistry, chatService),
+        new ListActorsCommand(actorRepository, chatService),
+        new ListItemsCommand(itemRegistry, chatService),
+        new ListPropsCommand(propRegistry, chatService),
+        new SpawnItemCommand(itemRegistry, chatService, clock),
+        new SpawnPropCommand(propRegistry, propPlacementService, chatService, clock),
+        new SummonCommand(teleportService, chatService),
+        new TeleportCoordinateCommand(teleportService, chatService),
+        new TeleportMapCommand(teleportService, chatService),
+        new TeleportSpawnCommand(teleportService, chatService)
     ));
-    CommandChain commandChain = new CommandChain(registeredCommands, chatService);
+
+    CommandChain commandChain = new CommandChain(chatService, registeredCommands);
 
     JsonRepository<PlayerProfileRecord, String> playerProfileRepository = new JsonRepository<>(objectMapper, dataDirectory, PlayerProfileRecord.class, PlayerProfileRecord::getId);
     PlayerProfileSerializer playerProfileSerializer = new PlayerProfileSerializer(equipmentSerializer, inventorySerializer);
     PlayerService playerService = new PlayerService(playerProfileRepository, playerProfileSerializer);
-
 
     PacketDispatcher.Builder packetDispatcherBuilder = PacketDispatcher.builder();
     ChatPacketHandlers.registerAll(packetDispatcherBuilder, commandChain, chatService);
@@ -247,7 +272,7 @@ public class Main {
     packetDispatcherBuilder.register(TransferContainerItemInputPacket.class, new TransferContainerItemInputPacketHandler(propContainerService));
     packetDispatcherBuilder.register(CraftItemInputPacket.class, new CraftItemInputPacketHandler(craftingService));
     packetDispatcherBuilder.register(SetPropAutoRelockInputPacket.class, new SetPropAutoRelockInputPacketHandler(propSessionService));
-
+    AbilityPacketHandlers.registerAll(packetDispatcherBuilder, abilityCastService);
     PacketDispatcher packetDispatcher = packetDispatcherBuilder.build();
 
     PlayerSessionManager playerSessionManager = new PlayerSessionManager(gameState, playerService, chatService, packetDispatcher, clock);
@@ -293,7 +318,8 @@ public class Main {
         .addTask(new PeriodicTask(10_000L, clock.millis(), (state, delta, nowMs) -> mapUnloader.unloadIdleMaps(state, nowMs)))
         .addTask(new GroundItemCleanupSystem())
         .addTask(new PropRespawnSystem(propContainerInitializer))
-        .addTask(new PropTriggerSystem(chatService))
+        .addTask(new PropTriggerSystem(chatService, effectApplier, targetingPolicy))
+        .addTask(new StatusEffectTickSystem(effectApplier))
         .addTask(new PropSessionSystem(propInteractionConstraintEvaluator, propSessionService))
         .addTask(new SnapshotBroadcastTask(webSocketBroadcaster, domainEventTranslator));
 

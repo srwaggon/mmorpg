@@ -1,0 +1,25 @@
+{
+  "id": "poison_cloud",
+  "displayName": "Poison Cloud",
+  "description": "Conjures a lingering toxic cloud at the target location.",
+  "iconSpriteId": "icon_poison_cloud",
+  "cooldownMs": 6000,
+  "delivery": {
+    "type": "TARGETED_POINT",
+    "maxRangePixels": 180.0,
+    "radiusPixels": 36.0,
+    "includeCaster": false
+  },
+  "targetFilter": "HOSTILES",
+  "effects": [
+    {
+      "type": "SPAWN_PROP",
+      "propDefinitionId": "poison_cloud_hazard",
+      "ttlMs": 6000,
+      "maxActivePerOwner": 2,
+      "snapToTileCenter": false,
+      "requireWalkableTile": false,
+      "blockIfSolidOverlap": false
+    }
+  ]
+}

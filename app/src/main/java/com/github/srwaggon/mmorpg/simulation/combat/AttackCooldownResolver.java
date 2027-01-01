@@ -7,6 +7,6 @@ public class AttackCooldownResolver {
   public float effectiveAttackCooldownMs(Actor actor) {
     return actor.getEquipment().equippedWeapon()
         .map(weapon -> (float) weapon.cooldownMilliseconds())
-        .orElse(actor.attackCooldownMs);
+        .orElse(actor.attackCooldownMs) * actor.activeEffects().attackCooldownMultiplier();
   }
 }

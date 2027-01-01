@@ -42,8 +42,4 @@ public record GroundItem(
     return nowMs >= expiresAtMs;
   }
 
-  @Override
-  public boolean isOnMap(String mapId) {
-    return WorldEntity.super.isOnMap(mapId);
-  }
 }
