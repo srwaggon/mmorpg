@@ -154,6 +154,10 @@ export class InputController {
       }
 
       const playerActor = this.worldState.getPlayerActor();
+      if (playerActor?.targetActorId) {
+        onSelectTarget?.(null);
+      }
+
       if (playerActor) {
         onAttack(playerActor.facing ?? this.facingDirection);
       }
